@@ -2579,6 +2579,27 @@ function LinkedRow({ href, children }: { href: string; children: ReactNode }) {
 
 End-to-end (2026-11-22): Chromium 48/48 with axe clean; visual 4/4 twice after updating the board and opportunity baselines. Firefox is left to CI.
 
+## CRM UI loop 4 — dynamic components (2026-12-05)
+
+Recorded per iteration in [`docs/loop_result.md`](loop_result.md) (section "Loop 4"). Branch `ui-loop-4`. Frontend only, with no API change and no new dependency. Backlog section C stays with the owner.
+
+- **Iteration 1, search results as you type (FR-PARTY-04):**
+  - The header search is an ARIA 1.2 combobox. As you type, it shows up to 5 hits per type from the existing `GET /search`, after a 250 ms pause, from 2 characters.
+  - Arrow keys, Enter and Esc work as in the combobox pattern. **See all results** opens the search page and reuses the cached answer. Enter with no highlight opens the search page, as before.
+  - "/" focuses the box from outside text fields.
+  - Ctrl/Cmd+K stays unbound, because the command palette (C-04) is an owner decision.
+
+```tsx
+// features/search/HeaderSearch.tsx
+const results = useQuery({
+  // Same key as the search page, so opening "See all results" reuses the answer.
+  queryKey: ['search', term],
+  queryFn: () => call(api.GET('/api/v1/search', { params: { query: { q: term } } })),
+  enabled: term.length >= MIN_CHARS,
+  staleTime: 30_000,
+})
+```
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

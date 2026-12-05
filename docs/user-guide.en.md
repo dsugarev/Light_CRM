@@ -20,7 +20,7 @@ Open the address you were given and sign in with your work email and password. A
 | **Opportunities**, **Board** | Deals with amount, stage and expected close date. On the board, drag a card to another stage, or use the card's **Move … to** list. On an opportunity's page, the **sales path** across the top shows the passed, current and next stages; click a stage to move the deal there. Closing as lost asks for a reason |
 | **My tasks** | Tasks assigned to you, overdue first |
 | **Reports** | Win/loss report; every list can be exported to Excel or CSV |
-| **Search** (top bar) | Finds organizations, contacts, leads and opportunities in Cyrillic or Latin |
+| **Search** (top bar) | Finds organizations, contacts, leads and opportunities in Cyrillic or Latin. Results appear under the box as you type: arrow keys and Enter open one, **See all results** opens the results page. **/** jumps to the box from anywhere outside a text field |
 
 In any list, click anywhere on a row to open the record (Ctrl-click or Cmd-click opens it in a new tab).
 

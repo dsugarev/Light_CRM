@@ -76,7 +76,7 @@ Your menu has the sales areas and the **Administration** group:
 | **Lists** | [5](#5-lists-reference-data) |
 | **Stages** | [6](#6-pipeline-stages) |
 
-The top bar has **Search**, the **Assistant** button and **your name**, which opens **My profile** and **Sign out**. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab.
+The top bar has **Search** (results appear as you type; **/** jumps to it), the **Assistant** button and **your name**, which opens **My profile** and **Sign out**. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab.
 
 ---
 

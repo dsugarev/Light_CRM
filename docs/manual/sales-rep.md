@@ -351,7 +351,7 @@ Select **My tasks** to see the open tasks assigned to you, **overdue first**. Ti
 
 ## 8. Finding things: search, lists and filters
 
-- **Search in the top bar** looks through organizations, contacts, leads and opportunities at once. Cyrillic and Latin both work: *Петров* finds *Petrov*.
+- **Search in the top bar** looks through organizations, contacts, leads and opportunities at once. Cyrillic and Latin both work: *Петров* finds *Petrov*. Results appear under the box as you type: use the **arrow keys** and **Enter**, or click, to open one; **See all results** opens the full results page. Press **/** anywhere outside a text field to jump to the box, and **Esc** to close the list.
 
   ![Search results for "Sunrise", grouped by record type.](images/common/search.png)
   *Figure 25. Search results.*

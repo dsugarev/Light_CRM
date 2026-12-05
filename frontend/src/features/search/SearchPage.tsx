@@ -8,14 +8,9 @@ import { Loading } from '@/components/Loading'
 import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/badge'
 
-const HIT_PATHS = {
-  organization: '/organizations',
-  contact: '/contacts',
-  lead: '/leads',
-  opportunity: '/opportunities',
-} as const
+import { HIT_PATHS } from './hitPaths'
 
-/** Global quick search (API spec section 12) across organizations and contacts. */
+/** Global quick search (API spec section 12) across organizations, contacts, leads and opportunities. */
 export function SearchPage() {
   const { t } = useTranslation('party')
   const [params] = useSearchParams()

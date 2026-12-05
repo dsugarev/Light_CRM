@@ -61,7 +61,7 @@ Your menu has the sales areas, plus **Administration → Import**:
 ![The Sales Manager's menu with the Administration group containing Import.](images/manager/sidebar.png)
 *Figure 3. Your menu.*
 
-In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab. The page address keeps the search, filters and sorting, so a link you send shows your colleague the same view.
+Results of **Search** appear under the box as you type; press **/** anywhere outside a text field to jump to it. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab. The page address keeps the search, filters and sorting, so a link you send shows your colleague the same view.
 
 ### 1.3 Signing out and sessions
 

@@ -175,7 +175,9 @@ describe('FR-PARTY-04 global search', () => {
     )
     const { router } = await renderApp('/')
     await userEvent.type(
-      await screen.findByRole('searchbox', { name: 'Search organizations and contacts' }),
+      await screen.findByRole('combobox', {
+        name: 'Search organizations, contacts, leads and opportunities',
+      }),
       'sofia{Enter}',
     )
     expect(await screen.findByRole('heading', { name: 'Results for “sofia”' })).toBeInTheDocument()

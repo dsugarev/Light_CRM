@@ -399,3 +399,54 @@ This iteration adds each of these through endpoints that already exist.
 | 2 | Interactivity: clickable sales path, clickable list rows, KPI cards as entry points, livelier board | `StagePath`, `OpportunityPage`, `DataTable` + 6 lists, `Dashboard`, `BoardPage` |
 
 Owner items still open: logo and favicon (C-01, assets needed), dark mode (C-02).
+
+## Loop 4, iteration 1 — search results as you type (2026-12-05)
+
+Branch `ui-loop-4`. The rules from the earlier loops still apply: frontend only, with no new endpoint or dependency, and nothing from the owner-decision list (`docs/loops/ui-polish-backlog.md` section C).
+
+**What leading CRMs do:** in HubSpot, Salesforce and Pipedrive, the global search shows matching records under the box while you type. You open a record without going through a results page.
+
+**Before:** the header box did nothing until **Enter**, then opened `/search`. A rep looking up one customer always needed two steps. The box's name also said "organizations and contacts", but the endpoint searches leads and opportunities too.
+
+**Changes (`features/search/HeaderSearch.tsx`):**
+- **Results as you type.**
+  - The box asks the existing `GET /api/v1/search` once typing pauses for 250 ms, from two characters on.
+  - Up to 5 hits per type appear under the box, each with its type badge and detail. The last line is **See all results for "…"**.
+  - "Searching…" and "Nothing found." show while the request runs or when nothing matches.
+  - The query key is the one the search page uses, so **See all results** shows the answer at once, with no second request.
+- **ARIA 1.2 combobox with a list box.**
+  - **Arrow keys** move through the results and wrap at the ends; the highlight is announced through `aria-activedescendant`.
+  - **Enter** opens the highlighted record. With nothing highlighted, it opens the search page as before, so the old way still works.
+  - **Esc** closes the list; a second **Esc** clears the box.
+  - Mouse hover moves the same highlight, and a click opens the record.
+  - Leaving the box closes the list.
+  - A polite status region announces "3 results" for screen readers.
+- **"/" focuses the search** from anywhere on the page, except while typing in a field. It is declared with `aria-keyshortcuts` and named in the box's tooltip.
+- **Ctrl/Cmd+K is not bound.** Backlog item C-04 ("Command palette (Ctrl+K) with global search") is still an owner decision. A first draft of this iteration bound Ctrl+K; that was removed when the C list was checked again. The type-ahead covers the search half of C-04, and the palette with commands remains open.
+- **Accurate name:** "Search organizations, contacts, leads and opportunities", with the Bulgarian version to match.
+- `HIT_PATHS` moved to `features/search/hitPaths.ts`, so the search page and the header share it.
+
+**Tests:**
+- `src/features/search/headerSearch.test.tsx`, 9 cases:
+  - results after the pause, with exactly one request;
+  - no request below two characters;
+  - arrow keys plus Enter open the record and clear the box;
+  - ArrowUp wraps to **See all results**, and Enter with no highlight opens `/search?q=…`;
+  - a click opens a record;
+  - "Nothing found.", with **See all results** still offered;
+  - Escape twice;
+  - "/" focuses the box, "/" typed in a field stays there, and Ctrl+K is left alone;
+  - the list closes on blur.
+- The header search is now a `combobox`, so two existing tests look it up by that role and the new name: `contacts.test.tsx` (FR-PARTY-04) and `e2e/party.spec.ts`. Their assertions are unchanged.
+
+**Runs:**
+- Frontend gate passed:
+  - lint and typecheck;
+  - Vitest 386/386 in 47 files;
+  - i18n 1250 keys in en and bg (7 new or changed `party:search.*` keys).
+- API types are unchanged, since the API did not change.
+- Not run: the Playwright journeys and the visual baselines. The Light CRM stack was not running in this session.
+  - `e2e/party.spec.ts` was changed and should pass: **Enter** with no highlight still opens the search page.
+  - The visual baselines should not change: the list is hidden until you type.
+
+**Documents:** the search sections of the user guides (en, bg) and the four role manuals describe the type-ahead and "/". The manual PDFs have not been rebuilt (`scripts/build-manual-pdfs.sh`).

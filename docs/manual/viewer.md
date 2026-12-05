@@ -102,6 +102,8 @@ Your **Home** page is the team dashboard.
 
 Type a name, an EIK or an email address in **Search** in the top bar. The search covers organizations, contacts, leads and opportunities, in Cyrillic or Latin: *Петров* also finds *Petrov*.
 
+Results appear under the box as you type: use the **arrow keys** and **Enter**, or click, to open one; **See all results** opens the full results page. Press **/** anywhere outside a text field to jump to the box, and **Esc** to close the list.
+
 ![Search results grouped by record type.](images/common/search.png)
 *Figure 6. Search results.*
 

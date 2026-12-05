@@ -146,13 +146,19 @@
   },
   "search": {
     "title": "Search",
-    "label": "Search organizations and contacts",
+    "label": "Search organizations, contacts, leads and opportunities",
     "results": "Results for “{{q}}”",
     "organization": "Organization",
     "contact": "Contact",
     "none": "Nothing found.",
     "tooShort": "Type at least 2 characters.",
     "lead": "Lead",
-    "opportunity": "Opportunity"
+    "opportunity": "Opportunity",
+    "suggestions": "Search suggestions",
+    "searching": "Searching…",
+    "seeAll": "See all results for “{{q}}”",
+    "resultCount_one": "{{count}} result",
+    "resultCount_other": "{{count}} results",
+    "shortcut": "press /"
   }
 }
