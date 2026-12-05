@@ -334,7 +334,7 @@ A moved card goes to its new column at once and is highlighted for a moment; the
 1. On a lead, opportunity, organization or contact, select **Log activity** in the **Timeline**.
 2. Choose the **Type**: **Note**, **Call**, **Meeting**, **Email** (logged by hand) or **Task**.
 3. Enter a **Subject** (required) and the **Details**. **Date and time** is now unless you choose another.
-4. For a **Task**, set **Due** and **Assigned to** (you, or a colleague).
+4. For a **Task**, set **Due** and **Assigned to** (you, or a colleague). The buttons **Today 17:00**, **Tomorrow 09:00** and **In a week** under **Due** fill it in one click.
 5. Select **Log activity** (or **Create task**).
 
 ![The timeline with the Log activity form open: type, subject, details, date and time; below it a call, a task and the creation event.](images/rep/log-activity.png)
@@ -344,7 +344,7 @@ The **timeline** lists the record's activities together with system events (crea
 
 ### 7.2 My tasks
 
-Select **My tasks** to see the open tasks assigned to you, **overdue first**. Tick the checkbox to mark a task done; untick to reopen it.
+Select **My tasks** to see the open tasks assigned to you, **overdue first**. Tick the checkbox to mark a task done; untick to reopen it. The tick shows at once. The message that confirms a done task has **Undo**, which reopens it, even after the task has left the list.
 
 ![My tasks with two open tasks and their due dates.](images/rep/my-tasks.png)
 *Figure 24. My tasks.*

@@ -2618,6 +2618,27 @@ onMutate: async ({ card, target }: Change) => {
 },
 ```
 
+- **Iteration 3, quicker work with activities (FR-ACT-01, FR-ACT-02):**
+  - A task tick shows at once and goes back on a refusal.
+  - The "Task done." toast has **Undo**, which reopens the task with the returned version, even after the row has left **My tasks**.
+  - **Today 17:00**, **Tomorrow 09:00** and **In a week** fill **Due** in one click.
+  - The cursor is in **Subject** when the form opens.
+
+```ts
+// features/activities/activityValues.ts
+export function duePresetValue(preset: DuePreset, now = new Date()): string {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (preset === 'today') date.setHours(17)
+  else {
+    date.setDate(date.getDate() + (preset === 'tomorrow' ? 1 : 7))
+    date.setHours(9)
+  }
+  // … formatted as a datetime-local value
+}
+```
+
+Not run in this loop, because the Light CRM stack was not running: the Playwright journeys, axe and the visual baselines. Also open: rebuilding the manual PDFs, and the owner's decision on the command palette (C-04).
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

@@ -17,3 +17,19 @@ export function toIso(local: string): string | null {
   const date = new Date(local)
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
+
+/** Loop 4: one-click due times for a new task, in browser time. */
+export const DUE_PRESETS = ['today', 'tomorrow', 'nextWeek'] as const
+export type DuePreset = (typeof DUE_PRESETS)[number]
+
+/** `datetime-local` value for a preset: today 17:00, tomorrow 09:00, in 7 days 09:00. */
+export function duePresetValue(preset: DuePreset, now = new Date()): string {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (preset === 'today') date.setHours(17)
+  else {
+    date.setDate(date.getDate() + (preset === 'tomorrow' ? 1 : 7))
+    date.setHours(9)
+  }
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:00`
+}

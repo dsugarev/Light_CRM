@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { api, ApiError, call } from '@/api/client'
@@ -11,7 +11,14 @@ import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard'
 import { useMe } from '@/features/auth/useMe'
 import { useUserLookup } from '@/features/auth/useUserLookup'
 
-import { ACTIVITY_TYPES, toIso, type ActivityType, type RecordRef } from './activityValues'
+import {
+  ACTIVITY_TYPES,
+  DUE_PRESETS,
+  duePresetValue,
+  toIso,
+  type ActivityType,
+  type RecordRef,
+} from './activityValues'
 import { useActivityMutation } from './useActivityMutation'
 
 const LINK_FIELD = {
@@ -34,6 +41,11 @@ export function ActivityForm({ record, onDone }: { record: RecordRef; onDone: ()
   const [due, setDue] = useState('')
   const [assignee, setAssignee] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const subjectRef = useRef<HTMLInputElement>(null)
+  // Loop 4: the form opens on a click, so typing can start at once.
+  useEffect(() => {
+    subjectRef.current?.focus()
+  }, [])
   const isTask = type === 'task'
   const create = useActivityMutation(
     () =>
@@ -100,6 +112,7 @@ export function ActivityForm({ record, onDone }: { record: RecordRef; onDone: ()
           {(control) => (
             <Input
               {...control}
+              ref={subjectRef}
               value={subject}
               maxLength={200}
               onChange={(e) => {
@@ -135,6 +148,30 @@ export function ActivityForm({ record, onDone }: { record: RecordRef; onDone: ()
               />
             )}
           </FormField>
+          {/* Loop 4: common due times in one click, as in leading CRMs. */}
+          <div
+            role="group"
+            aria-label={t('form.duePresets')}
+            className="flex flex-wrap items-center gap-1 sm:col-span-2 sm:-mt-1"
+          >
+            {DUE_PRESETS.map((preset) => {
+              const value = duePresetValue(preset)
+              return (
+                <Button
+                  key={preset}
+                  type="button"
+                  size="xs"
+                  variant={due === value ? 'secondary' : 'outline'}
+                  aria-pressed={due === value}
+                  onClick={() => {
+                    setDue(value)
+                  }}
+                >
+                  {t(`form.due_${preset}`)}
+                </Button>
+              )
+            })}
+          </div>
           <FormField label={t('form.assignee')} error={errors['assignee_id']}>
             {(control) => (
               <NativeSelect

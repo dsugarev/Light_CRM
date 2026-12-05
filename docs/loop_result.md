@@ -493,3 +493,72 @@ Branch `ui-loop-4`. The rules from the earlier loops still apply: frontend only,
   - The board baseline should not change, since nothing moves on load.
 
 **Documents:** the board sections of the user guides (en, bg) and of the Sales Rep and Sales Manager manuals.
+
+## Loop 4, iteration 3 — quicker work with activities (2026-12-05)
+
+**What leading CRMs do:**
+- Task lists in HubSpot, Pipedrive and Asana tick a task off at once and offer **Undo**.
+- New-task forms offer one-click due times, such as "Today", "Tomorrow" and "In a week".
+- A form opened from a button puts the cursor in its first text field.
+
+**Before:**
+- Ticking a task waited for the server, with the box disabled.
+- In **My tasks**, a done task disappeared from the list, and the only way back was **Show done** and unticking it.
+- The due time had to be typed or picked in the browser's date-time control.
+- After **Log activity**, you had to click into **Subject** before typing.
+
+**Changes:**
+- **Instant tick** (`TaskCheckbox.tsx`).
+  - The box shows its new state at once. It is disabled until the answer arrives, and goes back if the server refuses, with the conflict message as before.
+  - The shown state is cleared only after the lists have refreshed, so the box does not flicker.
+- **Undo after completing.**
+  - The "Task done." toast has **Undo**, which reopens the task with the version the server returned.
+  - It works after the row has left **My tasks**: the call is not tied to the row that started it.
+  - Reopening a task offers no Undo.
+  - The toast stays 10 s and pauses on hover (WCAG 2.2.1). **Show done** remains the way back without a timer.
+- **Quick due times** (`ActivityForm.tsx`, `activityValues.ts`).
+  - Under **Due**, the buttons **Today 17:00**, **Tomorrow 09:00** and **In a week** (09:00) fill the field in browser time. The field stays editable.
+  - The chosen button shows as pressed (`aria-pressed`), in a group named "Quick due times".
+  - Touch screens get bigger targets through the existing `pointer-coarse` sizes.
+- **Cursor in Subject** when the form opens. The form only appears after a click on **Log activity**, so moving focus there is expected, not a surprise (WCAG 3.2.1).
+- `useActivityMutation` gained an optional `action` for its success toast. `refreshActivities()` is the shared refresh of timelines, tasks and opportunities.
+
+**Tests:**
+- `src/features/activities/activityDynamics.test.tsx`, 7 cases:
+  - the box is ticked and disabled while the server holds its answer, then enabled and still ticked;
+  - a 409 unticks the box and shows the conflict text;
+  - Undo after the row has left the list sends `reopen` with version 3 after `complete` with version 2, and the task comes back;
+  - reopening has no Undo;
+  - the cursor is in Subject when the form opens;
+  - **Tomorrow 09:00** fills Due, shows as pressed, and is sent as that time;
+  - `duePresetValue` across the year end (31 December, 14:25).
+- The file passed three runs in a row.
+
+**Runs:**
+- Frontend gate passed:
+  - lint and typecheck;
+  - Vitest 399/399 in 49 files;
+  - i18n 1257 keys (`form.duePresets`, `form.due_today`, `form.due_tomorrow`, `form.due_nextWeek` and `task.undo` in en and bg).
+- No API change.
+- Not run: Playwright and the visual baselines, because the stack was not running.
+  - The journey's task step types into **Due**, which still works.
+  - The presets appear only for a task, so the call-form screenshots should not change.
+
+**Documents:** the user guides (en, bg) and the Sales Rep and Sales Manager manuals.
+
+## Summary of loop 4
+
+| Iteration | Improvement | Where |
+|---|---|---|
+| 1 | Search results as you type (ARIA combobox); "/" focuses the search | `HeaderSearch`, `hitPaths` |
+| 2 | Board moves cards at once, totals marked as updating, moved card glows, Undo | `BoardPage`, `boardMoves`, `notify` |
+| 3 | Instant task ticks with Undo; quick due times; cursor in Subject | `TaskCheckbox`, `ActivityForm`, `activityValues`, `useActivityMutation` |
+
+Still to do, outside the loop:
+- run the Playwright journeys, axe and the visual baselines on a running stack;
+- rebuild the manual PDFs.
+
+Owner decisions still open:
+- the command palette (C-04): Ctrl/Cmd+K is deliberately left unbound;
+- logo and favicon (C-01);
+- dark mode (C-02).

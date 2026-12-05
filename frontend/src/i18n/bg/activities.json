@@ -22,7 +22,11 @@
     "due": "Срок",
     "assignee": "Възложена на",
     "log": "Запиши активност",
-    "createTask": "Създай задача"
+    "createTask": "Създай задача",
+    "duePresets": "Бърз избор на срок",
+    "due_today": "Днес 17:00",
+    "due_tomorrow": "Утре 09:00",
+    "due_nextWeek": "След седмица"
   },
   "timeline": {
     "title": "Хронология",
@@ -34,7 +38,8 @@
   "task": {
     "overdue": "Просрочена",
     "meta": "Срок {{due}} · {{assignee}}",
-    "done": "Изпълнена: {{subject}}"
+    "done": "Изпълнена: {{subject}}",
+    "undo": "Отмяна"
   },
   "event": {
     "created": "Създаден запис",

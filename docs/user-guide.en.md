@@ -18,7 +18,7 @@ Open the address you were given and sign in with your work email and password. A
 | **Organizations**, **Contacts** | Customers and prospects, and the people there. A duplicate warning appears when an organization with the same name or registration number exists |
 | **Leads** | Unqualified prospects: capture, **Mark as contacted**, qualify with BANT (budget, authority, need, timeline), **Qualify**, **Convert** into an opportunity, or **Disqualify** with a reason |
 | **Opportunities**, **Board** | Deals with amount, stage and expected close date. On the board, drag a card to another stage, or use the card's **Move … to** list; the card moves at once, and the confirmation has **Undo** to put it back. On an opportunity's page, the **sales path** across the top shows the passed, current and next stages; click a stage to move the deal there. Closing as lost asks for a reason |
-| **My tasks** | Tasks assigned to you, overdue first |
+| **My tasks** | Tasks assigned to you, overdue first. Tick a task to mark it done; the confirmation has **Undo**. When you create a task, **Today 17:00**, **Tomorrow 09:00** and **In a week** fill **Due** in one click |
 | **Reports** | Win/loss report; every list can be exported to Excel or CSV |
 | **Search** (top bar) | Finds organizations, contacts, leads and opportunities in Cyrillic or Latin. Results appear under the box as you type: arrow keys and Enter open one, **See all results** opens the results page. **/** jumps to the box from anywhere outside a text field |
 

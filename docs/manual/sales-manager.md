@@ -109,7 +109,7 @@ You work records exactly as your reps do. The **Sales Rep manual** (`sales-rep.m
 | Move a deal | Click a stage in the **sales path**, or drag the card on the **Board**. On the board the card moves at once, and the confirmation has **Undo**. |
 | Close a deal | **Close as won**, or **Close as lost**, which requires a loss reason. |
 | Record a call or meeting, set a task | On the record → **Timeline → Log activity**. |
-| See your to-dos | **My tasks** |
+| See your to-dos | **My tasks**. Tick a task to mark it done; the confirmation has **Undo**. |
 
 ![An opportunity with the sales path at the top.](images/rep/opportunity-page.png)
 *Figure 6. An opportunity. The sales path shows passed, current and upcoming stages; click a stage to move the deal there.*
