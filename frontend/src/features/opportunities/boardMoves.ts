@@ -32,3 +32,14 @@ export function parseTarget(id: string): Target | null {
   if (id.startsWith('stage:')) return { kind: 'stage', stageId: id.slice('stage:'.length) }
   return null
 }
+
+/** The board with `cardId` at `version`, after the server confirmed a change. */
+export function withVersion(board: BoardData, cardId: string, version: number): BoardData {
+  return {
+    ...board,
+    columns: board.columns.map((column) => ({
+      ...column,
+      cards: column.cards.map((c) => (c.id === cardId ? { ...c, version } : c)),
+    })),
+  }
+}

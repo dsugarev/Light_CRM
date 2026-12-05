@@ -110,11 +110,15 @@ describe('FR-OPP-03 board responds at once (loop 4)', () => {
     ).not.toBeInTheDocument()
     expect(screen.getByTestId(`card-${CARD.id}`)).toHaveAttribute('data-moved', 'true')
     expect(screen.getByTestId(`totals-${PROPOSAL.id}`)).toHaveAttribute('aria-busy', 'true')
+    // Until the answer is in, the card can't be moved again with its old version.
+    expect(screen.getByTestId(`card-${CARD.id}`)).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('combobox', { name: 'Move Branch connectivity to' })).toBeDisabled()
     release()
     await waitFor(() => {
       expect(screen.getByTestId(`totals-${PROPOSAL.id}`)).toHaveAttribute('aria-busy', 'false')
     })
     expect(screen.getByTestId(`totals-${PROPOSAL.id}`)).toHaveTextContent('1 opportunity')
+    expect(screen.getByRole('combobox', { name: 'Move Branch connectivity to' })).toBeEnabled()
     await waitFor(
       () => {
         expect(screen.getByTestId(`card-${CARD.id}`)).not.toHaveAttribute('data-moved')

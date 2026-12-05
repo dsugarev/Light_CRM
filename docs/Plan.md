@@ -2637,7 +2637,13 @@ export function duePresetValue(preset: DuePreset, now = new Date()): string {
 }
 ```
 
-Not run in this loop, because the Light CRM stack was not running: the Playwright journeys, axe and the visual baselines. Also open: rebuilding the manual PDFs, and the owner's decision on the command palette (C-04).
+End-to-end (2026-12-05):
+- Chromium passed 48/48 with axe clean, after two fixes found by the run:
+  - a card can't be moved again while its move is being saved, which avoids a refused move with an old version;
+  - the quick due times group is named "Quick picks", so it no longer repeats the Due label.
+- Firefox was not run: its Playwright build doesn't start on this macOS. The visual baselines were not run either.
+- Found and not fixed (backend, from before this loop): a move with an old version answers 500 instead of 409, because `opp.stage` is not loaded when the conflict body is built (`sales/service/opportunities.py:261`).
+- Also open: rebuilding the manual PDFs, and the owner's decision on the command palette (C-04).
 
 ## User manuals per role (2026-11-22)
 

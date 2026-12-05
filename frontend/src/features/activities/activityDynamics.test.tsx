@@ -176,7 +176,7 @@ describe('FR-ACT-01/02 quicker activity form (loop 4)', () => {
     const form = screen.getByRole('form', { name: 'Log activity' })
     await userEvent.selectOptions(within(form).getByLabelText('Type'), 'task')
     await userEvent.type(within(form).getByLabelText('Subject'), 'Send the offer')
-    const presets = within(form).getByRole('group', { name: 'Quick due times' })
+    const presets = within(form).getByRole('group', { name: 'Quick picks' })
     expect(
       within(presets)
         .getAllByRole('button')

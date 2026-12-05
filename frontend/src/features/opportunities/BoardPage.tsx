@@ -31,7 +31,7 @@ import { cn } from '@/lib/utils'
 
 import { CloseForm } from './CloseForm'
 import { stageName, type BoardCard, type BoardData, type StageSummary } from './opportunityValues'
-import { moveCard, parseTarget, type Change, type Target } from './boardMoves'
+import { moveCard, parseTarget, withVersion, type Change, type Target } from './boardMoves'
 import { StaleBadge } from './StageBadge'
 
 const GRIP = '⠿'
@@ -98,6 +98,10 @@ export function BoardPage() {
       return { before }
     },
     onSuccess: async (updated, { card, from, undo }) => {
+      // The card already shows in its new column; give it the new version at once too.
+      queryClient.setQueryData<BoardData>(boardKey, (current) =>
+        current ? withVersion(current, card.id, updated.version) : current,
+      )
       const message =
         updated.stage.stage_type === 'won'
           ? t('toasts.won')
@@ -132,6 +136,9 @@ export function BoardPage() {
   })
   // Totals come from the server; while a move is on its way they are marked as updating.
   const settling = change.isPending || board.isFetching
+  // A card whose change is on its way can't be moved again until the answer is in: a second
+  // move would carry the old version and be refused (found by the end-to-end board journey).
+  const saving = change.isPending ? change.variables.card.id : null
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor),
@@ -240,7 +247,13 @@ export function BoardPage() {
             screenReaderInstructions: { draggable: t('board.announce.instructions') },
           }}
         >
-          <BoardColumns data={board.data} onChoose={apply} settling={settling} moved={moved} />
+          <BoardColumns
+            data={board.data}
+            onChoose={apply}
+            settling={settling}
+            moved={moved}
+            saving={saving}
+          />
           <div className="grid gap-3 sm:grid-cols-2">
             <DropArea id="close:won" label={t('board.dropWon')} tone="won" />
             <DropArea id="close:lost" label={t('board.dropLost')} tone="lost" />
@@ -258,11 +271,13 @@ function BoardColumns({
   onChoose,
   settling,
   moved,
+  saving,
 }: {
   data: BoardData
   onChoose: (card: BoardCard, from: StageSummary, target: Target) => void
   settling: boolean
   moved: string | null
+  saving: string | null
 }) {
   const { t } = useTranslation('opportunities')
   const locale = useLocale()
@@ -298,6 +313,7 @@ function BoardColumns({
                 stages={stages}
                 onChoose={onChoose}
                 highlight={card.id === moved}
+                locked={card.id === saving}
               />
             ))}
           </ul>
@@ -349,18 +365,20 @@ function Card({
   stages,
   onChoose,
   highlight,
+  locked,
 }: {
   card: BoardCard
   stage: StageSummary
   stages: StageSummary[]
   onChoose: (card: BoardCard, from: StageSummary, target: Target) => void
   highlight: boolean
+  locked: boolean
 }) {
   const { t } = useTranslation('opportunities')
   const locale = useLocale()
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
-    disabled: !card.can_edit,
+    disabled: !card.can_edit || locked,
   })
   const style = { transform: CSS.Translate.toString(transform) }
   return (
@@ -375,6 +393,7 @@ function Card({
         highlight && 'animate-in border-primary ring-2 ring-primary/50 duration-300 zoom-in-95',
       )}
       data-moved={highlight || undefined}
+      aria-busy={locked || undefined}
       data-testid={`card-${card.id}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -408,6 +427,7 @@ function Card({
         <NativeSelect
           aria-label={t('board.moveCard', { name: card.name })}
           value=""
+          disabled={locked}
           className="mt-1 h-8 text-xs"
           onChange={(e) => {
             const target = parseTarget(e.target.value)

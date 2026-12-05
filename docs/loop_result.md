@@ -562,3 +562,44 @@ Owner decisions still open:
 - the command palette (C-04): Ctrl/Cmd+K is deliberately left unbound;
 - logo and favicon (C-01);
 - dark mode (C-02).
+
+## Loop 4 — end-to-end run and two fixes (2026-12-05)
+
+**Set-up:**
+- The stack was started with the scripted model (`COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml scripts/start-mac.sh`) on an empty database: Docker had no Light CRM volumes left.
+- The E2E admins were created with the CLI.
+- The login and password rate limits were raised for the run, as in CI (`RATE_LIMIT_LOGIN_PER_MINUTE=500`, `RATE_LIMIT_PASSWORD_PER_15_MINUTES=500`), through the shell environment and not `.env`.
+
+**Runs (Chromium):**
+
+| Run | Result | Cause |
+|---|---|---|
+| 1, default limits | 21/48 | "Too many attempts": every browser shares one IP address, so the default login limit applied (CI raises it) |
+| 2, raised limits | 43/48 | Two defects from this loop (below); three sign-in or timing failures |
+| 3, the five failed specs after the fixes | 7/8 | All five passed; "Leads in en" failed to sign in, with "Something went wrong" |
+| 4, full suite, `--workers=2` | **48/48** | axe clean on every page |
+
+**Defects found and fixed:**
+- **Board, iteration 2:** a card showed in its new column while its move was still being saved. A second move in that window, by the journey or by a quick user, carried the old version, was refused, and put the card back.
+  - Fix: while its change is on its way, the card can't be moved again. Its **Move to…** list and drag handle are disabled, and the card is marked `aria-busy`.
+  - The confirmed version is also written into the board as soon as the server answers (`withVersion`).
+  - The unit test now checks the lock.
+- **Activity form, iteration 3:** the group name "Бърз избор на срок" (and "Quick due times") contained the Due field's label, so `getByLabel('Срок')` found two elements, and a screen reader would hear the label twice.
+  - Fix: the group is now "Quick picks" ("Бърз избор").
+
+**Found, not fixed (backend, before this loop):** `POST /opportunities/{id}/move` with an old version answers **500 instead of 409**.
+- Building the conflict body reads `opp.stage`, which is not loaded at that point (`sales/service/opportunities.py:261` → `pipelines.py:36`, `AttributeError: 'NoneType' object has no attribute 'id'`).
+- The board's double move set it off in run 2. The fix above stops the board from sending such moves, but any client sending an old version still gets a 500.
+
+**Sign-in failures under load:**
+- Docker Desktop's VM has 2.3 GB in total, shared with another project's six containers.
+- With many Argon2 sign-ins at once, a uvicorn worker process died ("Child process died") and sign-ins in flight got "Something went wrong".
+- With two Playwright workers, the full suite passed.
+- This is an environment limit, not a code defect.
+
+**Firefox:** not run. The Playwright Firefox 159 build (v1572) exits with "Could not find profile folder" on this macOS, inside and outside the sandbox, even after a forced reinstall. It is left to CI.
+
+**Gate after the fixes:**
+- lint and typecheck;
+- Vitest 399/399;
+- i18n 1257 keys.
