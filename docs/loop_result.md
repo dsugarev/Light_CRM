@@ -597,7 +597,9 @@ Owner decisions still open:
 - With two Playwright workers, the full suite passed.
 - This is an environment limit, not a code defect.
 
-**Firefox:** not run. The Playwright Firefox 159 build (v1572) exits with "Could not find profile folder" on this macOS, inside and outside the sandbox, even after a forced reinstall. It is left to CI.
+**Firefox:**
+- The Playwright Firefox 159 build (v1572) can't run on macOS 27.2. It exits with "Could not find profile folder" even when started directly, and 1.65.2 ships the same build.
+- Run in Playwright's Linux image instead, with Docker memory raised to 4 GB: **48/48** (command in `docs/Test_strategy.md` section 30).
 
 **Gate after the fixes:**
 - lint and typecheck;

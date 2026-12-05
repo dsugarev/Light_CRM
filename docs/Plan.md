@@ -2641,7 +2641,7 @@ End-to-end (2026-12-05):
 - Chromium passed 48/48 with axe clean, after two fixes found by the run:
   - a card can't be moved again while its move is being saved, which avoids a refused move with an old version;
   - the quick due times group is named "Quick picks", so it no longer repeats the Due label.
-- Firefox was not run: its Playwright build doesn't start on this macOS. The visual baselines were not run either.
+- Firefox: 48/48 in Playwright's Linux image, because its macOS build doesn't run on macOS 27.2. The visual baselines passed after the fixes below.
 - Found and not fixed (backend, from before this loop): a move with an old version answers 500 instead of 409, because `opp.stage` is not loaded when the conflict body is built (`sales/service/opportunities.py:261`).
 - Also open: rebuilding the manual PDFs, and the owner's decision on the command palette (C-04).
 
