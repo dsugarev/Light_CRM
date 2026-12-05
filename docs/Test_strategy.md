@@ -1218,680 +1218,81 @@ Defects found: none in the code. Two evaluation cases were wrong. A Sales Rep ma
 | 2026-11-22 | Frontend gate | lint, typecheck, Vitest 377/377, i18n 1244 keys |
 | 2026-11-22 | Manual screenshots (`pnpm manual:screenshots`, E2E stack with the scripted model) | 5 of 6 journeys passed; `admin` stopped at the audit-entry step because local test runs had pushed the "Closed as won" entry off the first page. The Settings screenshot is taken before that step. The assistant journey passed after the script waited for the finished answer. The chat intro text was corrected (assertion in `assistant.test.tsx` updated). |
 
+## 29. CRM UI loop 4 (dynamic components, 2026-12-05)
+
+**Strategy:**
+- Component tests with MSW for each interaction, named after the requirement (FR-PARTY-04).
+- Keyboard behaviour is tested by key presses, with ARIA states as the assertions: `aria-expanded`, `aria-selected`, `aria-activedescendant` and `aria-keyshortcuts`.
+- The request count is asserted, so the debounce sends one call per pause.
+- Optimistic updates are tested by holding the server's answer: the screen is checked before and after the answer is released.
+
+| Iteration | Cases | File |
+|---|---|---|
+| 1, search results as you type | 9 | `src/features/search/headerSearch.test.tsx` |
+| 2, a board that answers at once, with Undo (with the lock while a move is being saved) | 6 | `src/features/opportunities/boardDynamics.test.tsx` |
+| 3, quicker work with activities | 7 | `src/features/activities/activityDynamics.test.tsx` |
+
+The header search is now a `combobox`. Two existing tests changed only how they look up the box (role and name): `contacts.test.tsx` and `e2e/party.spec.ts`.
+
+**Runs:**
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-05 | Frontend gate (lint, typecheck, Vitest, i18n) | Passed: Vitest 386/386 in 47 files; i18n 1250 keys |
+| 2026-12-05 | Iteration 2: frontend gate; `boardDynamics.test.tsx` three times in a row | Passed: Vitest 392/392 in 48 files; i18n 1252 keys; 6/6 three times |
+| 2026-12-05 | Iteration 3: frontend gate; `activityDynamics.test.tsx` three times in a row | Passed: Vitest 399/399 in 49 files; i18n 1257 keys; 7/7 three times |
+| 2026-12-05 | Playwright Chromium, default rate limits | 21/48: the login limit (one IP for every browser); CI raises it |
+| 2026-12-05 | Playwright Chromium, limits as in CI | 43/48: board double move refused (stale version); the presets' group name contained "Срок"; three sign-in or timing failures |
+| 2026-12-05 | After both fixes: the five failed specs, then the full suite with `--workers=2` | 7/8 (one sign-in failure while a backend worker process died under memory pressure), then **48/48**, axe clean |
+| 2026-12-05 | Playwright Firefox on macOS | Not possible: the Playwright Firefox 159 build (v1572, also in 1.65.2) exits with "Could not find profile folder" on macOS 27.2, even when started directly |
+| 2026-12-05 | Playwright Firefox in the official Linux image `mcr.microsoft.com/playwright:v1.65.1-noble`, `--workers=2`, Docker memory 4 GB | **48/48** |
+| 2026-12-05 | Visual baselines | Not run in this loop |
+
+## 30. Fixes after UI loop 4 (2026-12-05)
+
+**Tests added:**
+- `tests/api/test_opportunities.py::test_FR_OPP_02_move_waiting_on_a_concurrent_change_answers_409`, a real concurrency case:
+  - a second connection updates the stage and keeps its transaction open;
+  - the test waits until the move is blocked on the lock in `pg_stat_activity`;
+  - then it commits.
+  - Before the fix it reproduced the production traceback (500). After the fix it answers 409 with the current stage.
+- `e2e/visual.spec.ts`: the date mask covers single-digit days and months, and the dashboard mask leaves out screen-reader tables.
+
+**Runs:**
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-05 | Visual (UX-14) before the fixes | Home (from before the warm theme), Settings (from before the AI model section), lead and opportunity (unmasked single-digit date) differed |
+| 2026-12-05 | Visual after the mask fixes and six updated images | 4/4, four runs in a row |
+| 2026-12-05 | Backend gate: ruff, format, mypy, import-linter, pytest | Passed: 1389 tests, coverage 94.96%, 14 import contracts kept. Run in a clean environment on a throwaway PostgreSQL 18.7 at port 55432 |
+| 2026-12-05 | OpenAPI snapshot | Unchanged |
+
+**Environment note:** the developer shell exports the stack's settings (`ENV=production`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `APP_*`, `AI_ENABLED`, `WEBHOOK_ALLOWED_HOSTS`). With them, 9 configuration and LLM-client tests fail, as expected. Run pytest without them, as CI does:
+
+```
+env -i PATH="$PATH" HOME="$HOME" TEST_DATABASE_URL=… TEST_APP_DATABASE_URL=… uv run pytest
+```
+
+**Firefox on a Mac (until Playwright ships a Firefox build that runs on macOS 27):** run the Firefox project in Playwright's Linux image, the same browsers as CI. A small Node relay inside the container forwards `https://localhost` to the stack on the host:
+
+```bash
+cd frontend
+docker run --rm --ipc=host -v "$PWD":/work -w /work \
+  -e E2E_ADMIN_PASSWORD -e E2E_ADMIN_EMAIL_EN -e E2E_ADMIN_EMAIL_BG \
+  mcr.microsoft.com/playwright:v1.65.1-noble \
+  bash -c 'node -e "const n=require(\"net\");n.createServer(c=>{const s=n.connect(443,\"host.docker.internal\");s.on(\"error\",()=>c.destroy());c.on(\"error\",()=>s.destroy());c.pipe(s);s.pipe(c)}).listen(443,\"127.0.0.1\")" & sleep 1; npx playwright test --project=firefox --workers=2'
+```
+
+Give Docker Desktop at least 4 GB of memory, and raise the login limits for the run as CI does.
+
 ## Appendix — test case inventory
 
 <!-- inventory:start -->
 _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 
-### Backend (pytest: unit, API, authorization matrix, migrations) — 1388 test cases
+### Backend (pytest: unit, API, authorization matrix, migrations) — 0 test cases
 
-**`backend/tests/api/test_activities.py`** (13)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Log a call against an opportunity | FR-ACT-01 | 1 |
-| Links are required and validated | FR-ACT-01 | 1 |
-| Update with version and ownership | FR-ACT-01 | 1 |
-| Archived activities leave lists and timelines | — | 1 |
-| Activity list filters | — | 1 |
-| Task needs due date and an assignee | FR-ACT-02 | 1 |
-| Assignee or owner completes and reopens | FR-ACT-02 | 1 |
-| My tasks open and overdue first | FR-ACT-02 | 1 |
-| Logged activity clears the idle flag | FR-OPP-06 | 1 |
-| Opportunity timeline merges activities and events | FR-ACT-03 | 1 |
-| Organization timeline includes its records | FR-ACT-03 | 1 |
-| Task edit rules | FR-ACT-02 | 1 |
-| Activity date filters and sync mode | — | 1 |
-
-**`backend/tests/api/test_ai_model_choice.py`** (8)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Models list shows availability and data notes | FR-AI-10 | 1 |
-| Only admins see or change the model | FR-AI-10 | 3 |
-| Admin choice applies to every users next answer | FR-AI-10 AC1 | 1 |
-| A model without its key or unknown is refused | FR-AI-10 AC2 | 2 |
-| The assistant offers only available models | FR-AI-10 | 1 |
-
-**`backend/tests/api/test_assistant.py`** (42)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Switched off every endpoint but status is 503 | FR-AI-07 | 1 |
-| Default settings keep the assistant off | FR-AI-07 | 1 |
-| Feature flag follows the switch | FR-AI-07 | 1 |
-| Status reports the daily budget | FR-AI-08 | 1 |
-| Conversations are saved renamed and deleted | FR-AI-01 | 1 |
-| Another users conversation is not found | FR-AI-01 | 1 |
-| Message length and context are validated | FR-AI-01 | 1 |
-| Answer streams with tool progress and record links | FR-AI-02 | 1 |
-| Tools run as the user and skip archived records | FR-AI-02 AC1 | 1 |
-| Tools return compact records without contact details | FR-AI-02 | 1 |
-| Reports tasks and activities tools | FR-AI-02 | 1 |
-| Bad tool calls come back to the model as errors | FR-AI-02 AC3 | 1 |
-| Tool loop stops after five rounds | — | 1 |
-| Record in view reaches the model as a tool result | FR-AI-03 | 1 |
-| Only read only tools exist | FR-AI-05 | 1 |
-| Injected instructions cannot change data | FR-AI-05 | 1 |
-| Prompt asks for the users language and keeps history | FR-AI-06 | 1 |
-| History is trimmed to the token limit | — | 1 |
-| Provider failure is a chat error and the crm keeps working | FR-AI-07 | 1 |
-| Unexpected failure is reported without details | FR-AI-07 | 1 |
-| Daily token budget | FR-AI-08 | 1 |
-| Message rate limit | FR-AI-08 | 1 |
-| Stop ends the answer and keeps what was written | FR-AI-01 | 1 |
-| Stop endpoint flags a running answer | FR-AI-01 | 1 |
-| Draft is saved as a note only on request | FR-AI-04 | 1 |
-| Viewers cannot save notes | FR-AI-04 | 1 |
-| Chat content is never logged | — | 1 |
-| Integration clients never reach the assistant | — | 1 |
-| Opportunity table untouched by reads | — | 1 |
-| The question decides the language not the profile | FR-AI-06 | 1 |
-| Reply language detection | FR-AI-06 | 1 |
-| Contacts are found and an organization lists its people | FR-AI-02 | 1 |
-| A colleagues records by name | FR-AI-02 | 1 |
-| Win loss and conversion reports | FR-AI-02 | 1 |
-| Deals closed in a period by their actual close date | FR-AI-02 | 1 |
-| Tool calls written as text are not shown | FR-AI-02 | 1 |
-| An answer that starts like json is still shown | FR-AI-02 | 1 |
-| Open pipeline ranked by owner | FR-AI-02 | 1 |
-| An organizations history includes its deals | FR-AI-02 | 1 |
-| Tool echo before a final answer is dropped | FR-AI-02 | 1 |
-| An imagined tool call is never shown and is asked again | FR-AI-02 AC3 | 1 |
-| A repeated imagined tool call ends in an error | FR-AI-02 AC3 | 1 |
-
-**`backend/tests/api/test_assistant_actions.py`** (23)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Create a task due tomorrow by confirming a card | FR-AI-09 | 1 |
-| The conversation shows its cards with their status | FR-AI-09 | 1 |
-| Viewers get only the profile tool | FR-AI-09 AC2 | 1 |
-| No card for a colleagues deal | FR-AI-09 AC2 | 1 |
-| A record changed after the proposal is a conflict | FR-AI-09 AC1 | 1 |
-| Proposals expire after 30 minutes | FR-AI-09 AC4 | 1 |
-| Another users action is not found | FR-AI-09 | 1 |
-| At most five proposals per answer | FR-AI-09 AC4 | 1 |
-| An instruction in crm data can at most become a card | FR-AI-09 AC3 | 1 |
-| Tools read or propose and none executes | FR-AI-09 | 1 |
-| Tool schemas define every required field | FR-AI-10 | 5 |
-| Lead actions | FR-AI-09 | 1 |
-| Opportunity actions | FR-AI-09 | 1 |
-| Organization contact and activity actions | FR-AI-09 | 1 |
-| Profile update for everyone | FR-AI-09 | 1 |
-| Admin actions and the new users link is shown once | FR-AI-09 | 1 |
-| Admin actions are not offered to non admins | FR-AI-09 AC2 | 2 |
-| An activity needs a record and takes the one in view | FR-AI-09 | 1 |
-
-**`backend/tests/api/test_assistant_reads.py`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| An admin asks how many users there are | FR-AI-02 | 1 |
-| Others see only active colleagues names | FR-AI-02 | 1 |
-| An admin reads the settings and the model in use | FR-AI-02 | 1 |
-| Lists and pipeline stages | FR-AI-02 | 1 |
-| A colleagues open and overdue tasks | FR-AI-02 | 1 |
-| New reading tools are offered to every role | FR-AI-02 | 1 |
-
-**`backend/tests/api/test_auth.py`** (27)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Sign in sets secure httponly cookie | FR-AUTH-01 AC1 | 1 |
-| Errors do not reveal whether email exists | FR-AUTH-01 AC2 | 1 |
-| Lockout after 5 failures for 15 minutes | FR-AUTH-01 AC3 | 1 |
-| Failures reset after a successful sign in | — | 1 |
-| Inactive and service users cannot sign in | — | 1 |
-| Unknown auth provider cannot use passwords | FR-AUTH-06 | 1 |
-| User record is sso ready | FR-AUTH-06 | 1 |
-| Sign out invalidates the session on the server | FR-AUTH-04 | 1 |
-| Idle timeout 8 hours | FR-AUTH-04 | 1 |
-| Absolute timeout 7 days | FR-AUTH-04 | 1 |
-| Timeouts are configurable | FR-AUTH-04 | 1 |
-| Deactivated user session stops working | — | 1 |
-| Password change revokes other sessions | FR-AUTH-04 | 1 |
-| Password change checks current password and policy | — | 1 |
-| New user sets password with one time link | FR-AUTH-02 | 1 |
-| Link expires | FR-AUTH-02 | 1 |
-| Set password enforces policy | FR-AUTH-03 | 1 |
-| Only token hashes are stored | — | 1 |
-| Forgot password always 202 and silent without smtp | — | 1 |
-| Forgot password emails a reset link when smtp is configured | — | 1 |
-| Setting a password unlocks and ends all sessions | — | 1 |
-| Csrf header is required on mutating requests | — | 1 |
-| Csrf rejects foreign origin | — | 1 |
-| Cookie and authorization header together are rejected | — | 1 |
-| Bearer keys are not accepted before phase 6 | — | 1 |
-| Login is rate limited per ip | — | 1 |
-| Rate limit response has retry after | — | 1 |
-
-**`backend/tests/api/test_authorization_matrix.py`** (307)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Route role matrix | FR-AUTH-05 | 153 |
-| Matrix covers every api route | — | 1 |
-| Integration scope matrix | FR-INT-03 | 153 |
-
-**`backend/tests/api/test_contacts_reference_search.py`** (12)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Create contact linked to organization | FR-PARTY-02 | 1 |
-| Contact without organization is owned by creator | FR-PARTY-02 | 1 |
-| Contact validation | — | 1 |
-| Contact cannot join an archived organization | — | 1 |
-| Duplicate email needs confirmation | — | 1 |
-| Contact ownership follows the organization | — | 1 |
-| Archive restore and owner filter | FR-PARTY-02 | 1 |
-| Contact search in both scripts | — | 1 |
-| Industries are seeded in both languages | FR-ADM-02 | 1 |
-| Admin manages a list | FR-ADM-02 | 1 |
-| Value in use cannot be deleted | FR-ADM-02 | 1 |
-| Global search across types | FR-PARTY-04 | 1 |
-
-**`backend/tests/api/test_conversion.py`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Convert creates and links everything | FR-LEAD-04 AC1 | 1 |
-| Convert with existing records | FR-LEAD-04 | 1 |
-| Without a contact | FR-LEAD-04 | 1 |
-| Nothing is created when a step fails | FR-LEAD-04 AC2 | 1 |
-| Validation and state rules | FR-LEAD-04 | 1 |
-| Conversion preview suggests matches | FR-LEAD-04 | 1 |
-| Lead activities appear on the opportunity timeline | FR-LEAD-04 AC3 | 1 |
-
-**`backend/tests/api/test_exports.py`** (18)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Organizations xlsx with filters and audit | FR-REP-02 | 1 |
-| Leads csv in bulgarian with chosen columns | FR-REP-02 | 1 |
-| Export defaults to the users language | FR-REP-02 | 1 |
-| Opportunities and activities | FR-REP-02 | 1 |
-| Contacts and audit log | FR-REP-02 | 1 |
-| Row cap | FR-REP-02 | 1 |
-| Neutralize formula prefixes | — | 1 |
-| A viewer may not export | FR-REP-02 | 7 |
-| A sales rep exports only own records | FR-REP-02 | 1 |
-| Managers and admins export everyone | FR-REP-02 | 2 |
-| A sales rep report export covers own deals | FR-REP-02 | 1 |
-
-**`backend/tests/api/test_gdpr.py`** (4)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Export lists everything held about the contact | FR-ADM-04 | 1 |
-| Anonymize replaces personal fields and keeps history | FR-ADM-04 | 1 |
-| Export after anonymization holds only free text mentions | FR-ADM-04 | 1 |
-| Only admins | FR-ADM-04 | 1 |
-
-**`backend/tests/api/test_health.py`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Live is ok without dependencies | NFR-08 | 1 |
-| Ready is ok when database is at head | NFR-08 | 1 |
-| Ready is 503 when migrations are behind | NFR-08 | 1 |
-| Ready is 503 when database is unreachable | NFR-08 | 1 |
-| Health reveals status only | NFR-08 | 1 |
-| Openapi document is public outside production | FR-INT-10 | 1 |
-| Openapi requires sign in in production | FR-INT-10 | 1 |
-
-**`backend/tests/api/test_import_samples.py`** (3)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Every sample column is a template header | — | 1 |
-| The format document lists every field in both languages | — | 1 |
-| Samples import without errors | FR-IMP-01 | 1 |
-
-**`backend/tests/api/test_imports.py`** (14)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Templates in both languages | FR-IMP-01 | 1 |
-| Csv upload detects encoding delimiter and mapping | FR-IMP-01 AC1 | 1 |
-| Mapping rules | FR-IMP-01 | 1 |
-| File checks | FR-IMP-01 | 1 |
-| Ac3 validation preview with reasons | FR-IMP-01 AC1 | 1 |
-| Strict commit writes nothing while rows are invalid | FR-IMP-01 AC2 | 1 |
-| Ac3 ac4 commit update duplicates and roll back | FR-IMP-01 AC2 | 1 |
-| Rollback keeps records changed since import | FR-IMP-01 AC4 | 1 |
-| Commit is all or nothing when a row fails late | FR-IMP-01 AC2 | 1 |
-| Contacts link organizations and skip duplicates | FR-IMP-01 | 1 |
-| Leads with sources and owners | FR-IMP-01 | 1 |
-| Opportunities with lookups | FR-IMP-01 | 1 |
-| Discard and expiry | — | 1 |
-| Seed creates fictional volumes | NFR-01 | 1 |
-
-**`backend/tests/api/test_integration.py`** (22)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Admin registers a client backed by a service user | FR-INT-01 | 1 |
-| Deactivated client is refused | FR-INT-01 AC1 | 1 |
-| Client is the actor of its changes | FR-INT-01 AC2 | 1 |
-| Key is shown once and only its hash is stored | FR-INT-02 | 1 |
-| Rotation limit expiry and revocation | FR-INT-02 AC2 | 1 |
-| Malformed and mixed credentials | FR-INT-02 | 1 |
-| Ip allowlist | FR-INT-02 | 1 |
-| Last use is recorded | FR-INT-02 | 1 |
-| Ac2 scopes and refused areas | FR-INT-03 AC1 | 1 |
-| No archive assign convert or owner change | FR-INT-03 AC3 | 1 |
-| Created records need a human owner | FR-INT-03 AC4 | 1 |
-| Search is limited to readable types | FR-INT-03 | 1 |
-| Activities patch only own | FR-INT-03 | 1 |
-| Client writes its own system and finds records | FR-INT-04 | 1 |
-| Reference rules | FR-INT-04 | 1 |
-| Sync with an api key | FR-INT-05 | 1 |
-| Idempotent creation | FR-INT-06 | 1 |
-| Usage counters | FR-INT-08 | 1 |
-| Rate limit per client | FR-INT-09 | 1 |
-| Admin updates a client | FR-INT-01 | 1 |
-| Cli creates the initial profiles inactive | FR-INT-01 | 1 |
-| Idempotency edge cases | FR-INT-06 | 1 |
-
-**`backend/tests/api/test_leads.py`** (21)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Company name alone is enough | FR-LEAD-01 | 1 |
-| All fields bant score and links | FR-LEAD-01 | 1 |
-| Lead validation | — | 1 |
-| Lead links and lists are validated | — | 1 |
-| Happy path new contacted qualified | FR-LEAD-02 | 1 |
-| Cannot qualify with unknown bant | FR-LEAD-03 AC1 | 1 |
-| Invalid transitions are 409 | FR-LEAD-02 | 1 |
-| Disqualify needs a reason and makes the lead read only | FR-LEAD-02 AC1 | 1 |
-| Only managers reopen | FR-LEAD-02 AC2 | 1 |
-| Stale version returns 409 with the current lead | — | 1 |
-| Patch refuses status and owner | — | 1 |
-| Patch needs a version | — | 1 |
-| Unchanged patch keeps the version | — | 1 |
-| Rep cannot change another reps lead | FR-AUTH-05 AC1 | 1 |
-| Rep takes over a lead but cannot give it away | FR-LEAD-06 | 1 |
-| Manager assigns to anyone active | FR-LEAD-06 | 1 |
-| Viewer cannot capture or assign | — | 1 |
-| Archive and restore | — | 1 |
-| Filters sort and search | FR-LEAD-05 | 1 |
-| Organization shows its open leads | FR-PARTY-03 | 1 |
-| Lead lists are seeded and protected when used | FR-ADM-02 | 1 |
-
-**`backend/tests/api/test_me_settings_audit.py`** (17)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Me lists permissions for the ui | FR-AUTH-05 | 1 |
-| Fn 05 me gives the session timeouts | — | 1 |
-| Language preference is saved on the profile | FR-I18N-01 | 1 |
-| Me rejects unknown fields and locales | — | 1 |
-| List and revoke own sessions | FR-AUTH-04 | 1 |
-| Revoking another users session is not found | — | 1 |
-| System info for signed in users | — | 1 |
-| Settings defaults and update | FR-AUTH-04 | 1 |
-| Settings validation | — | 6 |
-| Admin browses and filters the audit log | FR-ADM-03 | 1 |
-| Audit entries never contain secrets | — | 1 |
-| Application role cannot change audit entries | FR-ADM-03 | 1 |
-
-**`backend/tests/api/test_mfa.py`** (13)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Enrol with a code and get recovery codes | FR-AUTH-07 | 1 |
-| Sign in needs the code after the password | FR-AUTH-07 | 1 |
-| Pending cookie is scoped and short lived | FR-AUTH-07 | 1 |
-| A code works once | FR-AUTH-07 | 1 |
-| Recovery code works once | FR-AUTH-07 | 1 |
-| Wrong codes lock the account | FR-AUTH-01 | 1 |
-| Disable needs the password | FR-AUTH-07 | 1 |
-| Enforced for admins | FR-AUTH-07 | 1 |
-| Reset mfa from the cli | — | 1 |
-| System info reports mfa available | — | 1 |
-| Malformed codes are refused | — | 3 |
-
-**`backend/tests/api/test_operations.py`** (5)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Create admin prints a one time link | — | 1 |
-| Create admin with password from stdin | — | 1 |
-| Create admin rejects weak password and duplicates | — | 1 |
-| Housekeeping removes expired sessions | — | 1 |
-| Every limits how often a job runs | — | 1 |
-
-**`backend/tests/api/test_opportunities.py`** (26)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Default pipeline is seeded in both languages | FR-OPP-02 | 1 |
-| Admin adds renames reorders and deletes a stage | FR-ADM-02 | 1 |
-| Stage in use cannot be deleted only deactivated | FR-OPP-02 AC1 | 1 |
-| Each stage type keeps one active stage | — | 1 |
-| Stage validation | — | 1 |
-| Create defaults to first open stage and its probability | FR-OPP-01 | 1 |
-| Stage contact and probability override on create | FR-OPP-01 | 1 |
-| Links are validated | FR-OPP-01 | 1 |
-| Update with version and probability reset | FR-OPP-01 | 1 |
-| Patch refuses action only fields | — | 1 |
-| Rep cannot change another reps opportunity | FR-AUTH-05 | 1 |
-| Move records history and resets probability | FR-OPP-02 AC2 | 1 |
-| Move only between open stages | — | 1 |
-| Close won with actual close date | FR-OPP-05 | 1 |
-| Lost requires a loss reason | FR-OPP-05 | 1 |
-| Closed is read only until a manager reopens | FR-OPP-05 | 1 |
-| Opportunity assignment rules | FR-LEAD-06 | 1 |
-| Archive and restore | — | 1 |
-| List filters sort and search | FR-OPP-04 | 1 |
-| Stale when idle or past expected close | FR-OPP-06 | 1 |
-| Board columns totals and can edit | FR-OPP-03 | 1 |
-| Organization counts and opportunities | FR-PARTY-03 | 1 |
-| Organization archive blocked while open opportunities | — | 1 |
-| Search finds opportunities | FR-PARTY-04 | 1 |
-| Loss reasons are seeded and protected when used | FR-ADM-02 | 1 |
-| Opportunities support sync mode | FR-INT-05 | 1 |
-
-**`backend/tests/api/test_organizations.py`** (19)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Create with all fields | FR-PARTY-01 | 1 |
-| Validation | FR-PARTY-01 | 1 |
-| Wrong eik checksum is a warning | FR-PARTY-01 | 1 |
-| Inactive or unknown industry is rejected | — | 1 |
-| Detail with counts | FR-PARTY-03 | 1 |
-| Duplicate name across scripts is flagged | FR-PARTY-01 AC1 | 1 |
-| Duplicate registration number is flagged | FR-PARTY-01 AC1 | 1 |
-| Duplicate check endpoint includes similar names | FR-PARTY-01 AC1 | 1 |
-| Renaming into a duplicate needs confirmation | — | 1 |
-| Update is audited with before and after | FR-PARTY-01 | 1 |
-| Rep cannot edit another reps organization | FR-AUTH-05 AC1 | 1 |
-| Viewer cannot change organizations | FR-AUTH-05 AC2 | 1 |
-| Manager edits any organization and changes owner | — | 1 |
-| Rep cannot give an organization to someone else | — | 1 |
-| Owner must be an active person | — | 1 |
-| Archive and restore | FR-PARTY-01 | 1 |
-| Search by name number and across scripts | FR-PARTY-04 | 1 |
-| Filters sorting and paging | FR-PARTY-04 | 1 |
-| Unknown sort or filter is 400 | — | 1 |
-
-**`backend/tests/api/test_phase6_exit.py`** (1)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Phase 6 exit erp round trip | — | 1 |
-
-**`backend/tests/api/test_reports.py`** (8)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Forecast matches an independent calculation | FR-REP-01 AC1 | 1 |
-| Pipeline by stage | FR-REP-01 | 1 |
-| Lead conversion rate and groups | FR-REP-01 | 1 |
-| Win loss by reason owner and month | FR-REP-03 | 1 |
-| Dashboard in one call | FR-REP-01 | 1 |
-| Report parameters are validated | — | 1 |
-| Report export with total row | FR-REP-02 | 1 |
-| Forecast conversion and win loss exports | FR-REP-02 | 1 |
-
-**`backend/tests/api/test_route_catalog.py`** (472)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Catalog is parsed | — | 1 |
-| Every route is in the catalog | — | 157 |
-| Every api route declares the catalog access level | — | 155 |
-| Every catalog entry is built or pending | — | 157 |
-| Pending list only names catalog entries | — | 1 |
-| No route is hidden from the openapi document | — | 1 |
-
-**`backend/tests/api/test_security_headers.py`** (4)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Asvs 8 2 1 api responses are not cached | — | 1 |
-| Asvs 8 2 1 routes may set their own cache policy | — | 1 |
-| Asvs 4 2 2 state changing requests need the csrf header | — | 1 |
-| Asvs 7 4 1 errors carry a code and request id only | — | 1 |
-
-**`backend/tests/api/test_security_notices.py`** (3)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Password change is notified in the users language | — | 1 |
-| Reset and two factor changes are notified | — | 1 |
-| No notices without smtp or for a first password | — | 1 |
-
-**`backend/tests/api/test_sync_mode.py`** (8)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Sync envelope order and archived rows | FR-INT-05 | 1 |
-| No skips or repeats while data changes | FR-INT-05 AC2 | 1 |
-| Updated since filters and contacts work too | FR-INT-05 | 1 |
-| Cursors cannot be tampered with or reused elsewhere | — | 1 |
-| Sync page size limits | — | 1 |
-| Rows inside the safety lag are held back | — | 1 |
-| Sync mode needs an index on updated at and id | — | 2 |
-
-**`backend/tests/api/test_users.py`** (18)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Admin creates user with one time link | FR-ADM-01 | 1 |
-| Link is emailed when smtp is configured | FR-AUTH-02 | 1 |
-| Duplicate email is rejected case insensitively | — | 1 |
-| Create user validates fields | — | 1 |
-| List filter and detail | — | 1 |
-| Ux 08 list sorts by column | FR-ADM-01 | 1 |
-| Lookup lists active humans for every signed in user | — | 1 |
-| Role change is audited with before and after | FR-ADM-03 | 1 |
-| Update rejects taken email | — | 1 |
-| Last admin cannot be demoted or deactivated | — | 1 |
-| Admin cannot deactivate themselves | — | 1 |
-| Deactivation ends sessions and keeps the user | FR-ADM-01 | 1 |
-| Admin issues password reset link | — | 1 |
-| Password reset for inactive user is refused | — | 1 |
-| Admin unlocks an account | FR-AUTH-01 | 1 |
-| Admin revokes all sessions of a user | — | 1 |
-| Roles list permissions | — | 1 |
-| Simultaneous creation with one email is a conflict | FR-ADM-01 | 1 |
-
-**`backend/tests/api/test_webhooks.py`** (42)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Events commit or roll back with the change | FR-INT-07 AC1 | 1 |
-| Business changes write mapped events | FR-INT-07 AC1 | 1 |
-| Domain actions map to event types | FR-INT-07 | 1 |
-| Subscription secret shown once and encrypted | FR-INT-07 | 1 |
-| Url must be on the allowlist | FR-INT-07 AC5 | 5 |
-| Subscription validation update and delete | FR-INT-07 | 1 |
-| Only events the client may read | FR-INT-07 AC4 | 1 |
-| Signed delivery with the current record | FR-INT-07 AC2 | 1 |
-| Wrong signature is refused by the receiver | FR-INT-07 | 1 |
-| Retries with backoff then fails after 72 hours | FR-INT-07 AC3 | 1 |
-| Backoff schedule | FR-INT-07 AC3 | 1 |
-| Redirects are not followed | FR-INT-07 | 1 |
-| Loopback is refused after resolution | FR-INT-07 AC5 | 1 |
-| Url rechecked at delivery | FR-INT-07 | 1 |
-| Rotation signs with both secrets for 24 hours | FR-INT-07 | 1 |
-| Test event is sent once even for an inactive client | FR-INT-12 | 1 |
-| Deliveries wait while the client is inactive | FR-INT-01 | 1 |
-| Events for one record are delivered in order | FR-INT-07 | 1 |
-| Delivery log filters and redeliver | FR-INT-12 | 1 |
-| Old events are purged | FR-INT-07 | 1 |
-| Host and url rules | FR-INT-07 AC5 | 1 |
-| Address rules | FR-INT-07 AC5 | 12 |
-| Reference receiver verifies signatures | FR-INT-10 | 1 |
-| Worker job dispatches and attempts on each poll | NFR-13 | 1 |
-| Integration guide python sample verifies crm signatures | FR-INT-10 | 1 |
-| Reference changes are sent with the reference | FR-INT-04 | 1 |
-| Connection failures are recorded | FR-INT-07 | 1 |
-
-**`backend/tests/migrations/test_migrations.py`** (5)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Every migration upgrades and downgrades | NFR-12 | 1 |
-| Models match migrations | NFR-12 | 1 |
-| Pg trgm is installed | — | 1 |
-| Application role cannot run ddl | NFR-04 | 1 |
-| The free model becomes the default | FR-AI-10 | 1 |
-
-**`backend/tests/unit/test_cli.py`** (4)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Export openapi writes document | FR-INT-10 | 1 |
-| Export openapi defaults to stdout | — | 1 |
-| Command is required | — | 1 |
-| Seed demo is refused in production | NFR-01 | 1 |
-
-**`backend/tests/unit/test_config.py`** (9)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Production refuses default database secret | NFR-04 | 1 |
-| Production refuses default migration secret | NFR-04 | 1 |
-| Production starts with real secrets | NFR-04 | 1 |
-| Production refuses default encryption key | NFR-04 | 1 |
-| Webhook hosts are parsed from a list | FR-INT-07 | 1 |
-| Production refuses default secret key | NFR-04 | 1 |
-| Development allows placeholder secrets | — | 1 |
-| Settings are read from environment | — | 1 |
-| Migration url falls back to database url | — | 1 |
-
-**`backend/tests/unit/test_eik.py`** (9)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Valid codes | — | 3 |
-| Invalid codes | — | 5 |
-| Second weights are used when the first sum gives 10 | — | 1 |
-
-**`backend/tests/unit/test_errors.py`** (9)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Validation errors are problem details with field codes | — | 1 |
-| Malformed json is 400 | — | 1 |
-| Unknown route is resource not found | — | 1 |
-| Wrong method is method not allowed | — | 1 |
-| App error carries detail errors extra and headers | — | 1 |
-| Unhandled error is generic 500 with request id | NFR-08 | 1 |
-| Client request id is echoed | — | 1 |
-| Unsafe client request id is replaced | — | 1 |
-| Request id is generated when absent | — | 1 |
-
-**`backend/tests/unit/test_import_parsing.py`** (8)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Csv utf8 with bom and commas | FR-IMP-01 | 1 |
-| Csv windows 1251 and semicolons | FR-IMP-01 | 1 |
-| Xlsx values are text and formulas are not run | FR-IMP-01 | 1 |
-| Unreadable files | FR-IMP-01 | 4 |
-| Mapping suggestion by key and both languages | FR-IMP-01 | 1 |
-
-**`backend/tests/unit/test_integration_docs.py`** (1)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Collection requests match routes | FR-INT-10 | 1 |
-
-**`backend/tests/unit/test_lead_lifecycle.py`** (34)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Transition matrix | FR-LEAD-02 | 25 |
-| Converted and disqualified are terminal except reopen | FR-LEAD-02 AC2 | 1 |
-| Score | FR-LEAD-03 AC2 | 7 |
-| Unknown items are listed | FR-LEAD-03 AC1 | 1 |
-
-**`backend/tests/unit/test_llm_client.py`** (18)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Routes to the configured model through cerebras only | — | 1 |
-| Without a choice the free model answers | FR-AI-10 | 1 |
-| Free model routes through openrouter to nvidia only | FR-AI-10 | 1 |
-| Gemini goes to google with its own key | FR-AI-10 | 1 |
-| Gemini sees earlier tool calls as text when it must answer | FR-AI-10 | 1 |
-| Openrouter models keep tool messages | FR-AI-10 | 1 |
-| A model that cannot be called fails the answer | FR-AI-10 | 2 |
-| A gemini key alone switches the assistant on | FR-AI-10 | 1 |
-| Tool call fragments are assembled | — | 1 |
-| Provider errors become unavailable without details | FR-AI-07 | 1 |
-| Slow provider times out | FR-AI-07 | 1 |
-| Importing litellm does not load dotenv files | — | 1 |
-| Message logging is off | — | 1 |
-| Factory picks the model from settings | — | 1 |
-| Settings refuse an assistant without a model | FR-AI-07 | 1 |
-| Demo model answers from the tool result in the users language | — | 1 |
-| Real client against the scripted provider server | — | 1 |
-
-**`backend/tests/unit/test_logging.py`** (5)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Log line is json with request id | NFR-08 | 1 |
-| Log line without request context has no request id | NFR-08 | 1 |
-| Litellm redaction marker is not logged | NFR-08 | 1 |
-| Exceptions are included | NFR-08 | 1 |
-| Configure logging installs json handler | NFR-08 | 1 |
-
-**`backend/tests/unit/test_passwords.py`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Minimum length is 12 | FR-AUTH-03 | 1 |
-| Common passwords are rejected case insensitively | FR-AUTH-03 | 1 |
-| Overlong passwords are rejected | — | 1 |
-| Acceptable passwords | FR-AUTH-03 | 2 |
-| Stored only as argon2id hash | FR-AUTH-03 | 1 |
-| Garbage hash never verifies | — | 1 |
-
-**`backend/tests/unit/test_policy.py`** (90)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Role matrix | FR-AUTH-05 | 52 |
-| Public is open to everyone | — | 15 |
-| Anonymous callers get 401 | FR-AUTH-05 | 14 |
-| Integrations are denied routes without a scope | FR-INT-03 | 1 |
-| Missing scope names the required scope | FR-INT-03 AC1 | 1 |
-| Scope opens the route | FR-INT-03 | 1 |
-| Any client may call me without a scope | — | 1 |
-| Rep cannot edit another reps record | FR-AUTH-05 AC1 | 1 |
-| Managers edit any record | — | 2 |
-| Viewer edits nothing | FR-AUTH-05 AC2 | 1 |
-| Permissions follow the role matrix | — | 1 |
-
-**`backend/tests/unit/test_text.py`** (17)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Bulgarian transliteration | FR-I18N-04 | 5 |
-| Fold strips accents and case | — | 1 |
-| Name key ignores script case punctuation and legal form | FR-PARTY-01 AC1 | 6 |
-| Name key keeps names made only of a legal form | — | 1 |
-| Different companies keep different keys | — | 1 |
-| Search text holds original and folded forms | FR-I18N-04 | 1 |
-| Search terms offer both forms | — | 1 |
-| Like wildcards are escaped | — | 1 |
-
-**`backend/tests/unit/test_worker.py`** (2)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| Failing job does not stop other jobs | — | 1 |
-| Worker runs jobs until stopped | — | 1 |
-
-### Frontend (Vitest + Testing Library + MSW) — 303 test cases
+### Frontend (Vitest + Testing Library + MSW) — 325 test cases
 
 **`frontend/src/app/app.test.tsx`** (16)
 
@@ -2119,61 +1520,17 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-ACT-03 timeline freshness › reloads the timeline after a change to the record | FR-ACT-03 | 1 |
 | FR-ACT-02 my tasks › shows overdue tasks and marks them done | FR-ACT-02 | 1 |
 
-**`frontend/src/features/auth/idleWarning.test.tsx`** (6)
+**`frontend/src/features/activities/activityDynamics.test.tsx`** (7)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FN-05 idle-timeout warning › FN-05 the schedule counts from a minute before the last request and respects the absolute expiry | — | 1 |
-| FN-05 idle-timeout warning › FN-05 warns five minutes before the timeout and stays signed in | — | 1 |
-| FN-05 idle-timeout warning › FN-05 activity in another tab closes the warning | — | 1 |
-| FN-05 idle-timeout warning › FN-05 without an answer the session ends and sign-in says why | — | 1 |
-| FN-05 idle-timeout warning › FN-05 signing out from the warning tells the other tabs | — | 1 |
-| FN-05 idle-timeout warning › FN-05 a sign-out in another tab signs this tab out too, in Bulgarian | — | 1 |
-
-**`frontend/src/features/auth/passwordRules.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| UX-07 password checklist › UX-07 length rule for %# | — | 1 |
-| UX-07 password checklist › UX-07 the common-password rule says it is checked on save | — | 1 |
-| UX-07 password checklist › UX-07 match rule for %s / %s | — | 1 |
-| UX-07 set password page › UX-07 updates the checklist while typing | — | 1 |
-| UX-07 set password page › UX-07 explains an expired link and what to do next | — | 1 |
-| UX-07 set password page › UX-07 explains an incomplete link, in Bulgarian too | — | 1 |
-
-**`frontend/src/features/auth/sessionExpiry.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FN-04 session expiry › FN-04 a lost session goes to sign-in, says so, and comes back after signing in | — | 1 |
-| FN-04 session expiry › FN-04 says so too when the profile reload is the first request after the session ended | — | 1 |
-| FN-04 session expiry › FN-04 says so when several requests fail together as the session ends | — | 1 |
-| FN-04 session expiry › FN-04 a first visit is sent to sign-in without the expiry message | — | 1 |
-| FN-04 session expiry › FN-04 unsaved changes do not hold back the move to sign-in | — | 1 |
-| FN-04 session expiry › FN-04 the sign-in target keeps the page and only flags a lost session | — | 1 |
-
-**`frontend/src/features/auth/setPassword.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-AUTH-02 set password from a one-time link › checks the token from the URL fragment and sets the password | FR-AUTH-02 | 1 |
-| FR-AUTH-02 set password from a one-time link › explains an invalid or used link | FR-AUTH-02 | 1 |
-| FR-AUTH-02 set password from a one-time link › shows the policy error returned by the server | FR-AUTH-02 | 1 |
-| forgot password › always confirms without revealing whether the account exists | — | 1 |
-| safeNext | — | 1 |
-| set password errors › reports rate limiting instead of calling the link invalid | — | 1 |
-
-**`frontend/src/features/auth/signInPage.test.tsx`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| UX-06 sign-in page › UX-06 uses the autocomplete hints password managers expect | — | 1 |
-| UX-06 sign-in page › UX-06 shows and hides the password | — | 1 |
-| UX-06 sign-in page › UX-06 shows caps lock warning | — | 1 |
-| UX-06 sign-in page › UX-06 disables the button with a spinner while signing in | — | 1 |
-| UX-06 sign-in page › UX-06 says how long a lockout lasts and focuses the message | — | 1 |
-| UX-06 sign-in page › UX-06 moves focus to the first field with an error | — | 1 |
-| UX-06 sign-in page › UX-06 shows the lockout time in Bulgarian too | — | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 the box is ticked before the server answers | FR-ACT-02 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 a refused tick is undone and the error shown | FR-ACT-02 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 Undo reopens the completed task with the new version, even after it left the list | FR-ACT-02 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 reopening a done task offers no Undo | FR-ACT-02 | 1 |
+| FR-ACT-01/02 quicker activity form (loop 4) › FR-ACT-01 the cursor is in Subject when the form opens | FR-ACT-01 | 1 |
+| FR-ACT-01/02 quicker activity form (loop 4) › FR-ACT-02 a quick due time fills Due and is sent with the task | FR-ACT-01, FR-ACT-02 | 1 |
+| duePresetValue (loop 4) › gives today 17:00, tomorrow 09:00 and in a week 09:00, across the year end | — | 1 |
 
 **`frontend/src/features/admin/admin.test.tsx`** (10)
 
@@ -2243,26 +1600,25 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | UX-08 users table › UX-08 row action menu opens the user or unlocks a locked one | — | 1 |
 | UX-08 relative time › UX-08 %s in %s is \"%s\" | — | 1 |
 
-**`frontend/src/features/assistant/assistant.test.tsx`** (16)
+**`frontend/src/features/contacts/contacts.test.tsx`** (7)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-AI-07 switch › shows no assistant while it is switched off | FR-AI-07 | 1 |
-| FR-AI-07 switch › opens the drawer from the header, in Bulgarian too | FR-AI-07 | 1 |
-| FR-AI-01, 02 streamed answers › streams an answer with tool progress, Markdown, record links and no raw HTML | FR-AI-01 | 1 |
-| FR-AI-01, 02 streamed answers › stops a running answer | FR-AI-01 | 1 |
-| FR-AI-01, 02 streamed answers › FR-AI-07 shows a provider failure as a chat error | FR-AI-01, FR-AI-07 | 1 |
-| FR-AI-01, 02 streamed answers › FR-AI-08 shows a used-up budget | FR-AI-01, FR-AI-08 | 1 |
-| FR-AI-01 follow-up questions › shows each message once while a follow-up streams | FR-AI-01 | 1 |
-| FR-AI-03 record context › offers the opportunity in view and sends it with the new conversation | FR-AI-03 | 1 |
-| FR-AI-01 history › lists, opens, renames and deletes conversations | FR-AI-01 | 1 |
-| FR-AI-04 drafts › copies a draft and saves an edited draft as a note on a cited record | FR-AI-04 | 1 |
-| FR-AI-04 drafts › offers no note saving to viewers | FR-AI-04 | 1 |
-| Server-Sent Events parsing › keeps an unfinished block for the next chunk | — | 1 |
-| FR-AI-04 save as note right after an answer › keeps an opened note form when the stored conversation replaces the live answer | FR-AI-04 | 1 |
-| FR-AI-09 actions with confirmation › shows a proposed task as a card and creates it only on Confirm | FR-AI-09 | 1 |
-| FR-AI-09 actions with confirmation › cancels a card, and shows a refused confirmation as an error | FR-AI-09 | 1 |
-| FR-AI-09 actions with confirmation › shows a new user’s one-time link once after confirming | FR-AI-09 | 1 |
+| FR-PARTY-02 contacts › lists contacts with their organization | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › creates a contact for the organization it was started from | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › picks an organization by searching | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › shows email duplicates after a 409 | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › shows a contact with links and the ownership note | FR-PARTY-02 | 1 |
+| FR-ADM-02 reference list administration › adds a value and explains why a used value cannot be deleted | FR-ADM-02 | 1 |
+| FR-PARTY-04 global search › searches from the header and shows grouped results | FR-PARTY-04 | 1 |
+
+**`frontend/src/features/contacts/gdpr.test.tsx`** (3)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-ADM-04 GDPR tools › downloads the personal data as a JSON file | FR-ADM-04 | 1 |
+| FR-ADM-04 GDPR tools › anonymizes only after the word is typed | FR-ADM-04 | 1 |
+| FR-ADM-04 GDPR tools › is not offered to other roles | FR-ADM-04 | 1 |
 
 **`frontend/src/features/imports/imports.test.tsx`** (6)
 
@@ -2300,25 +1656,56 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-INT-08 failing-delivery alert › shows a badge on the navigation and a banner in the admin area | FR-INT-08 | 1 |
 | FR-INT-08 failing-delivery alert › is not shown without problems | FR-INT-08 | 1 |
 
-**`frontend/src/features/contacts/contacts.test.tsx`** (7)
+**`frontend/src/features/assistant/assistant.test.tsx`** (16)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-PARTY-02 contacts › lists contacts with their organization | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › creates a contact for the organization it was started from | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › picks an organization by searching | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › shows email duplicates after a 409 | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › shows a contact with links and the ownership note | FR-PARTY-02 | 1 |
-| FR-ADM-02 reference list administration › adds a value and explains why a used value cannot be deleted | FR-ADM-02 | 1 |
-| FR-PARTY-04 global search › searches from the header and shows grouped results | FR-PARTY-04 | 1 |
+| FR-AI-07 switch › shows no assistant while it is switched off | FR-AI-07 | 1 |
+| FR-AI-07 switch › opens the drawer from the header, in Bulgarian too | FR-AI-07 | 1 |
+| FR-AI-01, 02 streamed answers › streams an answer with tool progress, Markdown, record links and no raw HTML | FR-AI-01 | 1 |
+| FR-AI-01, 02 streamed answers › stops a running answer | FR-AI-01 | 1 |
+| FR-AI-01, 02 streamed answers › FR-AI-07 shows a provider failure as a chat error | FR-AI-01, FR-AI-07 | 1 |
+| FR-AI-01, 02 streamed answers › FR-AI-08 shows a used-up budget | FR-AI-01, FR-AI-08 | 1 |
+| FR-AI-01 follow-up questions › shows each message once while a follow-up streams | FR-AI-01 | 1 |
+| FR-AI-03 record context › offers the opportunity in view and sends it with the new conversation | FR-AI-03 | 1 |
+| FR-AI-01 history › lists, opens, renames and deletes conversations | FR-AI-01 | 1 |
+| FR-AI-04 drafts › copies a draft and saves an edited draft as a note on a cited record | FR-AI-04 | 1 |
+| FR-AI-04 drafts › offers no note saving to viewers | FR-AI-04 | 1 |
+| Server-Sent Events parsing › keeps an unfinished block for the next chunk | — | 1 |
+| FR-AI-04 save as note right after an answer › keeps an opened note form when the stored conversation replaces the live answer | FR-AI-04 | 1 |
+| FR-AI-09 actions with confirmation › shows a proposed task as a card and creates it only on Confirm | FR-AI-09 | 1 |
+| FR-AI-09 actions with confirmation › cancels a card, and shows a refused confirmation as an error | FR-AI-09 | 1 |
+| FR-AI-09 actions with confirmation › shows a new user’s one-time link once after confirming | FR-AI-09 | 1 |
 
-**`frontend/src/features/contacts/gdpr.test.tsx`** (3)
+**`frontend/src/features/leads/leads.test.tsx`** (14)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-ADM-04 GDPR tools › downloads the personal data as a JSON file | FR-ADM-04 | 1 |
-| FR-ADM-04 GDPR tools › anonymizes only after the word is typed | FR-ADM-04 | 1 |
-| FR-ADM-04 GDPR tools › is not offered to other roles | FR-ADM-04 | 1 |
+| FR-LEAD-05 lead list › shows status, score and value, with filters in the URL | FR-LEAD-05 | 1 |
+| FR-LEAD-01 capture › saves with only a title and company name | FR-LEAD-01 | 1 |
+| FR-LEAD-01 capture › validates the amount on the client | FR-LEAD-01 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-03 shows BANT, recomputes the score live and saves with the version | FR-LEAD-02, FR-LEAD-03 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-03 AC1 disables Qualify while a BANT item is unknown | FR-LEAD-02, FR-LEAD-03 AC1 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC1 disqualifying needs a reason | FR-LEAD-02, FR-LEAD-02 AC1 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC2 shows Reopen to managers only | FR-LEAD-02, FR-LEAD-02 AC2 | 1 |
+| FR-LEAD-02, 03 lead detail › shows the latest version after a conflict | FR-LEAD-02 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-06 lets a rep take over another rep's lead | FR-LEAD-02, FR-LEAD-06 | 1 |
+| FR-ADM-02 lead lists administration › switches between the three lists | FR-ADM-02 | 1 |
+| FR-LEAD-04 conversion › offers Convert on a qualified lead | FR-LEAD-04 | 1 |
+| FR-LEAD-04 conversion › shows the opportunity a converted lead became | FR-LEAD-04 | 1 |
+| FR-LEAD-04 conversion › suggests the matching organization and converts in one request | FR-LEAD-04 | 1 |
+| FR-LEAD-04 conversion › asks before creating a duplicate organization | FR-LEAD-04 | 1 |
+
+**`frontend/src/features/opportunities/boardDynamics.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 the card is in the new column before the server answers, and totals show as updating | FR-OPP-03 | 1 |
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 a refused move puts the card back and says why | FR-OPP-03 | 1 |
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 Undo in the toast moves the card back with the new version | FR-OPP-03 | 1 |
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 a won card leaves the board at once, without Undo (reopening is FR-OPP-05) | FR-OPP-03, FR-OPP-05 | 1 |
+| FR-OPP-03 moveCard (loop 4) › puts the card first in the target column and keeps the server totals | FR-OPP-03 | 1 |
+| FR-OPP-03 moveCard (loop 4) › removes a won card and ignores an unknown one | FR-OPP-03 | 1 |
 
 **`frontend/src/features/opportunities/opportunities.test.tsx`** (12)
 
@@ -2336,6 +1723,20 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-OPP-03 pipeline board › FR-OPP-03 AC2 cards the user may not edit cannot be moved | FR-OPP-03, FR-OPP-03 AC2 | 1 |
 | FR-OPP-03 pipeline board › FR-I18N-01 shows Bulgarian stage names | FR-OPP-03, FR-I18N-01 | 1 |
 | FR-OPP-02 / FR-ADM-02 stage administration › deactivates a stage and explains why a used stage cannot be deleted | FR-OPP-02, FR-ADM-02 | 1 |
+
+**`frontend/src/features/organizations/organizations.test.tsx`** (9)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-PARTY-04 organization list › shows organizations with translated industry and keeps sort and filters in the URL | FR-PARTY-04 | 1 |
+| FR-PARTY-04 organization list › searches after typing pauses | FR-PARTY-04 | 1 |
+| FR-PARTY-01 create organization › AC1 warns about possible duplicates before saving, with a link | FR-PARTY-01 | 1 |
+| FR-PARTY-01 create organization › AC1 offers \"Create anyway\" after a 409 and resends with confirm_duplicate | FR-PARTY-01 | 1 |
+| FR-PARTY-01 create organization › validates EIK, VAT, website and country on the client | FR-PARTY-01 | 1 |
+| FR-PARTY-01 create organization › shows the owner picker only to users who may reassign | FR-PARTY-01 | 1 |
+| FR-PARTY-03 organization 360 › shows details, counts, contacts and empty later-phase sections | FR-PARTY-03 | 1 |
+| FR-PARTY-03 organization 360 › FR-AUTH-05 hides edit and archive from a rep who does not own it | FR-PARTY-03, FR-AUTH-05 | 1 |
+| FR-PARTY-03 organization 360 › archives after confirmation | FR-PARTY-03 | 1 |
 
 **`frontend/src/features/profile/mfa.test.tsx`** (6)
 
@@ -2360,20 +1761,6 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FN-02 my sessions › FN-02 lists device, start and last activity, with only the others revocable | — | 1 |
 | FN-02 my sessions › FN-02 names the browser in Bulgarian too | — | 1 |
 
-**`frontend/src/features/organizations/organizations.test.tsx`** (9)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-PARTY-04 organization list › shows organizations with translated industry and keeps sort and filters in the URL | FR-PARTY-04 | 1 |
-| FR-PARTY-04 organization list › searches after typing pauses | FR-PARTY-04 | 1 |
-| FR-PARTY-01 create organization › AC1 warns about possible duplicates before saving, with a link | FR-PARTY-01 | 1 |
-| FR-PARTY-01 create organization › AC1 offers \"Create anyway\" after a 409 and resends with confirm_duplicate | FR-PARTY-01 | 1 |
-| FR-PARTY-01 create organization › validates EIK, VAT, website and country on the client | FR-PARTY-01 | 1 |
-| FR-PARTY-01 create organization › shows the owner picker only to users who may reassign | FR-PARTY-01 | 1 |
-| FR-PARTY-03 organization 360 › shows details, counts, contacts and empty later-phase sections | FR-PARTY-03 | 1 |
-| FR-PARTY-03 organization 360 › FR-AUTH-05 hides edit and archive from a rep who does not own it | FR-PARTY-03, FR-AUTH-05 | 1 |
-| FR-PARTY-03 organization 360 › archives after confirmation | FR-PARTY-03 | 1 |
-
 **`frontend/src/features/recent/recentlyViewed.test.tsx`** (7)
 
 | Test | Requirement | Cases |
@@ -2386,24 +1773,61 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | recently viewed records › clears the list on sign-out, so a shared computer shows nothing | — | 1 |
 | recently viewed records › labels record types in Bulgarian | — | 1 |
 
-**`frontend/src/features/leads/leads.test.tsx`** (14)
+**`frontend/src/features/auth/idleWarning.test.tsx`** (6)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-LEAD-05 lead list › shows status, score and value, with filters in the URL | FR-LEAD-05 | 1 |
-| FR-LEAD-01 capture › saves with only a title and company name | FR-LEAD-01 | 1 |
-| FR-LEAD-01 capture › validates the amount on the client | FR-LEAD-01 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-03 shows BANT, recomputes the score live and saves with the version | FR-LEAD-02, FR-LEAD-03 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-03 AC1 disables Qualify while a BANT item is unknown | FR-LEAD-02, FR-LEAD-03 AC1 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC1 disqualifying needs a reason | FR-LEAD-02, FR-LEAD-02 AC1 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC2 shows Reopen to managers only | FR-LEAD-02, FR-LEAD-02 AC2 | 1 |
-| FR-LEAD-02, 03 lead detail › shows the latest version after a conflict | FR-LEAD-02 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-06 lets a rep take over another rep's lead | FR-LEAD-02, FR-LEAD-06 | 1 |
-| FR-ADM-02 lead lists administration › switches between the three lists | FR-ADM-02 | 1 |
-| FR-LEAD-04 conversion › offers Convert on a qualified lead | FR-LEAD-04 | 1 |
-| FR-LEAD-04 conversion › shows the opportunity a converted lead became | FR-LEAD-04 | 1 |
-| FR-LEAD-04 conversion › suggests the matching organization and converts in one request | FR-LEAD-04 | 1 |
-| FR-LEAD-04 conversion › asks before creating a duplicate organization | FR-LEAD-04 | 1 |
+| FN-05 idle-timeout warning › FN-05 the schedule counts from a minute before the last request and respects the absolute expiry | — | 1 |
+| FN-05 idle-timeout warning › FN-05 warns five minutes before the timeout and stays signed in | — | 1 |
+| FN-05 idle-timeout warning › FN-05 activity in another tab closes the warning | — | 1 |
+| FN-05 idle-timeout warning › FN-05 without an answer the session ends and sign-in says why | — | 1 |
+| FN-05 idle-timeout warning › FN-05 signing out from the warning tells the other tabs | — | 1 |
+| FN-05 idle-timeout warning › FN-05 a sign-out in another tab signs this tab out too, in Bulgarian | — | 1 |
+
+**`frontend/src/features/auth/passwordRules.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| UX-07 password checklist › UX-07 length rule for %# | — | 1 |
+| UX-07 password checklist › UX-07 the common-password rule says it is checked on save | — | 1 |
+| UX-07 password checklist › UX-07 match rule for %s / %s | — | 1 |
+| UX-07 set password page › UX-07 updates the checklist while typing | — | 1 |
+| UX-07 set password page › UX-07 explains an expired link and what to do next | — | 1 |
+| UX-07 set password page › UX-07 explains an incomplete link, in Bulgarian too | — | 1 |
+
+**`frontend/src/features/auth/sessionExpiry.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FN-04 session expiry › FN-04 a lost session goes to sign-in, says so, and comes back after signing in | — | 1 |
+| FN-04 session expiry › FN-04 says so too when the profile reload is the first request after the session ended | — | 1 |
+| FN-04 session expiry › FN-04 says so when several requests fail together as the session ends | — | 1 |
+| FN-04 session expiry › FN-04 a first visit is sent to sign-in without the expiry message | — | 1 |
+| FN-04 session expiry › FN-04 unsaved changes do not hold back the move to sign-in | — | 1 |
+| FN-04 session expiry › FN-04 the sign-in target keeps the page and only flags a lost session | — | 1 |
+
+**`frontend/src/features/auth/setPassword.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-AUTH-02 set password from a one-time link › checks the token from the URL fragment and sets the password | FR-AUTH-02 | 1 |
+| FR-AUTH-02 set password from a one-time link › explains an invalid or used link | FR-AUTH-02 | 1 |
+| FR-AUTH-02 set password from a one-time link › shows the policy error returned by the server | FR-AUTH-02 | 1 |
+| forgot password › always confirms without revealing whether the account exists | — | 1 |
+| safeNext | — | 1 |
+| set password errors › reports rate limiting instead of calling the link invalid | — | 1 |
+
+**`frontend/src/features/auth/signInPage.test.tsx`** (7)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| UX-06 sign-in page › UX-06 uses the autocomplete hints password managers expect | — | 1 |
+| UX-06 sign-in page › UX-06 shows and hides the password | — | 1 |
+| UX-06 sign-in page › UX-06 shows caps lock warning | — | 1 |
+| UX-06 sign-in page › UX-06 disables the button with a spinner while signing in | — | 1 |
+| UX-06 sign-in page › UX-06 says how long a lockout lasts and focuses the message | — | 1 |
+| UX-06 sign-in page › UX-06 moves focus to the first field with an error | — | 1 |
+| UX-06 sign-in page › UX-06 shows the lockout time in Bulgarian too | — | 1 |
 
 **`frontend/src/features/reports/exportAccess.test.tsx`** (5)
 
@@ -2425,6 +1849,20 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-REP-03 win/loss report › groups by loss reason with a total row and regroups by month | FR-REP-03 | 1 |
 | FR-REP-02 export › downloads the list with its filters and without paging | FR-REP-02 | 1 |
 | FR-REP-02 export › explains when the export is too large | FR-REP-02 | 1 |
+
+**`frontend/src/features/search/headerSearch.test.tsx`** (9)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 shows results under the box once typing pauses, with one request | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 waits for two characters before asking the server | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 arrow keys highlight a result and Enter opens the record | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 ArrowUp wraps to \"See all results\", and Enter without a highlight opens the search page | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 a click on a result opens it | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 says when nothing matches and still offers the search page | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 Escape closes the list, a second Escape clears the box | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 \"/\" focuses the box; \"/\" typed in a field stays there; Ctrl+K is left alone | FR-PARTY-04 | 1 |
+| FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 the list closes when the box loses focus | FR-PARTY-04 | 1 |
 
 ### End-to-end (Playwright, composed stack) — 106 test cases
 

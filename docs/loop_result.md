@@ -399,3 +399,209 @@ This iteration adds each of these through endpoints that already exist.
 | 2 | Interactivity: clickable sales path, clickable list rows, KPI cards as entry points, livelier board | `StagePath`, `OpportunityPage`, `DataTable` + 6 lists, `Dashboard`, `BoardPage` |
 
 Owner items still open: logo and favicon (C-01, assets needed), dark mode (C-02).
+
+## Loop 4, iteration 1 — search results as you type (2026-12-05)
+
+Branch `ui-loop-4`. The rules from the earlier loops still apply: frontend only, with no new endpoint or dependency, and nothing from the owner-decision list (`docs/loops/ui-polish-backlog.md` section C).
+
+**What leading CRMs do:** in HubSpot, Salesforce and Pipedrive, the global search shows matching records under the box while you type. You open a record without going through a results page.
+
+**Before:** the header box did nothing until **Enter**, then opened `/search`. A rep looking up one customer always needed two steps. The box's name also said "organizations and contacts", but the endpoint searches leads and opportunities too.
+
+**Changes (`features/search/HeaderSearch.tsx`):**
+- **Results as you type.**
+  - The box asks the existing `GET /api/v1/search` once typing pauses for 250 ms, from two characters on.
+  - Up to 5 hits per type appear under the box, each with its type badge and detail. The last line is **See all results for "…"**.
+  - "Searching…" and "Nothing found." show while the request runs or when nothing matches.
+  - The query key is the one the search page uses, so **See all results** shows the answer at once, with no second request.
+- **ARIA 1.2 combobox with a list box.**
+  - **Arrow keys** move through the results and wrap at the ends; the highlight is announced through `aria-activedescendant`.
+  - **Enter** opens the highlighted record. With nothing highlighted, it opens the search page as before, so the old way still works.
+  - **Esc** closes the list; a second **Esc** clears the box.
+  - Mouse hover moves the same highlight, and a click opens the record.
+  - Leaving the box closes the list.
+  - A polite status region announces "3 results" for screen readers.
+- **"/" focuses the search** from anywhere on the page, except while typing in a field. It is declared with `aria-keyshortcuts` and named in the box's tooltip.
+- **Ctrl/Cmd+K is not bound.** Backlog item C-04 ("Command palette (Ctrl+K) with global search") is still an owner decision. A first draft of this iteration bound Ctrl+K; that was removed when the C list was checked again. The type-ahead covers the search half of C-04, and the palette with commands remains open.
+- **Accurate name:** "Search organizations, contacts, leads and opportunities", with the Bulgarian version to match.
+- `HIT_PATHS` moved to `features/search/hitPaths.ts`, so the search page and the header share it.
+
+**Tests:**
+- `src/features/search/headerSearch.test.tsx`, 9 cases:
+  - results after the pause, with exactly one request;
+  - no request below two characters;
+  - arrow keys plus Enter open the record and clear the box;
+  - ArrowUp wraps to **See all results**, and Enter with no highlight opens `/search?q=…`;
+  - a click opens a record;
+  - "Nothing found.", with **See all results** still offered;
+  - Escape twice;
+  - "/" focuses the box, "/" typed in a field stays there, and Ctrl+K is left alone;
+  - the list closes on blur.
+- The header search is now a `combobox`, so two existing tests look it up by that role and the new name: `contacts.test.tsx` (FR-PARTY-04) and `e2e/party.spec.ts`. Their assertions are unchanged.
+
+**Runs:**
+- Frontend gate passed:
+  - lint and typecheck;
+  - Vitest 386/386 in 47 files;
+  - i18n 1250 keys in en and bg (7 new or changed `party:search.*` keys).
+- API types are unchanged, since the API did not change.
+- Not run: the Playwright journeys and the visual baselines. The Light CRM stack was not running in this session.
+  - `e2e/party.spec.ts` was changed and should pass: **Enter** with no highlight still opens the search page.
+  - The visual baselines should not change: the list is hidden until you type.
+
+**Documents:** the search sections of the user guides (en, bg) and the four role manuals describe the type-ahead and "/". The manual PDFs have not been rebuilt (`scripts/build-manual-pdfs.sh`).
+
+## Loop 4, iteration 2 — a board that answers at once, with Undo (2026-12-05)
+
+**What leading CRMs do:**
+- Pipedrive, HubSpot and Trello move a dropped card immediately and confirm afterwards.
+- Gmail, Pipedrive and Linear offer **Undo** in the confirmation instead of asking first.
+
+**Before:** after a drop, the card jumped back to its old column until the server answered and the board reloaded. On a slow line, the move seemed to fail and then happen. There was no quick way back from a wrong drop.
+
+**Changes (`features/opportunities/BoardPage.tsx`, new `boardMoves.ts`):**
+- **Optimistic move.**
+  - On a drop, or a choice in **Move to…**, the card goes first into its new column at once. A won card leaves the board.
+  - The server's answer then refreshes the board as before.
+  - If the move is refused (for example a version conflict), the card goes back and the error toast says why.
+  - Counts and totals are not guessed. Cards don't carry their own probability, so a client-side weighted total could be wrong. The totals stay the server's, marked `aria-busy` and dimmed until the fresh board arrives.
+- **The moved card glows** for 1.5 s: a brand ring with a short zoom-in, so the eye can follow it. Reduced-motion users get no animation, through the existing `prefers-reduced-motion` block.
+- **Undo** in the toast after a stage move.
+  - Undo moves the card back with the version the server returned. The undo is a real move, recorded in the stage history and the audit log like any other.
+  - The toast stays 10 s and pauses on hover or focus (WCAG 2.2.1). The **Move to…** list remains the way back without a timer.
+  - Closing as **Won** has no Undo, because reopening is a Manager's action (FR-OPP-05). An undo offers no second Undo.
+  - **Lost** still asks for the loss reason first (`CloseForm`), unchanged.
+- `useNotify().success` accepts an optional action, `{ label, onClick }`. `clearNotifications()` closes all toasts. Both stay inside `lib/notify.ts`, so the UX-05 rule against importing `toast` directly still holds.
+
+**Tests:**
+- `src/features/opportunities/boardDynamics.test.tsx`, 6 cases:
+  - while the server holds its answer, the card is already in the target column, marked as moved, with the totals `aria-busy`; after the answer, the totals come from the server and the highlight ends;
+  - a 409 puts the card back and shows the conflict text;
+  - Undo sends the reverse move with version 3 after version 2, the card returns, and no second Undo appears;
+  - won removes the card at once, without Undo;
+  - `moveCard` unit cases.
+- The file passed three runs in a row.
+
+**Runs:**
+- Frontend gate passed:
+  - lint and typecheck;
+  - Vitest 392/392 in 48 files;
+  - i18n 1252 keys (`board.undo` and `toasts.movedBack` in en and bg).
+- No API change.
+- Not run: Playwright and the visual baselines, because the stack was not running.
+  - The board journey uses **Move to…**, which still works; the toast now carries a button.
+  - The board baseline should not change, since nothing moves on load.
+
+**Documents:** the board sections of the user guides (en, bg) and of the Sales Rep and Sales Manager manuals.
+
+## Loop 4, iteration 3 — quicker work with activities (2026-12-05)
+
+**What leading CRMs do:**
+- Task lists in HubSpot, Pipedrive and Asana tick a task off at once and offer **Undo**.
+- New-task forms offer one-click due times, such as "Today", "Tomorrow" and "In a week".
+- A form opened from a button puts the cursor in its first text field.
+
+**Before:**
+- Ticking a task waited for the server, with the box disabled.
+- In **My tasks**, a done task disappeared from the list, and the only way back was **Show done** and unticking it.
+- The due time had to be typed or picked in the browser's date-time control.
+- After **Log activity**, you had to click into **Subject** before typing.
+
+**Changes:**
+- **Instant tick** (`TaskCheckbox.tsx`).
+  - The box shows its new state at once. It is disabled until the answer arrives, and goes back if the server refuses, with the conflict message as before.
+  - The shown state is cleared only after the lists have refreshed, so the box does not flicker.
+- **Undo after completing.**
+  - The "Task done." toast has **Undo**, which reopens the task with the version the server returned.
+  - It works after the row has left **My tasks**: the call is not tied to the row that started it.
+  - Reopening a task offers no Undo.
+  - The toast stays 10 s and pauses on hover (WCAG 2.2.1). **Show done** remains the way back without a timer.
+- **Quick due times** (`ActivityForm.tsx`, `activityValues.ts`).
+  - Under **Due**, the buttons **Today 17:00**, **Tomorrow 09:00** and **In a week** (09:00) fill the field in browser time. The field stays editable.
+  - The chosen button shows as pressed (`aria-pressed`), in a group named "Quick due times".
+  - Touch screens get bigger targets through the existing `pointer-coarse` sizes.
+- **Cursor in Subject** when the form opens. The form only appears after a click on **Log activity**, so moving focus there is expected, not a surprise (WCAG 3.2.1).
+- `useActivityMutation` gained an optional `action` for its success toast. `refreshActivities()` is the shared refresh of timelines, tasks and opportunities.
+
+**Tests:**
+- `src/features/activities/activityDynamics.test.tsx`, 7 cases:
+  - the box is ticked and disabled while the server holds its answer, then enabled and still ticked;
+  - a 409 unticks the box and shows the conflict text;
+  - Undo after the row has left the list sends `reopen` with version 3 after `complete` with version 2, and the task comes back;
+  - reopening has no Undo;
+  - the cursor is in Subject when the form opens;
+  - **Tomorrow 09:00** fills Due, shows as pressed, and is sent as that time;
+  - `duePresetValue` across the year end (31 December, 14:25).
+- The file passed three runs in a row.
+
+**Runs:**
+- Frontend gate passed:
+  - lint and typecheck;
+  - Vitest 399/399 in 49 files;
+  - i18n 1257 keys (`form.duePresets`, `form.due_today`, `form.due_tomorrow`, `form.due_nextWeek` and `task.undo` in en and bg).
+- No API change.
+- Not run: Playwright and the visual baselines, because the stack was not running.
+  - The journey's task step types into **Due**, which still works.
+  - The presets appear only for a task, so the call-form screenshots should not change.
+
+**Documents:** the user guides (en, bg) and the Sales Rep and Sales Manager manuals.
+
+## Summary of loop 4
+
+| Iteration | Improvement | Where |
+|---|---|---|
+| 1 | Search results as you type (ARIA combobox); "/" focuses the search | `HeaderSearch`, `hitPaths` |
+| 2 | Board moves cards at once, totals marked as updating, moved card glows, Undo | `BoardPage`, `boardMoves`, `notify` |
+| 3 | Instant task ticks with Undo; quick due times; cursor in Subject | `TaskCheckbox`, `ActivityForm`, `activityValues`, `useActivityMutation` |
+
+Still to do, outside the loop:
+- run the Playwright journeys, axe and the visual baselines on a running stack;
+- rebuild the manual PDFs.
+
+Owner decisions still open:
+- the command palette (C-04): Ctrl/Cmd+K is deliberately left unbound;
+- logo and favicon (C-01);
+- dark mode (C-02).
+
+## Loop 4 — end-to-end run and two fixes (2026-12-05)
+
+**Set-up:**
+- The stack was started with the scripted model (`COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml scripts/start-mac.sh`) on an empty database: Docker had no Light CRM volumes left.
+- The E2E admins were created with the CLI.
+- The login and password rate limits were raised for the run, as in CI (`RATE_LIMIT_LOGIN_PER_MINUTE=500`, `RATE_LIMIT_PASSWORD_PER_15_MINUTES=500`), through the shell environment and not `.env`.
+
+**Runs (Chromium):**
+
+| Run | Result | Cause |
+|---|---|---|
+| 1, default limits | 21/48 | "Too many attempts": every browser shares one IP address, so the default login limit applied (CI raises it) |
+| 2, raised limits | 43/48 | Two defects from this loop (below); three sign-in or timing failures |
+| 3, the five failed specs after the fixes | 7/8 | All five passed; "Leads in en" failed to sign in, with "Something went wrong" |
+| 4, full suite, `--workers=2` | **48/48** | axe clean on every page |
+
+**Defects found and fixed:**
+- **Board, iteration 2:** a card showed in its new column while its move was still being saved. A second move in that window, by the journey or by a quick user, carried the old version, was refused, and put the card back.
+  - Fix: while its change is on its way, the card can't be moved again. Its **Move to…** list and drag handle are disabled, and the card is marked `aria-busy`.
+  - The confirmed version is also written into the board as soon as the server answers (`withVersion`).
+  - The unit test now checks the lock.
+- **Activity form, iteration 3:** the group name "Бърз избор на срок" (and "Quick due times") contained the Due field's label, so `getByLabel('Срок')` found two elements, and a screen reader would hear the label twice.
+  - Fix: the group is now "Quick picks" ("Бърз избор").
+
+**Found, not fixed (backend, before this loop):** `POST /opportunities/{id}/move` with an old version answers **500 instead of 409**.
+- Building the conflict body reads `opp.stage`, which is not loaded at that point (`sales/service/opportunities.py:261` → `pipelines.py:36`, `AttributeError: 'NoneType' object has no attribute 'id'`).
+- The board's double move set it off in run 2. The fix above stops the board from sending such moves, but any client sending an old version still gets a 500.
+
+**Sign-in failures under load:**
+- Docker Desktop's VM has 2.3 GB in total, shared with another project's six containers.
+- With many Argon2 sign-ins at once, a uvicorn worker process died ("Child process died") and sign-ins in flight got "Something went wrong".
+- With two Playwright workers, the full suite passed.
+- This is an environment limit, not a code defect.
+
+**Firefox:**
+- The Playwright Firefox 159 build (v1572) can't run on macOS 27.2. It exits with "Could not find profile folder" even when started directly, and 1.65.2 ships the same build.
+- Run in Playwright's Linux image instead, with Docker memory raised to 4 GB: **48/48** (command in `docs/Test_strategy.md` section 30).
+
+**Gate after the fixes:**
+- lint and typecheck;
+- Vitest 399/399;
+- i18n 1257 keys.

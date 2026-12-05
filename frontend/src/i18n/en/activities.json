@@ -22,7 +22,11 @@
     "due": "Due",
     "assignee": "Assigned to",
     "log": "Log activity",
-    "createTask": "Create task"
+    "createTask": "Create task",
+    "duePresets": "Quick picks",
+    "due_today": "Today 17:00",
+    "due_tomorrow": "Tomorrow 09:00",
+    "due_nextWeek": "In a week"
   },
   "timeline": {
     "title": "Timeline",
@@ -34,7 +38,8 @@
   "task": {
     "overdue": "Overdue",
     "meta": "Due {{due}} · {{assignee}}",
-    "done": "Done: {{subject}}"
+    "done": "Done: {{subject}}",
+    "undo": "Undo"
   },
   "event": {
     "created": "Created",

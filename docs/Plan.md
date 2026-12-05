@@ -2579,6 +2579,92 @@ function LinkedRow({ href, children }: { href: string; children: ReactNode }) {
 
 End-to-end (2026-11-22): Chromium 48/48 with axe clean; visual 4/4 twice after updating the board and opportunity baselines. Firefox is left to CI.
 
+## CRM UI loop 4 — dynamic components (2026-12-05)
+
+Recorded per iteration in [`docs/loop_result.md`](loop_result.md) (section "Loop 4"). Branch `ui-loop-4`. Frontend only, with no API change and no new dependency. Backlog section C stays with the owner.
+
+- **Iteration 1, search results as you type (FR-PARTY-04):**
+  - The header search is an ARIA 1.2 combobox. As you type, it shows up to 5 hits per type from the existing `GET /search`, after a 250 ms pause, from 2 characters.
+  - Arrow keys, Enter and Esc work as in the combobox pattern. **See all results** opens the search page and reuses the cached answer. Enter with no highlight opens the search page, as before.
+  - "/" focuses the box from outside text fields.
+  - Ctrl/Cmd+K stays unbound, because the command palette (C-04) is an owner decision.
+
+```tsx
+// features/search/HeaderSearch.tsx
+const results = useQuery({
+  // Same key as the search page, so opening "See all results" reuses the answer.
+  queryKey: ['search', term],
+  queryFn: () => call(api.GET('/api/v1/search', { params: { query: { q: term } } })),
+  enabled: term.length >= MIN_CHARS,
+  staleTime: 30_000,
+})
+```
+
+- **Iteration 2, a board that answers at once, with Undo (FR-OPP-03):**
+  - On a drop, or a choice in **Move to…**, the card moves immediately (TanStack Query `onMutate`). A failure restores it and shows the error.
+  - Totals stay the server's, marked `aria-busy` and dimmed until the refetch. Cards carry no probability, so a client-side weighted total could be wrong.
+  - The moved card glows for 1.5 s.
+  - The toast after a stage move has **Undo** (10 s, pauses on hover). Undo sends the reverse move with the returned version. Closing as won has no Undo, because reopening is Manager+ (FR-OPP-05).
+  - `useNotify().success(message, action?)` and `clearNotifications()` keep toasts behind `lib/notify.ts` (UX-05).
+
+```ts
+// features/opportunities/BoardPage.tsx
+onMutate: async ({ card, target }: Change) => {
+  await queryClient.cancelQueries({ queryKey: boardKey })
+  const before = queryClient.getQueryData<BoardData>(boardKey)
+  if (before) queryClient.setQueryData(boardKey, moveCard(before, card.id, target))
+  setMoved(target.kind === 'stage' ? card.id : null)
+  return { before }
+},
+```
+
+- **Iteration 3, quicker work with activities (FR-ACT-01, FR-ACT-02):**
+  - A task tick shows at once and goes back on a refusal.
+  - The "Task done." toast has **Undo**, which reopens the task with the returned version, even after the row has left **My tasks**.
+  - **Today 17:00**, **Tomorrow 09:00** and **In a week** fill **Due** in one click.
+  - The cursor is in **Subject** when the form opens.
+
+```ts
+// features/activities/activityValues.ts
+export function duePresetValue(preset: DuePreset, now = new Date()): string {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (preset === 'today') date.setHours(17)
+  else {
+    date.setDate(date.getDate() + (preset === 'tomorrow' ? 1 : 7))
+    date.setHours(9)
+  }
+  // … formatted as a datetime-local value
+}
+```
+
+End-to-end (2026-12-05):
+- Chromium passed 48/48 with axe clean, after two fixes found by the run:
+  - a card can't be moved again while its move is being saved, which avoids a refused move with an old version;
+  - the quick due times group is named "Quick picks", so it no longer repeats the Due label.
+- Firefox: 48/48 in Playwright's Linux image, because its macOS build doesn't run on macOS 27.2. The visual baselines passed after the fixes below.
+- Found and not fixed (backend, from before this loop): a move with an old version answers 500 instead of 409, because `opp.stage` is not loaded when the conflict body is built (`sales/service/opportunities.py:261`).
+- Also open: rebuilding the manual PDFs, and the owner's decision on the command palette (C-04).
+
+## Fixes after UI loop 4 (2026-12-05)
+
+- **Visual baselines (UX-14):**
+  - The date mask missed single-digit days ("5.12.2026 г."), so lead and opportunity pages failed on the 1st to 9th of each month.
+  - The dashboard mask also covered the charts' screen-reader tables (`sr-only`). A table can't shrink to 1 px, so the mask drew boxes outside the cards whose width followed the data. Only visible tables are masked now.
+  - Home was older than the warm theme (loop 3) and Settings older than the AI model section (Phase 10). Those six images were updated.
+  - Four runs since have passed 4/4.
+- **Move with an old version answered 500 instead of 409 (ADR 0033):**
+  - A locked load also joined the stage. After waiting for a concurrent move's lock, PostgreSQL rechecked the opportunity row but not the joined stage row, so the stage came back empty.
+  - Repositories now lock with a key-only `SELECT … FOR UPDATE` (`app.core.db.lock_rows`), then load with `populate_existing`. This applies to leads, opportunities, organizations, contacts and users.
+
+```python
+# app/modules/sales/repository.py
+match = Opportunity.id == opportunity_id
+statement = select(Opportunity).where(match)
+if for_update:
+    await lock_rows(session, Opportunity.id, match)
+    statement = statement.execution_options(populate_existing=True)
+```
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

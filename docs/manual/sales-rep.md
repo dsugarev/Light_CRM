@@ -321,6 +321,8 @@ When a colleague is away, you can select **Take over** on their open opportunity
 
 Each column header shows the number of opportunities, their total and their weighted value. Cards you may not change cannot be dragged.
 
+A moved card goes to its new column at once and is highlighted for a moment; the column totals update a moment later. The message that confirms the move has **Undo**, which puts the card back in the stage it came from (the message stays 10 seconds, longer while you point at it). If the change is refused, for example because a colleague changed the deal at the same time, the card goes back and the message says why. Closing as **Won** has no Undo: reopening a deal is a Sales Manager's action.
+
 ---
 
 ## 7. Activities, tasks and the timeline
@@ -332,7 +334,7 @@ Each column header shows the number of opportunities, their total and their weig
 1. On a lead, opportunity, organization or contact, select **Log activity** in the **Timeline**.
 2. Choose the **Type**: **Note**, **Call**, **Meeting**, **Email** (logged by hand) or **Task**.
 3. Enter a **Subject** (required) and the **Details**. **Date and time** is now unless you choose another.
-4. For a **Task**, set **Due** and **Assigned to** (you, or a colleague).
+4. For a **Task**, set **Due** and **Assigned to** (you, or a colleague). The buttons **Today 17:00**, **Tomorrow 09:00** and **In a week** under **Due** fill it in one click.
 5. Select **Log activity** (or **Create task**).
 
 ![The timeline with the Log activity form open: type, subject, details, date and time; below it a call, a task and the creation event.](images/rep/log-activity.png)
@@ -342,7 +344,7 @@ The **timeline** lists the record's activities together with system events (crea
 
 ### 7.2 My tasks
 
-Select **My tasks** to see the open tasks assigned to you, **overdue first**. Tick the checkbox to mark a task done; untick to reopen it.
+Select **My tasks** to see the open tasks assigned to you, **overdue first**. Tick the checkbox to mark a task done; untick to reopen it. The tick shows at once. The message that confirms a done task has **Undo**, which reopens it, even after the task has left the list.
 
 ![My tasks with two open tasks and their due dates.](images/rep/my-tasks.png)
 *Figure 24. My tasks.*
@@ -351,7 +353,7 @@ Select **My tasks** to see the open tasks assigned to you, **overdue first**. Ti
 
 ## 8. Finding things: search, lists and filters
 
-- **Search in the top bar** looks through organizations, contacts, leads and opportunities at once. Cyrillic and Latin both work: *Петров* finds *Petrov*.
+- **Search in the top bar** looks through organizations, contacts, leads and opportunities at once. Cyrillic and Latin both work: *Петров* finds *Petrov*. Results appear under the box as you type: use the **arrow keys** and **Enter**, or click, to open one; **See all results** opens the full results page. Press **/** anywhere outside a text field to jump to the box, and **Esc** to close the list.
 
   ![Search results for "Sunrise", grouped by record type.](images/common/search.png)
   *Figure 25. Search results.*

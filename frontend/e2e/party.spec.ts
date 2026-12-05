@@ -21,7 +21,7 @@ const UI = {
     lastName: 'Last name',
     email: 'Email',
     createContact: 'Create contact',
-    search: 'Search organizations and contacts',
+    search: 'Search organizations, contacts, leads and opportunities',
     archive: 'Archive',
     confirm: 'Confirm',
     archivedOn: /Archived on/,
@@ -44,7 +44,7 @@ const UI = {
     lastName: 'Фамилия',
     email: 'Имейл',
     createContact: 'Създай контакт',
-    search: 'Търсене на организации и контакти',
+    search: 'Търсене на организации, контакти, потенциални клиенти и възможности',
     archive: 'Архивирай',
     confirm: 'Потвърди',
     archivedOn: /Архивирана на/,
@@ -99,8 +99,8 @@ for (const language of ['en', 'bg'] as const) {
       await expect(page.getByRole('link', { name: `Мария Тестова${token}` })).toBeVisible()
 
       // Search from the header with the Latin transliteration (FR-PARTY-04, FR-I18N-04).
-      await page.getByRole('searchbox', { name: ui.search }).fill(`testova kompania ${token}`)
-      await page.getByRole('searchbox', { name: ui.search }).press('Enter')
+      await page.getByRole('combobox', { name: ui.search }).fill(`testova kompania ${token}`)
+      await page.getByRole('combobox', { name: ui.search }).press('Enter')
       await expect(page.getByRole('link', { name: cyrillic })).toBeVisible()
 
       // Archive and restore.

@@ -61,7 +61,7 @@ Your menu has the sales areas, plus **Administration → Import**:
 ![The Sales Manager's menu with the Administration group containing Import.](images/manager/sidebar.png)
 *Figure 3. Your menu.*
 
-In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab. The page address keeps the search, filters and sorting, so a link you send shows your colleague the same view.
+Results of **Search** appear under the box as you type; press **/** anywhere outside a text field to jump to it. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab. The page address keeps the search, filters and sorting, so a link you send shows your colleague the same view.
 
 ### 1.3 Signing out and sessions
 
@@ -106,10 +106,10 @@ You work records exactly as your reps do. The **Sales Rep manual** (`sales-rep.m
 | Capture an interest | **Leads → New lead**. Title and company name are enough to save. |
 | Qualify a lead | On the lead page set **Budget, Authority, Need, Timeline** → **Save qualification** → **Qualify**. |
 | Turn a lead into a deal | On a qualified lead → **Convert**. This creates the opportunity, organization and contact in one step. |
-| Move a deal | Click a stage in the **sales path**, or drag the card on the **Board**. |
+| Move a deal | Click a stage in the **sales path**, or drag the card on the **Board**. On the board the card moves at once, and the confirmation has **Undo**. |
 | Close a deal | **Close as won**, or **Close as lost**, which requires a loss reason. |
 | Record a call or meeting, set a task | On the record → **Timeline → Log activity**. |
-| See your to-dos | **My tasks** |
+| See your to-dos | **My tasks**. Tick a task to mark it done; the confirmation has **Undo**. |
 
 ![An opportunity with the sales path at the top.](images/rep/opportunity-page.png)
 *Figure 6. An opportunity. The sales path shows passed, current and upcoming stages; click a stage to move the deal there.*

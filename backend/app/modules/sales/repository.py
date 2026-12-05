@@ -9,6 +9,7 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, Select, and_, func, literal, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.db import lock_rows
 from app.core.listing import search_condition
 from app.modules.sales.lifecycle import OPEN_STATUSES
 from app.modules.sales.models import (
@@ -26,9 +27,11 @@ from app.modules.sales.models import (
 async def get_lead(
     session: AsyncSession, lead_id: UUID, *, for_update: bool = False
 ) -> Lead | None:
-    statement = select(Lead).where(Lead.id == lead_id)
+    match = Lead.id == lead_id
+    statement = select(Lead).where(match)
     if for_update:
-        statement = statement.with_for_update(of=Lead)
+        await lock_rows(session, Lead.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return (await session.execute(statement)).unique().scalar_one_or_none()
 
 
@@ -138,9 +141,11 @@ async def stage_usage(session: AsyncSession, stage_id: UUID) -> int:
 async def get_opportunity(
     session: AsyncSession, opportunity_id: UUID, *, for_update: bool = False
 ) -> Opportunity | None:
-    statement = select(Opportunity).where(Opportunity.id == opportunity_id)
+    match = Opportunity.id == opportunity_id
+    statement = select(Opportunity).where(match)
     if for_update:
-        statement = statement.with_for_update(of=Opportunity)
+        await lock_rows(session, Opportunity.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return (await session.execute(statement)).unique().scalar_one_or_none()
 
 
@@ -456,7 +461,8 @@ async def leads_of_person(
         match = or_(match, func.lower(Lead.email) == email.lower())
     statement = select(Lead).where(match).order_by(Lead.created_at, Lead.id)
     if for_update:
-        statement = statement.with_for_update(of=Lead)
+        await lock_rows(session, Lead.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return list((await session.execute(statement)).unique().scalars())
 
 

@@ -18,6 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
+from app.core.db import lock_rows
 from app.modules.identity.models import PasswordToken, Role, User, UserSession
 
 
@@ -42,9 +43,11 @@ async def get_role_by_code(session: AsyncSession, code: str) -> Role | None:
 async def get_user(
     session: AsyncSession, user_id: UUID, *, for_update: bool = False
 ) -> User | None:
-    statement = select(User).where(User.id == user_id)
+    match = User.id == user_id
+    statement = select(User).where(match)
     if for_update:
-        statement = statement.with_for_update(of=User)
+        await lock_rows(session, User.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return (await session.execute(statement)).scalar_one_or_none()
 
 
@@ -57,9 +60,11 @@ async def get_users(session: AsyncSession, user_ids: set[UUID]) -> list[User]:
 async def get_user_by_email(
     session: AsyncSession, email: str, *, for_update: bool = False
 ) -> User | None:
-    statement = select(User).where(func.lower(User.email) == email.lower())
+    match = func.lower(User.email) == email.lower()
+    statement = select(User).where(match)
     if for_update:
-        statement = statement.with_for_update(of=User)
+        await lock_rows(session, User.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return (await session.execute(statement)).scalar_one_or_none()
 
 

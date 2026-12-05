@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import Select, and_, func, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.db import lock_rows
 from app.core.listing import search_condition
 from app.modules.party.models import Contact, Industry, Organization
 
@@ -15,9 +16,11 @@ from app.modules.party.models import Contact, Industry, Organization
 async def get_organization(
     session: AsyncSession, org_id: UUID, *, for_update: bool = False
 ) -> Organization | None:
-    statement = select(Organization).where(Organization.id == org_id)
+    match = Organization.id == org_id
+    statement = select(Organization).where(match)
     if for_update:
-        statement = statement.with_for_update(of=Organization)
+        await lock_rows(session, Organization.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return (await session.execute(statement)).unique().scalar_one_or_none()
 
 
@@ -115,9 +118,11 @@ def contact_owner_condition(owner_ids: Sequence[UUID]) -> object:
 async def get_contact(
     session: AsyncSession, contact_id: UUID, *, for_update: bool = False
 ) -> Contact | None:
-    statement = select(Contact).where(Contact.id == contact_id)
+    match = Contact.id == contact_id
+    statement = select(Contact).where(match)
     if for_update:
-        statement = statement.with_for_update(of=Contact)
+        await lock_rows(session, Contact.id, match)
+        statement = statement.execution_options(populate_existing=True)
     return (await session.execute(statement)).unique().scalar_one_or_none()
 
 
