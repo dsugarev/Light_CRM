@@ -105,11 +105,15 @@ async function snap(page: Page, name: string) {
     maxDiffPixelRatio: 0.002,
     mask: [
       page.locator('time'),
-      // Dates and times in text: "18 Nov 2026", "18.11.2026 г.", "17:05".
-      page.getByText(/\d{1,2} [A-Z][a-z]{2} \d{4}|\d{2}\.\d{2}\.\d{4}|\b\d{1,2}:\d{2}\b/),
+      // Dates and times in text: "18 Nov 2026", "18.11.2026 г.", "5.12.2026 г.", "17:05".
+      page.getByText(/\d{1,2} [A-Z][a-z]{2} \d{4}|\d{1,2}\.\d{1,2}\.\d{4}|\b\d{1,2}:\d{2}\b/),
       page.locator('.recharts-responsive-container'),
       // Dashboard and report figures follow all the data in the database.
-      ...(FIGURES.test(name) ? [page.locator('main [data-slot=card], main table')] : []),
+      // Visible tables only: the charts' screen-reader tables (sr-only) can't shrink to 1 px,
+      // so masking them drew a box outside the cards whose width followed the data.
+      ...(FIGURES.test(name)
+        ? [page.locator('main [data-slot=card], main table:not(.sr-only)')]
+        : []),
     ],
   })
 }
