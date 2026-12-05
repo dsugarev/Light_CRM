@@ -3,16 +3,19 @@
 Fictional data only.
 """
 
+import asyncio
 from datetime import timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
 import httpx
-from sqlalchemy import update
+from sqlalchemy import text, update
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core import runtime_settings
 from app.core.principal import RoleCode
 from app.modules.sales.models import Opportunity
+from tests.conftest import TEST_APP_DATABASE_URL
 from tests.helpers import TestApp
 
 
@@ -693,3 +696,51 @@ async def test_FR_INT_05_opportunities_support_sync_mode(test_app: TestApp) -> N
         if cursor is None:
             break
     assert sorted(seen) == sorted(ids)  # archived row included
+
+
+async def test_FR_OPP_02_move_waiting_on_a_concurrent_change_answers_409(
+    test_app: TestApp,
+) -> None:
+    """A move that waits for another transaction's lock and then finds an old version answers
+    409 with the current record, not 500.
+
+    Found by the end-to-end board journey (2026-12-05). While waiting for the row lock,
+    PostgreSQL rechecks the locked opportunity row, but the stage row joined to it comes from
+    the old snapshot. Once the stage has changed, the LEFT JOIN gave no stage, and building
+    the conflict body failed.
+    """
+    rep, _ = await test_app.signed_in()
+    opp = await create_opp(rep)
+    by_name = await stages(rep)
+    engine = create_async_engine(TEST_APP_DATABASE_URL)
+    try:
+        async with engine.connect() as other:
+            # Another request moves the deal and holds its transaction open.
+            transaction = await other.begin()
+            await other.execute(
+                update(Opportunity)
+                .where(Opportunity.id == UUID(opp["id"]))
+                .values(stage_id=UUID(by_name["Qualification"]["id"]), version=2)
+            )
+            move = asyncio.create_task(act(rep, opp, "move", stage_id=by_name["Negotiation"]["id"]))
+            async with engine.connect() as watcher:
+                for _ in range(200):
+                    waiting = await watcher.scalar(
+                        text(
+                            "SELECT count(*) FROM pg_stat_activity "
+                            "WHERE wait_event_type = 'Lock' AND datname = current_database()"
+                        )
+                    )
+                    if waiting:
+                        break
+                    await asyncio.sleep(0.02)
+                assert waiting, "the move never waited for the lock"
+            await transaction.commit()
+            response = await move
+    finally:
+        await engine.dispose()
+    assert response.status_code == 409, response.text
+    body = response.json()
+    assert body["code"] == "conflict.version_mismatch"
+    assert body["current"]["version"] == 2
+    assert body["current"]["stage"]["name_en"] == "Qualification"

@@ -2,18 +2,24 @@
 
 from collections.abc import AsyncIterator
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import Depends, Request
-from sqlalchemy import DateTime, FetchedValue, ForeignKey, MetaData, func
+from sqlalchemy import ColumnElement, DateTime, FetchedValue, ForeignKey, MetaData, func, select
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    InstrumentedAttribute,
+    Mapped,
+    declared_attr,
+    mapped_column,
+)
 
 from app.core.config import Settings
 from app.core.ids import new_id
@@ -103,3 +109,18 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
 
 
 DbSession = Annotated[AsyncSession, Depends(get_session)]
+
+
+async def lock_rows(
+    session: AsyncSession, key: InstrumentedAttribute[Any], *where: ColumnElement[bool]
+) -> None:
+    """Lock the matching rows (`SELECT key … FOR UPDATE`) before loading them.
+
+    Load the entities afterwards with a separate statement, with `populate_existing`. Don't lock
+    a statement that also joins eager relations: when a lock wait ends, PostgreSQL (READ
+    COMMITTED) rechecks only the locked row, and a joined row from the old snapshot no longer
+    matches a changed foreign key, so the LEFT JOIN returns no relation (for example an
+    opportunity without its stage). The next statement takes a fresh snapshot and sees the
+    committed row, which can't change again while the lock is held.
+    """
+    await session.execute(select(key).where(*where).with_for_update())

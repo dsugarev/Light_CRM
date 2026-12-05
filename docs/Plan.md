@@ -2645,6 +2645,26 @@ End-to-end (2026-12-05):
 - Found and not fixed (backend, from before this loop): a move with an old version answers 500 instead of 409, because `opp.stage` is not loaded when the conflict body is built (`sales/service/opportunities.py:261`).
 - Also open: rebuilding the manual PDFs, and the owner's decision on the command palette (C-04).
 
+## Fixes after UI loop 4 (2026-12-05)
+
+- **Visual baselines (UX-14):**
+  - The date mask missed single-digit days ("5.12.2026 г."), so lead and opportunity pages failed on the 1st to 9th of each month.
+  - The dashboard mask also covered the charts' screen-reader tables (`sr-only`). A table can't shrink to 1 px, so the mask drew boxes outside the cards whose width followed the data. Only visible tables are masked now.
+  - Home was older than the warm theme (loop 3) and Settings older than the AI model section (Phase 10). Those six images were updated.
+  - Four runs since have passed 4/4.
+- **Move with an old version answered 500 instead of 409 (ADR 0033):**
+  - A locked load also joined the stage. After waiting for a concurrent move's lock, PostgreSQL rechecked the opportunity row but not the joined stage row, so the stage came back empty.
+  - Repositories now lock with a key-only `SELECT … FOR UPDATE` (`app.core.db.lock_rows`), then load with `populate_existing`. This applies to leads, opportunities, organizations, contacts and users.
+
+```python
+# app/modules/sales/repository.py
+match = Opportunity.id == opportunity_id
+statement = select(Opportunity).where(match)
+if for_update:
+    await lock_rows(session, Opportunity.id, match)
+    statement = statement.execution_options(populate_existing=True)
+```
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

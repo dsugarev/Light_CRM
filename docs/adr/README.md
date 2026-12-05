@@ -34,3 +34,4 @@ One file per decision: `NNNN-title.md` with context, decision and consequences. 
 - [0030 The assistant proposes actions; the user confirms them](0030-assistant-actions-with-confirmation.md)
 - [0031 The Admin chooses the assistant's AI model](0031-admin-chooses-the-ai-model.md)
 - [0032 The assistant reads users, settings, lists and the team's tasks](0032-assistant-reads-users-settings-and-lists.md)
+- [0033 Lock rows before loading records with joined relations](0033-lock-rows-before-loading-joined-records.md)
