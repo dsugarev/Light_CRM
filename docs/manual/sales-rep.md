@@ -272,7 +272,7 @@ Your Admin may have adjusted them. The **weighted amount** is amount × probabil
 ![The sales path: Prospecting ticked, Qualification highlighted as current, then Solution & Proposal, Negotiation and Closed; below it the Stage list, Move, Close as won, Close as lost, Edit and Archive.](images/rep/sales-path.png)
 *Figure 17. The sales path on an opportunity.*
 
-The **sales path** across the top of the opportunity shows passed stages (ticked), the current stage (filled) and the next ones. **Click a stage to move the opportunity there.** You can also choose the stage in the **Stage** list and select **Move**.
+The **sales path** across the top of the opportunity shows passed stages (ticked), the current stage (filled) and the next ones. **Click a stage to move the opportunity there.** You can also choose the stage in the **Stage** list and select **Move**. The new stage shows at once, and the confirmation has **Undo**, which moves the opportunity back to the stage it came from.
 
 Every stage change is recorded in **Stage history** with who and when.
 

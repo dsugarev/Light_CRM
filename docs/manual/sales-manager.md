@@ -106,7 +106,7 @@ You work records exactly as your reps do. The **Sales Rep manual** (`sales-rep.m
 | Capture an interest | **Leads → New lead**. Title and company name are enough to save. |
 | Qualify a lead | On the lead page set **Budget, Authority, Need, Timeline** → **Save qualification** → **Qualify**. |
 | Turn a lead into a deal | On a qualified lead → **Convert**. This creates the opportunity, organization and contact in one step. |
-| Move a deal | Click a stage in the **sales path**, or drag the card on the **Board**. On the board the card moves at once, and the confirmation has **Undo**. |
+| Move a deal | Click a stage in the **sales path**, or drag the card on the **Board**. The deal moves at once, and the confirmation has **Undo**. |
 | Close a deal | **Close as won**, or **Close as lost**, which requires a loss reason. |
 | Record a call or meeting, set a task | On the record → **Timeline → Log activity**. |
 | See your to-dos | **My tasks**. Tick a task to mark it done; the confirmation has **Undo**. |

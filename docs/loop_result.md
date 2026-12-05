@@ -605,3 +605,35 @@ Owner decisions still open:
 - lint and typecheck;
 - Vitest 399/399;
 - i18n 1257 keys.
+
+## Loop 5 — Undo on the sales path (2026-12-05)
+
+Chosen by the owner from three proposals (Undo on the sales path, a quick filter on the board, inline field editing). Frontend only, with no API change and no new dependency.
+
+**Before:** on an opportunity's page, a click on the sales path waited for the server, and a wrong click could only be fixed by moving back by hand. The board has answered at once, with Undo, since loop 4.
+
+**Changes:**
+- **Instant stage change** (`useOpportunityMutation` gains an optional `optimistic` update).
+  - The path, the stage badge and the Stage list show the new stage at once.
+  - The path buttons and **Move** are disabled until the answer arrives, so no second move goes out with the old version.
+  - A refused move restores what was shown before. A version conflict shows the server's current opportunity, as before.
+- **Undo** in the "Moved to …" toast (new `useUndoMove`). It applies to moves from the path and from the Stage list with **Move**.
+  - Undo moves back to the stage before, with the version the server returned. Its call doesn't depend on the component that made the move, so it works after the page re-renders on the new version.
+  - Undo is offered only between open stages. Closing as Won or Lost has no Undo, because reopening is a Manager's action (FR-OPP-05).
+  - Reuses the board's texts (`board.undo`, `toasts.movedBack`), so there are no new i18n keys.
+
+**Tests:** `src/features/opportunities/salesPathUndo.test.tsx`, 6 cases:
+- the new stage is current, and the path buttons are disabled, while the server holds its answer; afterwards the toast has Undo;
+- Undo sends the reverse move with version 3 after version 2, the path follows, and the toast closes;
+- the Stage list with **Move** offers Undo too;
+- a refused move restores the path, without Undo;
+- a version conflict shows the server's stage and the conflict text;
+- closing as won has no Undo.
+
+The file passed three runs in a row.
+
+**Runs:**
+- Frontend gate passed: lint, typecheck, Vitest 405/405 in 50 files, i18n 1257 keys.
+- Not run locally: Playwright. The local stack holds the restored demo data, and the journeys would add test data to it. CI runs Chromium and Firefox on the pull request.
+
+**Documents:** the user guides (en, bg), the Sales Rep and Sales Manager manuals and their PDFs.
