@@ -104,6 +104,9 @@ pnpm generate:api [file|url]  # regenerate src/api/schema.d.ts from the backend 
 pnpm e2e                      # Playwright against https://localhost (E2E_BASE_URL to override);
                               # needs E2E_ADMIN_EMAIL_EN/_BG + E2E_ADMIN_PASSWORD (e2e/support.ts);
                               # stack with the scripted model: COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml
+                              # Firefox on macOS 27: Playwright's build can't start there; run it in
+                              # mcr.microsoft.com/playwright:v1.65.1-noble (docs/Test_strategy.md section 30);
+                              # local runs: --workers=2, Docker 4 GB+, login limits raised as in CI
 pnpm e2e:visual               # UX-14 screenshot baselines (en/bg, 1440/768); macOS baselines, not in CI;
                               # after an intended UI change: pnpm e2e:visual --update-snapshots
 pnpm manual:screenshots       # screenshots for docs/manual (MANUAL_PASSWORD; the four manual-*@example.test users)
