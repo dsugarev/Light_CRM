@@ -113,7 +113,8 @@
       "dropped": "{{name}} dropped on {{target}}.",
       "cancelled": "Moving {{name}} was cancelled."
     },
-    "helpReadOnly": "Open deals by stage, with the count, total and weighted value of each column. Open a card to see the opportunity."
+    "helpReadOnly": "Open deals by stage, with the count, total and weighted value of each column. Open a card to see the opportunity.",
+    "undo": "Undo"
   },
   "stages": {
     "title": "Pipeline stages",
@@ -145,7 +146,8 @@
     "assigned": "Owner changed.",
     "archived": "Opportunity archived.",
     "restored": "Opportunity restored.",
-    "conflict": "Someone else changed this opportunity. The latest version is shown; please repeat your change."
+    "conflict": "Someone else changed this opportunity. The latest version is shown; please repeat your change.",
+    "movedBack": "Moved back to {{stage}}."
   },
   "organization": {
     "title": "Opportunities",

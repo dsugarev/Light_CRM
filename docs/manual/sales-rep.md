@@ -321,6 +321,8 @@ When a colleague is away, you can select **Take over** on their open opportunity
 
 Each column header shows the number of opportunities, their total and their weighted value. Cards you may not change cannot be dragged.
 
+A moved card goes to its new column at once and is highlighted for a moment; the column totals update a moment later. The message that confirms the move has **Undo**, which puts the card back in the stage it came from (the message stays 10 seconds, longer while you point at it). If the change is refused, for example because a colleague changed the deal at the same time, the card goes back and the message says why. Closing as **Won** has no Undo: reopening a deal is a Sales Manager's action.
+
 ---
 
 ## 7. Activities, tasks and the timeline

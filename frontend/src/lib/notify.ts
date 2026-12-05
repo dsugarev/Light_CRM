@@ -12,8 +12,11 @@ import { useErrorText } from './errors'
 export function useNotify() {
   const errorText = useErrorText()
   return {
-    success: (message: string) => {
-      toast.success(message)
+    /** `action` adds one button to the toast (for example Undo); the toast then stays
+     * longer (10 s), and hovering or focusing it pauses the timer (WCAG 2.2.1). */
+    success: (message: string, action?: { label: string; onClick: () => void }) => {
+      if (action) toast.success(message, { action, duration: 10_000 })
+      else toast.success(message)
     },
     /** `message` replaces the mapped text when the caller knows better (a version conflict). */
     error: (error: unknown, message?: string) => {
@@ -24,4 +27,9 @@ export function useNotify() {
       toast.warning(errorText(code))
     },
   }
+}
+
+/** Closes every open toast (used between test cases; toasts live in a module store). */
+export function clearNotifications() {
+  toast.dismiss()
 }

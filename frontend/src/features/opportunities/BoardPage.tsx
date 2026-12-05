@@ -11,7 +11,7 @@ import {
 } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -31,20 +31,11 @@ import { cn } from '@/lib/utils'
 
 import { CloseForm } from './CloseForm'
 import { stageName, type BoardCard, type BoardData, type StageSummary } from './opportunityValues'
+import { moveCard, parseTarget, type Change, type Target } from './boardMoves'
 import { StaleBadge } from './StageBadge'
 
 const GRIP = '⠿'
 const EDIT_OWN = 'records.edit_own'
-
-/** Where a card can go: another open stage, or closed as won or lost. */
-type Target = { kind: 'stage'; stageId: string } | { kind: 'won' } | { kind: 'lost' }
-
-function parseTarget(id: string): Target | null {
-  if (id === 'close:won') return { kind: 'won' }
-  if (id === 'close:lost') return { kind: 'lost' }
-  if (id.startsWith('stage:')) return { kind: 'stage', stageId: id.slice('stage:'.length) }
-  return null
-}
 
 /** FR-OPP-03: Kanban of open stages with totals; drag (or choose) to move or close. */
 export function BoardPage() {
@@ -55,9 +46,21 @@ export function BoardPage() {
   const queryClient = useQueryClient()
   const list = useListParams({ sort: '', filters: ['owner_id'] as const })
   const [losing, setLosing] = useState<BoardCard | null>(null)
+  const [moved, setMoved] = useState<string | null>(null)
   const mayMove = can(EDIT_OWN)
+  const boardKey = ['opportunities', 'board', list.key]
+  // Loop 4: the moved card glows for a moment, so the eye can follow it.
+  useEffect(() => {
+    if (!moved) return
+    const timer = setTimeout(() => {
+      setMoved(null)
+    }, 1500)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [moved])
   const board = useQuery({
-    queryKey: ['opportunities', 'board', list.key],
+    queryKey: boardKey,
     placeholderData: keepPreviousData,
     queryFn: () =>
       call(
@@ -69,7 +72,7 @@ export function BoardPage() {
       ),
   })
   const change = useMutation({
-    mutationFn: ({ card, target }: { card: BoardCard; target: Target }) => {
+    mutationFn: ({ card, target }: Change) => {
       const path = { params: { path: { opp_id: card.id } } }
       return target.kind === 'stage'
         ? call(
@@ -85,20 +88,50 @@ export function BoardPage() {
             }),
           )
     },
-    onSuccess: async (updated) => {
-      await queryClient.invalidateQueries({ queryKey: ['opportunities'] })
-      await queryClient.invalidateQueries({ queryKey: ['organizations'] })
-      notify.success(
+    // Loop 4: the card moves at once (optimistic update); the server's answer then
+    // refreshes the board, totals included. A failure puts the card back.
+    onMutate: async ({ card, target }: Change) => {
+      await queryClient.cancelQueries({ queryKey: boardKey })
+      const before = queryClient.getQueryData<BoardData>(boardKey)
+      if (before) queryClient.setQueryData(boardKey, moveCard(before, card.id, target))
+      setMoved(target.kind === 'stage' ? card.id : null)
+      return { before }
+    },
+    onSuccess: async (updated, { card, from, undo }) => {
+      const message =
         updated.stage.stage_type === 'won'
           ? t('toasts.won')
-          : t('toasts.stageChanged', { stage: stageName(updated.stage, locale) }),
-      )
+          : t(undo ? 'toasts.movedBack' : 'toasts.stageChanged', {
+              stage: stageName(updated.stage, locale),
+            })
+      // Undo for stage moves only: reopening a won deal is a Manager's action (FR-OPP-05).
+      if (updated.stage.stage_type === 'open' && !undo) {
+        notify.success(message, {
+          label: t('board.undo'),
+          onClick: () => {
+            change.mutate({
+              card: { ...card, version: updated.version },
+              from: updated.stage,
+              target: { kind: 'stage', stageId: from.id },
+              undo: true,
+            })
+          },
+        })
+      } else {
+        notify.success(message)
+      }
+      await queryClient.invalidateQueries({ queryKey: ['opportunities'] })
+      await queryClient.invalidateQueries({ queryKey: ['organizations'] })
     },
-    onError: async (error) => {
+    onError: async (error, _change, context) => {
+      if (context?.before) queryClient.setQueryData(boardKey, context.before)
+      setMoved(null)
       await queryClient.invalidateQueries({ queryKey: ['opportunities', 'board'] })
       notify.error(error)
     },
   })
+  // Totals come from the server; while a move is on its way they are marked as updating.
+  const settling = change.isPending || board.isFetching
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor),
@@ -115,7 +148,7 @@ export function BoardPage() {
       return
     }
     if (target.kind === 'stage' && target.stageId === from.id) return
-    change.mutate({ card, target })
+    change.mutate({ card, from, target })
   }
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     const found = cards.get(String(active.id))
@@ -207,7 +240,7 @@ export function BoardPage() {
             screenReaderInstructions: { draggable: t('board.announce.instructions') },
           }}
         >
-          <BoardColumns data={board.data} onChoose={apply} />
+          <BoardColumns data={board.data} onChoose={apply} settling={settling} moved={moved} />
           <div className="grid gap-3 sm:grid-cols-2">
             <DropArea id="close:won" label={t('board.dropWon')} tone="won" />
             <DropArea id="close:lost" label={t('board.dropLost')} tone="lost" />
@@ -223,9 +256,13 @@ export function BoardPage() {
 function BoardColumns({
   data,
   onChoose,
+  settling,
+  moved,
 }: {
   data: BoardData
   onChoose: (card: BoardCard, from: StageSummary, target: Target) => void
+  settling: boolean
+  moved: string | null
 }) {
   const { t } = useTranslation('opportunities')
   const locale = useLocale()
@@ -236,7 +273,14 @@ function BoardColumns({
         <Column key={column.stage.id} stageId={column.stage.id}>
           <header className="flex flex-col gap-1 border-b pb-2">
             <h2 className="font-medium">{stageName(column.stage, locale)}</h2>
-            <p className="text-xs text-muted-foreground" data-testid={`totals-${column.stage.id}`}>
+            <p
+              className={cn(
+                'text-xs text-muted-foreground transition-opacity duration-150',
+                settling && 'opacity-60',
+              )}
+              aria-busy={settling}
+              data-testid={`totals-${column.stage.id}`}
+            >
               {t('board.totals', {
                 count: column.count,
                 countText: formatNumber(column.count, locale),
@@ -253,6 +297,7 @@ function BoardColumns({
                 stage={column.stage}
                 stages={stages}
                 onChoose={onChoose}
+                highlight={card.id === moved}
               />
             ))}
           </ul>
@@ -303,11 +348,13 @@ function Card({
   stage,
   stages,
   onChoose,
+  highlight,
 }: {
   card: BoardCard
   stage: StageSummary
   stages: StageSummary[]
   onChoose: (card: BoardCard, from: StageSummary, target: Target) => void
+  highlight: boolean
 }) {
   const { t } = useTranslation('opportunities')
   const locale = useLocale()
@@ -325,7 +372,9 @@ function Card({
         'flex flex-col gap-1 rounded-md border bg-card p-3 text-sm shadow-xs transition-[box-shadow,border-color] duration-150 hover:border-primary/40 hover:shadow-md',
         card.can_edit && 'cursor-grab active:cursor-grabbing',
         isDragging && 'z-10 rotate-1 opacity-90 shadow-lg ring-1 ring-primary/40',
+        highlight && 'animate-in border-primary ring-2 ring-primary/50 duration-300 zoom-in-95',
       )}
+      data-moved={highlight || undefined}
       data-testid={`card-${card.id}`}
     >
       <div className="flex items-start justify-between gap-2">

@@ -2600,6 +2600,24 @@ const results = useQuery({
 })
 ```
 
+- **Iteration 2, a board that answers at once, with Undo (FR-OPP-03):**
+  - On a drop, or a choice in **Move to…**, the card moves immediately (TanStack Query `onMutate`). A failure restores it and shows the error.
+  - Totals stay the server's, marked `aria-busy` and dimmed until the refetch. Cards carry no probability, so a client-side weighted total could be wrong.
+  - The moved card glows for 1.5 s.
+  - The toast after a stage move has **Undo** (10 s, pauses on hover). Undo sends the reverse move with the returned version. Closing as won has no Undo, because reopening is Manager+ (FR-OPP-05).
+  - `useNotify().success(message, action?)` and `clearNotifications()` keep toasts behind `lib/notify.ts` (UX-05).
+
+```ts
+// features/opportunities/BoardPage.tsx
+onMutate: async ({ card, target }: Change) => {
+  await queryClient.cancelQueries({ queryKey: boardKey })
+  const before = queryClient.getQueryData<BoardData>(boardKey)
+  if (before) queryClient.setQueryData(boardKey, moveCard(before, card.id, target))
+  setMoved(target.kind === 'stage' ? card.id : null)
+  return { before }
+},
+```
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

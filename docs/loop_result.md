@@ -450,3 +450,46 @@ Branch `ui-loop-4`. The rules from the earlier loops still apply: frontend only,
   - The visual baselines should not change: the list is hidden until you type.
 
 **Documents:** the search sections of the user guides (en, bg) and the four role manuals describe the type-ahead and "/". The manual PDFs have not been rebuilt (`scripts/build-manual-pdfs.sh`).
+
+## Loop 4, iteration 2 — a board that answers at once, with Undo (2026-12-05)
+
+**What leading CRMs do:**
+- Pipedrive, HubSpot and Trello move a dropped card immediately and confirm afterwards.
+- Gmail, Pipedrive and Linear offer **Undo** in the confirmation instead of asking first.
+
+**Before:** after a drop, the card jumped back to its old column until the server answered and the board reloaded. On a slow line, the move seemed to fail and then happen. There was no quick way back from a wrong drop.
+
+**Changes (`features/opportunities/BoardPage.tsx`, new `boardMoves.ts`):**
+- **Optimistic move.**
+  - On a drop, or a choice in **Move to…**, the card goes first into its new column at once. A won card leaves the board.
+  - The server's answer then refreshes the board as before.
+  - If the move is refused (for example a version conflict), the card goes back and the error toast says why.
+  - Counts and totals are not guessed. Cards don't carry their own probability, so a client-side weighted total could be wrong. The totals stay the server's, marked `aria-busy` and dimmed until the fresh board arrives.
+- **The moved card glows** for 1.5 s: a brand ring with a short zoom-in, so the eye can follow it. Reduced-motion users get no animation, through the existing `prefers-reduced-motion` block.
+- **Undo** in the toast after a stage move.
+  - Undo moves the card back with the version the server returned. The undo is a real move, recorded in the stage history and the audit log like any other.
+  - The toast stays 10 s and pauses on hover or focus (WCAG 2.2.1). The **Move to…** list remains the way back without a timer.
+  - Closing as **Won** has no Undo, because reopening is a Manager's action (FR-OPP-05). An undo offers no second Undo.
+  - **Lost** still asks for the loss reason first (`CloseForm`), unchanged.
+- `useNotify().success` accepts an optional action, `{ label, onClick }`. `clearNotifications()` closes all toasts. Both stay inside `lib/notify.ts`, so the UX-05 rule against importing `toast` directly still holds.
+
+**Tests:**
+- `src/features/opportunities/boardDynamics.test.tsx`, 6 cases:
+  - while the server holds its answer, the card is already in the target column, marked as moved, with the totals `aria-busy`; after the answer, the totals come from the server and the highlight ends;
+  - a 409 puts the card back and shows the conflict text;
+  - Undo sends the reverse move with version 3 after version 2, the card returns, and no second Undo appears;
+  - won removes the card at once, without Undo;
+  - `moveCard` unit cases.
+- The file passed three runs in a row.
+
+**Runs:**
+- Frontend gate passed:
+  - lint and typecheck;
+  - Vitest 392/392 in 48 files;
+  - i18n 1252 keys (`board.undo` and `toasts.movedBack` in en and bg).
+- No API change.
+- Not run: Playwright and the visual baselines, because the stack was not running.
+  - The board journey uses **Move to…**, which still works; the toast now carries a button.
+  - The board baseline should not change, since nothing moves on load.
+
+**Documents:** the board sections of the user guides (en, bg) and of the Sales Rep and Sales Manager manuals.
