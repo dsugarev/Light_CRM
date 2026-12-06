@@ -1345,7 +1345,8 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 | 2026-12-06 | Local stack, Chromium script (manual check) | Dark theme follows the system; **Light** survives a reload; palette, filter and editor screenshotted at 1440 px light and 768 px dark. Found and fixed: Cancel wrapping; pencils on a closed deal |
 | 2026-12-06 | Manual screenshots (rep, viewer) | Passed; only the two board images were kept |
 | — | Playwright journeys | CI (Chromium and Firefox) on the pull request; not run locally, because they add test data to the demo database |
-| — | UX-14 visual baselines | Not run: the spec creates records on the demo database |
+| — | UX-14 visual baselines | Not run before the merge: the spec creates records on the demo database |
+| 2026-12-06 | UX-14 visual, after v1.2.0 (backup taken first) | Board in en and bg at 1440 and 768: only the new filter row differed; four baselines updated. Win/loss also differed, though no code changed: the masked report's height followed the number of groups in the database. The spec now shows the report without groups (as it shows the board without cards), and its four baselines were redone. Then 4/4 twice. All other pages matched |
 
 ## Appendix — test case inventory
 
