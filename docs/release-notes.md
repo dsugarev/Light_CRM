@@ -1,6 +1,6 @@
 # Release notes
 
-## v1.1.0: Assistant actions with confirmation, and a choice of AI model (proposed; Phases 9 and 10, R1.1)
+## v1.1.0: Assistant actions with confirmation, a choice of AI model, and a faster interface (proposed; Phases 9 and 10, R1.1; UI loop 4, PR #33)
 
 ### For users
 - **The assistant can do things for you.** Ask it to create a task, log a call, move or close a deal, create a lead, organization or contact, reassign a record, and more.
@@ -11,6 +11,18 @@
 - **Better answers:** the assistant finds contacts, a colleague's records, win/loss and conversion figures and an organization's full history (PR #28). An answer built on a tool call the model only imagined is never shown.
 - **The model in use is shown** under the question box (Phase 10).
 - **The assistant answers more questions** (ADR 0032): the team's and a colleague's tasks (open, overdue, due or logged in a period), the pipeline stages and the lists. Admins can also ask about users (how many, roles, locked or deactivated accounts) and the current settings and AI model.
+- **Search shows results as you type** (UI loop 4):
+  - Matching organizations, contacts, leads and opportunities appear under the box in the top bar.
+  - Use the arrow keys and **Enter**, or click, to open one; **See all results** opens the results page.
+  - Press **/** anywhere outside a text field to jump to the search box.
+- **The pipeline board answers at once:**
+  - A moved card goes to its new column immediately and is highlighted for a moment. The column totals update a moment later.
+  - The confirmation has **Undo**, which puts the card back.
+  - Closing as Won has no Undo, because reopening is a Sales Manager's action.
+- **Tasks:**
+  - Ticking a task off shows at once, and the confirmation has **Undo**, even after the task has left **My tasks**.
+  - When you create a task, **Today 17:00**, **Tomorrow 09:00** and **In a week** fill the due date in one click.
+  - The cursor starts in **Subject** when you log an activity.
 
 ### For administrators
 - **Choose the AI model for everyone** in **Settings → AI assistant** (Phase 10, FR-AI-10, ADR 0031):
@@ -22,6 +34,13 @@
 - **Live evaluation** (28 questions, `docs/assistant-eval.md` run 6): Gemini 3.5 Flash 28/28, Nemotron 3 Ultra 28/28, gpt-oss-120b 27/28 (one case that passes on rerun). The free Nemotron model needs an OpenRouter account with at least 10 USD of credits bought, or OpenRouter allows only 50 free requests a day.
 - Three additive migrations (`0012_assistant_actions`, `0013_ai_model_setting`, `0014_free_model_by_default`).
 - The assistant uses about 12,000 tokens per answer; consider raising `AI_DAILY_TOKEN_BUDGET` (default 200,000, roughly 16 answers per user per day).
+
+### Fixes
+- **A change made at the same moment as a colleague's no longer fails with an error** (ADR 0033).
+  - Before: when two people (or the board and a person) changed the same opportunity at once, the second change could answer "Something went wrong" (500).
+  - Now it answers as intended: someone else changed the record, here is the latest version.
+  - The same protection covers leads, organizations, contacts and users.
+- **No API change:** `/api/v1` now returns the documented `409 conflict.version_mismatch` instead of a 500.
 
 ## v1.0.1: Release 1 completion (tagged 2026-11-22 on `main` 56cfa38; PRs #24, #25 and #26)
 
