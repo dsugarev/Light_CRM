@@ -1542,6 +1542,8 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 | 2026-12-06 | Backend gate (temporary PostgreSQL 18.7, CI role setup) | Passed: ruff, ruff format, mypy, import-linter 14 contracts kept, pytest 1401 passed, coverage 94.98%; OpenAPI snapshot unchanged |
 | 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1364 keys, Vitest 486/486 |
 | 2026-12-06 | `manual.spec.ts` admin journey with temporary failing deliveries | Passed; took `admin/integrations.png` and `admin/deliveries.png`; subscription deleted afterwards, 0 deliveries left |
+| 2026-12-06 | CI on PR #47 (`fb95e80`) | Passed: API contract, frontend, backend (pytest, pip-audit), Playwright journeys on the composed stack, including the changed `e2e/imports.spec.ts` |
+| 2026-12-06 | CI on `main` after the merge (`f8b8fd0`, tagged v1.5.0) | Passed |
 
 ## Appendix — test case inventory
 
