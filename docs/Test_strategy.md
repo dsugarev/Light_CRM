@@ -1302,6 +1302,7 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 
 | Fix | Check |
 |---|---|
+| Backend advisory (`filelock` 4.3.0 in `uv.lock`) | `pip-audit --strict --require-hashes` on the exported lock clean; full pytest |
 | Dependency advisories (pnpm overrides) | `pnpm audit --audit-level high` clean; the full frontend gate and the build; the shadcn CLI starts |
 | Tests independent of the shell's settings (`tests/conftest.py`) | Full pytest run from the developer shell that exports `ENV=production` and the API keys (9 tests failed there before) |
 | Raised sign-in limits for local e2e (`docker-compose.e2e.yml`) | `docker compose config` shows 500 for the backend with the e2e file and the defaults (10 and 5) without it; no e2e case expects the per-IP limit |
@@ -1311,6 +1312,7 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 | Date | Scope | Result |
 |---|---|---|
 | 2026-12-06 | `pnpm audit --audit-level high` | Before: 6 vulnerabilities (1 critical, 2 high). After: no known vulnerabilities |
+| 2026-12-06 | `pip-audit` on the exported lock | Before: 30 advisories in `filelock` 4.2.11. After: no known vulnerabilities; pytest 1389 passed again |
 | 2026-12-06 | Frontend gate and build | Passed: lint and Prettier, tsc, i18n 1257 keys, Vitest 405/405 in 50 files, `pnpm build` |
 | 2026-12-06 | Backend gate from the developer shell (no `env -i`) | Passed: ruff, format, mypy, 14 import contracts, pytest 1389 passed, coverage 94.96% (throwaway PostgreSQL 18.7 at port 55432) |
 

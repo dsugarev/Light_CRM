@@ -2693,6 +2693,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.10: 11.0.10
 ```
 
+- **CI `pip-audit` failed on `main` too** (run 47588958862): 30 advisories in `filelock` 4.2.11, which LiteLLM needs through huggingface-hub. `uv lock --upgrade-package filelock` moved it to 4.3.0 in `backend/uv.lock`. `pyproject.toml` is unchanged.
 - **Backend tests no longer depend on the developer's shell.** `tests/conftest.py` removes every variable named like a `Settings` field (`ENV`, `APP_SECRET_KEY`, `OPENROUTER_API_KEY`, `AI_ENABLED`, ...) before `app.main` is imported, because that module builds an app at import. The `env -i` workaround is no longer needed.
 - **Local e2e runs work out of the box.** `docker-compose.e2e.yml` raises the per-IP sign-in and password-link limits to 500 for the backend, as CI does. They can still be overridden through the shell. Account lockout after failed attempts is unchanged and still tested.
 
