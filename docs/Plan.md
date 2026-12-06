@@ -2831,9 +2831,13 @@ Closes the open item of the documentation alignment: all manual screenshots were
 
     ```ts
     const health = page.waitForResponse(
-      (response) =>
-        new URL(response.url()).pathname === '/api/v1/integration-clients' && response.ok(),
+      (response) => new URL(response.url()).pathname === '/api/v1/integration-clients',
     )
+    // ... after the page has loaded (fifth review: stop on an error status, don't wait for a success)
+    const response = await health
+    if (!response.ok()) {
+      throw new Error(`GET /api/v1/integration-clients answered ${String(response.status())}`)
+    }
     ```
   - **This entry's excerpt** of the audit-entry step now matches the code.
 - **Fourth review of the branch, fixed:** `docs/manual/README.md` lists the two settings the Integrations retake needs (`WEBHOOK_ALLOWED_HOSTS` and an active *ERP (sample)*). The second review's out-of-date excerpt was replaced with a note. Not changed: the unaudited password change (owner's decision, above). One finding did not hold up: the new list tests carry their requirement IDs through their `describe` blocks, as the inventory shows.
@@ -2842,6 +2846,10 @@ Closes the open item of the documentation alignment: all manual screenshots were
   - **More counts with plural forms:** the client list and client page ("1 requests, 1 errors") and the import rollback report ("1 архивирани" in Bulgarian) now use `_one`/`_other` keys: `count.requests`, `count.errors`, `rollback.archived`, `rollback.reverted`, `rollback.kept`. The existing client list test expected "12 requests, 1 errors"; it now expects "1 error".
   - **Screenshot run on an error response:** the admin journey matches the `integration-clients` response whatever its status and stops with the status code, instead of waiting 3 minutes for a successful one.
   - **Not changed:** the unaudited password change (owner's decision, above).
+- **Sixth review of the branch, fixed:**
+  - **Subscription card counts:** "1 доставени, 1 неуспешни, 1 чакащи" now uses singular forms ("1 доставена, 1 неуспешна, 1 чакаща") through `webhooks.count.*` plural keys.
+  - **Rollback results per row:** organizations and opportunities rows read "Архивирана", "Възстановена" and "Запазена: …" (`rollback.resultFeminine.*`); contacts and leads keep the masculine forms.
+  - **This entry's `waitForResponse` excerpt** now matches the fifth review's code.
 
 ## User manuals per role (2026-11-22)
 
