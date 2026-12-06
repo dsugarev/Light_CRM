@@ -1514,6 +1514,20 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 | 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1359 keys, Vitest 486/486 |
 | 2026-12-06 | Backend gate | Passed: ruff, ruff format, mypy, import-linter 14/14; pytest 1401 passed, coverage 94.98% (temporary PostgreSQL 18.7 container); OpenAPI snapshot unchanged |
 
+**Eighth review (7 findings; 5 fixed, one Bulgarian wording question left to a native reviewer, one merged):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-IMP-01 (bg journey): expects "Архивирана" after rolling back organizations (changed; **not run**: no E2E accounts on the local stack) | (1) | `frontend/e2e/imports.spec.ts` |
+| FR-INT-08: with failing deliveries and a suspension, the banner shows both links and both client badges (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: a suspension alone: Open Integrations leads to a "1 suspended" badge, never "0 failing" (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| C-05: the Webhooks card adds Open Integrations only when a subscription is suspended (assertions added) | (2) | `frontend/src/features/admin/systemStatus.test.tsx` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | Changed cases against the previous code | Failed 3 of 3, as expected |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1362 keys, Vitest 486/486; `playwright test --list` loads every spec |
+
 ## Appendix — test case inventory
 
 <!-- inventory:start -->
