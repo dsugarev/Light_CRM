@@ -71,8 +71,15 @@ The screenshots are taken from a running stack, signed in as four fictional user
 Elena's sample records:
 - the organization *Sunrise Foods OOD*, with the contact *Petar Nikolov*;
 - the opportunities *Fibre for Sunrise Foods HQ* (Qualification), *Cloud PBX for Sunrise Foods* (Prospecting) and *Mobile fleet for Sunrise Foods* (Closed Won);
-- the leads *SD-WAN for 12 branches* (New) and *Managed Wi-Fi for Blue Coast Resorts* (Qualified, BANT filled);
+- the leads *SD-WAN for 12 branches* (New), *Managed Wi-Fi for Blue Coast Resorts* (Qualified, BANT filled) and *SD-WAN for Harbour Logistics* (New, archived; shown by **Show archived**);
 - a call and two tasks.
+
+Nadia's sample integration client *ERP (sample)* (system ERP, scopes `organizations:read`, `opportunities:read`, `leads:read`) has no API key. The two Integrations screenshots (`admin/integrations.png`, `admin/deliveries.png`) need failing deliveries, which also put a warning banner on every administration page:
+
+1. Under **Webhooks** of *ERP (sample)*, subscribe `https://hooks.example.test/light-crm` (an allowlisted host that never answers) to `lead.*` and `opportunity.*`, and select **Send test event**.
+2. Restore *SD-WAN for Harbour Logistics* as Georgi and archive it again as Elena, to produce `lead.updated` events.
+3. Run the screenshots, keep the new `admin/integrations.png` and `admin/deliveries.png`, and take the other `admin/` images again without the subscription, or keep the previous ones.
+4. **Delete the subscription.** Its deliveries are deleted with it. Otherwise they keep retrying for 72 hours and the banner stays on the stack's administration pages, including in Playwright runs.
 
 Create the users with **Users → New user** and the records through the screens, on a **local or staging stack, never in production**. Then run:
 

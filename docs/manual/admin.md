@@ -289,7 +289,7 @@ Open the contact. The **Personal data (GDPR)** section is visible to Admins only
 
 Each connected application is an **integration client**. A client is not a person: it can't sign in to the screens, and it reaches only the data its **scopes** allow. Integrations never reach user administration, settings, imports, exports, the audit log, GDPR tools or the assistant. The technical details for the other teams are in the [integration guide](../integration-guide.md).
 
-![The Integrations page: the list of clients (none yet) and the New integration client form with name, system and scopes.](images/admin/integrations.png)
+![The Integrations page: the warning banner about failing deliveries, the list of clients with one sample ERP client whose webhook is failing, and the New integration client form with name, system and scopes.](images/admin/integrations.png)
 *Figure 15. Integrations.*
 
 ### 10.1 Connect an application
@@ -304,7 +304,7 @@ Each connected application is an **integration client**. A client is not a perso
 - The client list shows each client's **Status**, its active keys, its requests and errors in the last 24 hours, its webhooks and when it was last used.
 - **Delivery log** lists every webhook delivery: **Waiting**, **Retrying**, **Delivered** or **Failed**. Open one to see the attempts; **Redeliver** sends it again.
 
-  ![The webhook delivery log.](images/admin/deliveries.png)
+  ![The webhook delivery log with three deliveries to the sample client: one Waiting, one Retrying and one Failed, with the number of attempts and the last result.](images/admin/deliveries.png)
   *Figure 16. The webhook delivery log.*
 
 - A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing or suspended deliveries.

@@ -2787,6 +2787,27 @@ Owner request: "make sure that all documentation, manuals and presentations are 
 - **Already aligned:** the two user guides (the Bulgarian one matches the English one and the Bulgarian screen labels); the integration guide and Postman collection.
 - **Open:** the manual screenshots are from 2026-11-22 except the two board images. Admin screenshots that show the menu lack **System status**. Retaking them needs `MANUAL_PASSWORD` (`pnpm manual:screenshots`), then `scripts/build-manual-pdfs.sh`.
 
+## Manual screenshots retaken (2026-12-06)
+
+Closes the open item of the documentation alignment: all manual screenshots were retaken on the local stack and the four PDFs rebuilt. A review of the first retake found five problems, all fixed.
+- **Sign-in:** the four manual users' password had not been changed as planned. It was set on the local stack only, by writing the hash straight into the database at the owner's choice, so it has no audit entry. The failed attempts had locked the accounts; the same update cleared the locks. `docs/users.md` (not in git) has the new password.
+- **Audit entry screenshot** (`frontend/e2e/manual.spec.ts`): sign-ins from screenshot and test runs pushed the sample "Closed as won" entry off the first page, so the step timed out. The script now finds the sample opportunity's id and opens the log filtered to it:
+
+  ```ts
+  const won = await recordLink(page, '/opportunities', 'Mobile fleet for Sunrise Foods')
+  const wonId = won.split('/').pop() ?? ''
+  // ...
+  await open(page, `/admin/audit-log?action=opportunity.closed_won&entity_id=${wonId}`)
+  ```
+
+  Filtering by the action alone would open the newest closed-won entry, which is a test run's after `opportunities.spec.ts` or `reports.spec.ts` has run.
+- **Sample data changed through the app** (each change is audited):
+  - *Fibre for Sunrise Foods HQ* had been moved to Solution & Proposal earlier on 2026-12-06. It is back in Qualification, as the manuals describe. Its timeline now also shows the two stage changes, and the Sales Rep caption says so.
+  - New archived lead *SD-WAN for Harbour Logistics*, so the **Show archived** figure has an archived lead in it.
+  - New client *ERP (sample)*, with no API key. A webhook to the allowlisted, unreachable `hooks.example.test` produced Waiting, Retrying and Failed deliveries for the delivery log figure. The subscription was then deleted, together with its deliveries, so that the failing-deliveries banner doesn't stay on the stack's admin pages for 72 hours. The other admin images are from the retake before the subscription existed. `docs/manual/README.md` lists the steps.
+- **Captions:** Integrations, delivery log, archived leads and the opportunity timeline.
+- **Open, product defect found in the screenshots:** in the leads and opportunities lists, an archived row's badge reads **Show archived**. The badge and the checkbox use the same key, `list.archived`. It should say something like "Archived" (en and bg). Not fixed here.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.
