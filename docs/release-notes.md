@@ -1,5 +1,12 @@
 # Release notes
 
+## v1.4.0 (proposed): Locked-users filter; failing deliveries counted from the failure (UI loop 8)
+
+### For administrators
+- **Users:** the **Status** filter has **Locked**, listing accounts blocked now after wrong passwords. **Active** now lists only accounts that are neither locked nor deactivated, as the badges show.
+- **Webhook problems:** a failed delivery now counts as failing for 24 hours from when it failed, so a delivery that gives up after 72 hours of retries is shown, not only its suspended subscription. This affects the Integrations page, the banner and badge, and **System status**.
+- API, additive: optional `is_locked` filter on `GET /api/v1/users`. No configuration or database change.
+
 ## v1.3.0: System status page for Admins (tagged 2026-12-06 on `main` 895fd86; UI loop 7, PR #41)
 
 ### For administrators
