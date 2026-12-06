@@ -45,16 +45,21 @@ async def live() -> HealthStatus:
 async def ready(request: Request, response: Response) -> HealthStatus:
     settings: Settings = request.app.state.settings
     engine: AsyncEngine = request.app.state.engine
-    try:
-        async with asyncio.timeout(settings.health_check_timeout_seconds):
-            is_ready = await _database_ready(engine)
-    except Exception:
-        logger.warning("readiness_check_failed", exc_info=True)
-        is_ready = False
-    if not is_ready:
+    if not await database_ready(settings, engine):
         response.status_code = 503
         return HealthStatus(status="unavailable")
     return HealthStatus(status="ok")
+
+
+async def database_ready(settings: Settings, engine: AsyncEngine) -> bool:
+    """The readiness check: the database answers within the timeout and its migrations
+    are at head. Also used by the Admin system status page (C-05)."""
+    try:
+        async with asyncio.timeout(settings.health_check_timeout_seconds):
+            return await _database_ready(engine)
+    except Exception:
+        logger.warning("readiness_check_failed", exc_info=True)
+        return False
 
 
 async def _database_ready(engine: AsyncEngine) -> bool:

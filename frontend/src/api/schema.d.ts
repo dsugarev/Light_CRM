@@ -1832,6 +1832,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Version, database, background worker (outbox backlog) and webhook problems */
+        get: operations["system_status_api_v1_system_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -2900,6 +2917,15 @@ export interface components {
              */
             to_date: string;
             win_loss: components["schemas"]["WinLossFigures"];
+        };
+        /** DatabaseStatus */
+        DatabaseStatus: {
+            /**
+             * Status
+             * @description ok when the database answers and its migrations are at head
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
         };
         /** DeliveryCounts */
         DeliveryCounts: {
@@ -4495,6 +4521,21 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** SystemStatus */
+        SystemStatus: {
+            /** Build */
+            build: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            database: components["schemas"]["DatabaseStatus"];
+            /** Version */
+            version: string;
+            webhooks: components["schemas"]["WebhookHealth"];
+            worker: components["schemas"]["WorkerStatus"];
+        };
         /** SystemSummary */
         SystemSummary: {
             /** Code */
@@ -4851,6 +4892,16 @@ export interface components {
             /** Suspended Subscriptions */
             suspended_subscriptions: number;
         };
+        /** WebhookHealth */
+        WebhookHealth: {
+            /**
+             * Failing Deliveries
+             * @description Deliveries now retrying, or failed in the last 24 hours, test events excluded
+             */
+            failing_deliveries: number;
+            /** Suspended Subscriptions */
+            suspended_subscriptions: number;
+        };
         /** WebhookSecret */
         WebhookSecret: {
             /**
@@ -5021,6 +5072,30 @@ export interface components {
              */
             to_date: string;
             totals: components["schemas"]["WinLossFigures"];
+        };
+        /** WorkerStatus */
+        WorkerStatus: {
+            /**
+             * Last Dispatched At
+             * @description When the worker last dispatched an event; null when none is kept
+             */
+            last_dispatched_at: string | null;
+            /**
+             * Oldest Pending At
+             * @description When the oldest waiting event happened; null when none waits
+             */
+            oldest_pending_at: string | null;
+            /**
+             * Pending Events
+             * @description Outbox events not yet dispatched by the worker
+             */
+            pending_events: number;
+            /**
+             * Status
+             * @description From the oldest event waiting in the outbox: delayed after 2 minutes, stalled after 10; ok when nothing waits
+             * @enum {string}
+             */
+            status: "ok" | "delayed" | "stalled";
         };
         /**
          * ReferenceSummary
@@ -9546,6 +9621,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SystemInfo"];
+                };
+            };
+        };
+    };
+    system_status_api_v1_system_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemStatus"];
                 };
             };
         };

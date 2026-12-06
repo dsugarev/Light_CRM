@@ -2420,6 +2420,24 @@
         "title": "Dashboard",
         "type": "object"
       },
+      "DatabaseStatus": {
+        "properties": {
+          "status": {
+            "description": "ok when the database answers and its migrations are at head",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DatabaseStatus",
+        "type": "object"
+      },
       "DeliveryCounts": {
         "properties": {
           "failed": {
@@ -7422,6 +7440,42 @@
         "title": "SystemInfo",
         "type": "object"
       },
+      "SystemStatus": {
+        "properties": {
+          "build": {
+            "title": "Build",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "database": {
+            "$ref": "#/components/schemas/DatabaseStatus"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "webhooks": {
+            "$ref": "#/components/schemas/WebhookHealth"
+          },
+          "worker": {
+            "$ref": "#/components/schemas/WorkerStatus"
+          }
+        },
+        "required": [
+          "version",
+          "build",
+          "checked_at",
+          "database",
+          "worker",
+          "webhooks"
+        ],
+        "title": "SystemStatus",
+        "type": "object"
+      },
       "SystemSummary": {
         "properties": {
           "code": {
@@ -8364,6 +8418,25 @@
         "title": "WebhookFigures",
         "type": "object"
       },
+      "WebhookHealth": {
+        "properties": {
+          "failing_deliveries": {
+            "description": "Deliveries now retrying, or failed in the last 24 hours, test events excluded",
+            "title": "Failing Deliveries",
+            "type": "integer"
+          },
+          "suspended_subscriptions": {
+            "title": "Suspended Subscriptions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "failing_deliveries",
+          "suspended_subscriptions"
+        ],
+        "title": "WebhookHealth",
+        "type": "object"
+      },
       "WebhookSecret": {
         "properties": {
           "previous_secret_valid_until": {
@@ -8804,6 +8877,59 @@
           "groups"
         ],
         "title": "WinLossReport",
+        "type": "object"
+      },
+      "WorkerStatus": {
+        "properties": {
+          "last_dispatched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the worker last dispatched an event; null when none is kept",
+            "title": "Last Dispatched At"
+          },
+          "oldest_pending_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the oldest waiting event happened; null when none waits",
+            "title": "Oldest Pending At"
+          },
+          "pending_events": {
+            "description": "Outbox events not yet dispatched by the worker",
+            "title": "Pending Events",
+            "type": "integer"
+          },
+          "status": {
+            "description": "From the oldest event waiting in the outbox: delayed after 2 minutes, stalled after 10; ok when nothing waits",
+            "enum": [
+              "ok",
+              "delayed",
+              "stalled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "pending_events",
+          "oldest_pending_at",
+          "last_dispatched_at"
+        ],
+        "title": "WorkerStatus",
         "type": "object"
       },
       "app__modules__party__schemas__ReferenceSummary": {
@@ -19377,6 +19503,28 @@
           "system"
         ],
         "x-access-level": "Signed-in"
+      }
+    },
+    "/api/v1/system/status": {
+      "get": {
+        "operationId": "system_status_api_v1_system_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Version, database, background worker (outbox backlog) and webhook problems",
+        "tags": [
+          "system"
+        ],
+        "x-access-level": "Admin"
       }
     },
     "/api/v1/users": {

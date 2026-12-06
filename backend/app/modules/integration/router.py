@@ -10,6 +10,7 @@ from app.core.access import AccessLevel
 from app.core.auth import CurrentPrincipal, endpoint
 from app.core.clock import Clock
 from app.core.db import DbSession
+from app.core.health import database_ready
 from app.modules.integration import service, webhooks
 from app.modules.integration.schemas import (
     ApiKeyCreate,
@@ -23,6 +24,7 @@ from app.modules.integration.schemas import (
     IntegrationClientOut,
     IntegrationClientUpdate,
     Resource,
+    SystemStatus,
     WebhookDeliveryDetail,
     WebhookDeliveryOut,
     WebhookDeliveryPage,
@@ -37,6 +39,7 @@ clients_router = APIRouter(prefix="/integration-clients", tags=["integration"])
 references_router = APIRouter(tags=["external references"])
 subscriptions_router = APIRouter(prefix="/webhook-subscriptions", tags=["webhooks"])
 deliveries_router = APIRouter(prefix="/webhook-deliveries", tags=["webhooks"])
+status_router = APIRouter(prefix="/system", tags=["system"])
 
 
 async def context(request: Request, session: DbSession) -> service.Context:
@@ -317,4 +320,23 @@ async def redeliver(delivery_id: UUID, ctx: Ctx, principal: CurrentPrincipal) ->
     return await webhooks.redeliver(ctx, principal, delivery_id)
 
 
-routers = [clients_router, references_router, subscriptions_router, deliveries_router]
+# --- System status (API spec section 2, C-05) ---------------------------------------------
+
+
+@status_router.get(
+    "/status",
+    summary="Version, database, background worker (outbox backlog) and webhook problems",
+    **endpoint(AccessLevel.ADMIN),
+)
+async def system_status(request: Request, ctx: Ctx) -> SystemStatus:
+    ok = await database_ready(request.app.state.settings, request.app.state.engine)
+    return await service.system_status(ctx, database_ok=ok)
+
+
+routers = [
+    clients_router,
+    references_router,
+    subscriptions_router,
+    deliveries_router,
+    status_router,
+]

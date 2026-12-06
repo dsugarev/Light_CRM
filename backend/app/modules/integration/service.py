@@ -14,7 +14,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from http import HTTPStatus
-from typing import Any, get_args
+from typing import Any, Literal, get_args
 from uuid import UUID
 
 from fastapi import Request
@@ -40,6 +40,7 @@ from app.modules.integration.schemas import (
     ApiKeyCreate,
     ApiKeyCreated,
     ApiKeyOut,
+    DatabaseStatus,
     EntityType,
     ExternalReferenceOut,
     ExternalReferencePut,
@@ -48,9 +49,12 @@ from app.modules.integration.schemas import (
     IntegrationClientUpdate,
     Resource,
     Scope,
+    SystemStatus,
     SystemSummary,
     UsageFigures,
     WebhookFigures,
+    WebhookHealth,
+    WorkerStatus,
 )
 from app.modules.party import service as party
 from app.modules.sales import service as sales
@@ -654,3 +658,38 @@ async def personal_data(session: AsyncSession, subject: party.DataSubject) -> Ma
             for ref in await repository.references_of(session, "contact", subject.contact_id)
         ]
     }
+
+
+# --- System status (API spec section 2, C-05) -----------------------------------------------
+
+# The worker polls every few seconds; an event waiting longer than this means it is
+# behind (delayed) or not running (stalled).
+WORKER_DELAYED_AFTER = timedelta(minutes=2)
+WORKER_STALLED_AFTER = timedelta(minutes=10)
+
+
+async def system_status(ctx: Context, *, database_ok: bool) -> SystemStatus:
+    """What an Admin checks before calling IT. Admin only (the route); no hostnames,
+    configuration or secrets. The worker is judged from the outbox: it marks every event
+    dispatched, so an event left waiting means it is behind or stopped."""
+    pending, oldest, last_dispatched = await repository.outbox_backlog(ctx.session)
+    waited = ctx.now - oldest if oldest is not None else timedelta(0)
+    worker: Literal["ok", "delayed", "stalled"] = "ok"
+    if waited > WORKER_STALLED_AFTER:
+        worker = "stalled"
+    elif waited > WORKER_DELAYED_AFTER:
+        worker = "delayed"
+    failing, suspended = await repository.webhook_totals(ctx.session, ctx.now - timedelta(hours=24))
+    return SystemStatus(
+        version=ctx.settings.app_version,
+        build=ctx.settings.app_build,
+        checked_at=ctx.now,
+        database=DatabaseStatus(status="ok" if database_ok else "unavailable"),
+        worker=WorkerStatus(
+            status=worker,
+            pending_events=pending,
+            oldest_pending_at=oldest,
+            last_dispatched_at=last_dispatched,
+        ),
+        webhooks=WebhookHealth(failing_deliveries=failing, suspended_subscriptions=suspended),
+    )
