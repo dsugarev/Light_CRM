@@ -2795,7 +2795,8 @@ Closes the open item of the documentation alignment: all manual screenshots were
 
   ```ts
   const won = await recordLink(page, '/opportunities', 'Mobile fleet for Sunrise Foods')
-  const wonId = won.split('/').pop() ?? ''
+  const wonId = /\/opportunities\/([0-9a-f-]{36})$/.exec(won)?.[1]
+  if (!wonId) throw new Error(`no opportunity id in "${won}"`)
   // ...
   await open(page, `/admin/audit-log?action=opportunity.closed_won&entity_id=${wonId}`)
   ```
@@ -2827,6 +2828,20 @@ Closes the open item of the documentation alignment: all manual screenshots were
   - **Audit entry:** the opportunity id is taken with a pattern, and the run stops if it is missing, instead of silently dropping the filter.
   - **Test inventory:** `scripts/test_inventory.py` sorts files by path. Test runners list files in no stable order, so each regeneration reshuffled the table. The first sorted run reorders it once.
   - **Not changed:** the manual users' password was written to the database without an audit entry (above). It was the owner's choice for the local stack. Doing this in future needs the app (an Admin reset link) or a new audited CLI command, which would first need an entry in the architecture document.
+- **Third review of the branch, fixed:**
+  - **More Bulgarian gender agreement:**
+    - the duplicate warning on the contact form now marks an archived contact "архивиран" (`duplicates.archivedContact`);
+    - the timeline's archived and restored events agree with the record: "Архивирана" and "Възстановена" for an opportunity or organization (`event.archivedFeminine`, `event.restoredFeminine`), the masculine forms for a lead or contact.
+  - **Plural forms in the failing-deliveries banner:** it read "1 failing deliveries, 0 suspended subscriptions". The counts now use i18next plurals (`alert.failing_one`/`_other`, `alert.suspended_one`/`_other`) inside `alert.text`, in en and bg. The existing banner test expected "1 suspended subscriptions"; it now expects the singular. The two Integrations figures were retaken with the new wording.
+  - **The admin screenshot journey decides from data:** it reads the `integration-clients` response behind the banner instead of checking once whether the banner has rendered, so a slow response can't send it down the wrong path:
+
+    ```ts
+    const health = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/v1/integration-clients' && response.ok(),
+    )
+    ```
+  - **This entry's excerpt** of the audit-entry step now matches the code.
 
 ## User manuals per role (2026-11-22)
 
