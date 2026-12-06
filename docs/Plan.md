@@ -2806,7 +2806,13 @@ Closes the open item of the documentation alignment: all manual screenshots were
   - New archived lead *SD-WAN for Harbour Logistics*, so the **Show archived** figure has an archived lead in it.
   - New client *ERP (sample)*, with no API key. A webhook to the allowlisted, unreachable `hooks.example.test` produced Waiting, Retrying and Failed deliveries for the delivery log figure. The subscription was then deleted, together with its deliveries, so that the failing-deliveries banner doesn't stay on the stack's admin pages for 72 hours. The other admin images are from the retake before the subscription existed. `docs/manual/README.md` lists the steps.
 - **Captions:** Integrations, delivery log, archived leads and the opportunity timeline.
-- **Open, product defect found in the screenshots:** in the leads and opportunities lists, an archived row's badge reads **Show archived**. The badge and the checkbox use the same key, `list.archived`. It should say something like "Archived" (en and bg). Not fixed here.
+- **Product defect found in the screenshots, fixed:** in the leads and opportunities lists, an archived row's badge read **Show archived**, because the badge and the checkbox used the same key, `list.archived`. The badge now has its own key:
+
+  ```tsx
+  {lead.archived_at ? <Badge variant="outline">{t('list.archivedBadge')}</Badge> : null}
+  ```
+
+  The new key `list.archivedBadge` reads "Archived" in both namespaces, "Архивиран" for a lead and "Архивирана" for an opportunity. The **Show archived** figure was retaken. No release notes entry yet: the next tag adds one.
 
 ## User manuals per role (2026-11-22)
 
