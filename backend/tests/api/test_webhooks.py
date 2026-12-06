@@ -872,6 +872,42 @@ async def test_C_05_webhook_problems_are_totalled_over_all_clients(
     }
 
 
+async def test_FR_INT_08_failing_filter_lists_what_the_alert_counts(
+    test_app: TestApp, failing_endpoint: str
+) -> None:
+    erp = await test_app.integration_client(["organizations:read"])
+    created = await subscribe(test_app, erp.client_id, failing_endpoint)
+    admin, _ = await test_app.signed_in(RoleCode.ADMIN)
+
+    async def failing() -> tuple[int, int]:
+        admin, _ = await test_app.signed_in(RoleCode.ADMIN)  # the clock moves past sessions
+        listed = await admin.get("/api/v1/webhook-deliveries", params={"status": "failing"})
+        assert listed.status_code == 200, listed.text
+        counted = (await system_status(test_app))["webhooks"]["failing_deliveries"]
+        return listed.json()["total"], counted
+
+    rep, _ = await test_app.signed_in()
+    await create_org(rep)
+    # A failed test event is not an alert, so the filter leaves it out too.
+    await admin.post(f"/api/v1/webhook-subscriptions/{created['id']}/test")
+    start = test_app.clock.now()
+    await run_worker(test_app, start)
+    assert await failing() == (1, 1)  # the business event is retrying
+    moment = start
+    while any(
+        d.status != "failed" for d in await deliveries(test_app)
+    ):  # retries give up after 72 hours
+        moment += timedelta(hours=7)
+        await run_worker(test_app, moment)
+    test_app.clock.advance(moment - start)
+    assert await failing() == (1, 1)  # failed within the last 24 hours
+    test_app.clock.advance(timedelta(hours=24, seconds=1))
+    assert await failing() == (0, 0)
+    admin, _ = await test_app.signed_in(RoleCode.ADMIN)
+    everything = (await admin.get("/api/v1/webhook-deliveries")).json()
+    assert everything["total"] == 2  # still in the log, under its own status
+
+
 async def test_C_05_database_not_ready_is_reported(
     test_app: TestApp, monkeypatch: pytest.MonkeyPatch
 ) -> None:

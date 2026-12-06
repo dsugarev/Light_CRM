@@ -20175,7 +20175,8 @@
                     "pending",
                     "retrying",
                     "succeeded",
-                    "failed"
+                    "failed",
+                    "failing"
                   ],
                   "type": "string"
                 },

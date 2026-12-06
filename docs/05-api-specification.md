@@ -1147,7 +1147,7 @@ As built (Phase 6b, ADR 0025):
 | DELETE | `/api/v1/webhook-subscriptions/{subscription_id}` | Remove | Admin | FR-INT-07 |
 | POST | `/api/v1/webhook-subscriptions/{subscription_id}/rotate-secret` | New secret, returned once; old one valid for 24 hours | Admin | FR-INT-07 |
 | POST | `/api/v1/webhook-subscriptions/{subscription_id}/test` | Queue a `ping` event (`202` with the delivery); the worker sends it once, and the receiver's status code and timing appear in the delivery (no outbound call inside a request) | Admin | FR-INT-07 |
-| GET | `/api/v1/webhook-deliveries` | Delivery log. Filters: `subscription_id`, `client_id`, `event_type`, `status` (`pending`, `succeeded`, `retrying`, `failed`), `created_at_from/to` | Admin | FR-INT-07, 08 |
+| GET | `/api/v1/webhook-deliveries` | Delivery log. Filters: `subscription_id`, `client_id`, `event_type`, `status` (`pending`, `succeeded`, `retrying`, `failed`, or `failing`), `created_at_from/to` | Admin | FR-INT-07, 08 |
 | GET | `/api/v1/webhook-deliveries/{delivery_id}` | Attempts with status codes, timings and truncated response bodies | Admin | FR-INT-07 |
 | POST | `/api/v1/webhook-deliveries/{delivery_id}/redeliver` | Queue the event again | Admin | FR-INT-07 |
 
@@ -1180,7 +1180,7 @@ Webhook administration (Phase 6b):
 
 - Subscriptions: `url` (≤ 500 characters, URL rules of 19.6, else `422 webhook.url_not_allowed` with field `url`), `event_types` (1–40 of the types of 19.6, `<record>.*` or `*`; others `422` with `validation.value_error` on `event_types.<n>`; duplicates removed), `is_active` (default `true`). The secret (`whsec_` + 43 characters) is returned by `POST` and `rotate-secret` only, stored encrypted with `APP_ENCRYPTION_KEY`. `previous_secret_valid_until` is set for 24 hours after a rotation. `DELETE` removes the subscription with its deliveries.
 - `POST .../test` returns `202` with the queued `ping` delivery; its attempt appears in `GET /webhook-deliveries/{id}` within one worker poll.
-- `GET /webhook-deliveries` is paginated (`page`, `page_size` ≤ 100), newest first; `status` must be one of the four statuses (`422` otherwise). `POST .../redeliver` returns `202` with a new delivery of the same event to the same subscription; the receiver sees the same event `id`.
+- `GET /webhook-deliveries` is paginated (`page`, `page_size` ≤ 100), newest first; `status` must be one of the four statuses or `failing` (`422` otherwise). `failing` (added 2026-12-06, additive) selects what the failing-deliveries alert counts: deliveries that are `retrying`, or `failed` with an attempt in the last 24 hours, excluding test events (`ping`); the alert links to it. `POST .../redeliver` returns `202` with a new delivery of the same event to the same subscription; the receiver sees the same event `id`.
 - Audit actions: `webhook_subscription.created`, `.updated`, `.deleted`, `.secret_rotated`, `.test_sent`, `webhook_delivery.redelivered` (never with a secret). Automatic suspension is logged by the worker (`webhook_subscription_suspended`).
 
 ```json
