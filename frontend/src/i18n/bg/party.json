@@ -89,7 +89,8 @@
     },
     "archived": "архивирана",
     "saveAnyway": "Създай въпреки това",
-    "saveAnywayChanges": "Запази въпреки това"
+    "saveAnywayChanges": "Запази въпреки това",
+    "archivedContact": "архивиран"
   },
   "contacts": {
     "title": "Контакти",

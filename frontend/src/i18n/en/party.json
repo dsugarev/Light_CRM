@@ -89,7 +89,8 @@
     },
     "archived": "archived",
     "saveAnyway": "Create anyway",
-    "saveAnywayChanges": "Save anyway"
+    "saveAnywayChanges": "Save anyway",
+    "archivedContact": "archived"
   },
   "contacts": {
     "title": "Contacts",

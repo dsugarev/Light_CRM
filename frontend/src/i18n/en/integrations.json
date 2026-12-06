@@ -152,7 +152,11 @@
   },
   "alert": {
     "title": "Webhook deliveries are failing",
-    "text": "{{failing}} failing deliveries, {{suspended}} suspended subscriptions.",
-    "link": "Open the delivery log"
+    "text": "{{failing}}, {{suspended}}.",
+    "link": "Open the delivery log",
+    "failing_one": "{{count}} failing delivery",
+    "failing_other": "{{count}} failing deliveries",
+    "suspended_one": "{{count}} suspended subscription",
+    "suspended_other": "{{count}} suspended subscriptions"
   }
 }

@@ -534,7 +534,7 @@ describe('FR-INT-08 failing-delivery alert', () => {
     await renderApp('/admin/integrations')
     expect(await screen.findByLabelText('4 webhook problems')).toBeInTheDocument()
     expect(screen.getByText('Webhook deliveries are failing')).toBeInTheDocument()
-    expect(screen.getByText(/3 failing deliveries, 1 suspended subscriptions/)).toBeInTheDocument()
+    expect(screen.getByText(/3 failing deliveries, 1 suspended subscription\./)).toBeInTheDocument()
     expect(screen.getByText('3 failing')).toBeInTheDocument()
   })
 
@@ -544,5 +544,24 @@ describe('FR-INT-08 failing-delivery alert', () => {
     await renderApp('/admin/integrations')
     expect(await screen.findByRole('table', { name: 'Integrations' })).toBeInTheDocument()
     expect(screen.queryByText('Webhook deliveries are failing')).toBeNull()
+  })
+
+  it('FR-I18N-01 counts one delivery in the singular, in English and Bulgarian', async () => {
+    const one = {
+      ...CLIENT,
+      webhooks: { subscriptions: 1, failing_deliveries: 1, suspended_subscriptions: 0 },
+    }
+    server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([one])))
+    signedInAs(ADMIN_ME)
+    const { unmount } = await renderApp('/admin/integrations')
+    expect(
+      await screen.findByText(/1 failing delivery, 0 suspended subscriptions\./),
+    ).toBeInTheDocument()
+    unmount()
+    signedInAs({ ...ADMIN_ME, locale: 'bg' })
+    await renderApp('/admin/integrations', 'bg')
+    expect(
+      await screen.findByText(/1 неуспешна доставка, 0 спрени абонамента\./),
+    ).toBeInTheDocument()
   })
 })

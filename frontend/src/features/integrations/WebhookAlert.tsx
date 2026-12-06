@@ -12,7 +12,10 @@ export function WebhookAlert({ failing, suspended }: { failing: number; suspende
       <AlertTitle>{t('alert.title')}</AlertTitle>
       <AlertDescription>
         <span>
-          {t('alert.text', { failing, suspended })}{' '}
+          {t('alert.text', {
+            failing: t('alert.failing', { count: failing }),
+            suspended: t('alert.suspended', { count: suspended }),
+          })}{' '}
           <Link to="/admin/integrations/deliveries?status=retrying" className="underline">
             {t('alert.link')}
           </Link>
