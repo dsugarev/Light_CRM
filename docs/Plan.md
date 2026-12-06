@@ -2737,6 +2737,7 @@ elif waited > WORKER_DELAYED_AFTER:
 
 - **Page:** `features/admin/SystemStatusPage.tsx` at `/admin/system` (behind `users.manage`, like Integrations). It shows four cards (database, background worker, webhooks with a link to the delivery log, and version), a summary line, and **Check now**. It checks again every 30 seconds while open. The page is in the Administration navigation, so the command palette offers it too.
 - **Deviation noted:** a delivery that fails only after 72 hours of retries is outside the 24-hour "failing" window, which counts from the delivery's creation (19.7). The status page and the Integrations page therefore show such a subscription as suspended, not as failing. This follows the spec and is not changed here.
+- Released as **v1.3.0** (tagged 2026-12-06 on `main` 895fd86 after the owner's approval, with a GitHub release).
 - Open: the Admin sidebar screenshot in the manual predates the new menu item (the screenshot run needs `MANUAL_PASSWORD`).
 
 ## User manuals per role (2026-11-22)

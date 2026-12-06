@@ -1,6 +1,6 @@
 # Release notes
 
-## v1.3.0 (proposed): System status page for Admins (UI loop 7)
+## v1.3.0: System status page for Admins (tagged 2026-12-06 on `main` 895fd86; UI loop 7, PR #41)
 
 ### For administrators
 - **System status** under **Administration** shows whether the database works, whether the background worker is sending webhooks (**Working**, **Behind**, **Stopped**), failing deliveries and suspended subscriptions, and the version and build. It checks again every 30 seconds; **Check now** checks at once.
