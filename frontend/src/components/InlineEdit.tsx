@@ -112,14 +112,14 @@ export function InlineEdit({
   if (editing) {
     return (
       <span className="flex flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-2">
+        <span className="flex items-center gap-2">
           <Input
             ref={input}
             type={type}
             aria-label={label}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="h-8 w-full max-w-64"
+            className="h-8 min-w-0 flex-1 sm:max-w-64"
             value={draft}
             disabled={saving}
             onChange={(event) => {
@@ -131,6 +131,7 @@ export function InlineEdit({
           <Button
             type="button"
             size="sm"
+            className="shrink-0"
             disabled={saving}
             onClick={() => {
               void save()
@@ -138,7 +139,14 @@ export function InlineEdit({
           >
             {saving ? t('actions.saving') : t('actions.save')}
           </Button>
-          <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={stop}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="shrink-0"
+            disabled={saving}
+            onClick={stop}
+          >
             {t('actions.cancel')}
           </Button>
         </span>

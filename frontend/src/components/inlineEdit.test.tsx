@@ -12,6 +12,8 @@ import {
   page,
   REP_ME,
   signedInAs,
+  STAGES,
+  summary,
   VIEWER_ME,
 } from '@/test/fixtures'
 import { renderApp } from '@/test/render'
@@ -42,6 +44,7 @@ function onOpportunity(current: Opportunity = OPPORTUNITY) {
 }
 
 const EDIT_AMOUNT = 'Edit Amount (EUR)'
+const WON = STAGES[4]
 
 beforeEach(() => {
   clearNotifications()
@@ -134,6 +137,13 @@ describe('FR-OPP-01 inline editing on the opportunity page (loop 6)', () => {
     await renderApp(`/opportunities/${OPPORTUNITY.id}`)
     await userEvent.dblClick(await screen.findByText(OPPORTUNITY.next_step ?? ''))
     expect(screen.getByRole('textbox', { name: 'Next step' })).toHaveFocus()
+  })
+
+  it('FR-OPP-01 a closed opportunity has no pencils, as it has no Edit button', async () => {
+    onOpportunity({ ...OPPORTUNITY, stage: summary(WON), actual_close_date: '2026-12-01' })
+    await renderApp(`/opportunities/${OPPORTUNITY.id}`)
+    await screen.findByText(OPPORTUNITY.next_step ?? '')
+    expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument()
   })
 
   it('NFR-04 a viewer, or an archived opportunity, has no pencils', async () => {

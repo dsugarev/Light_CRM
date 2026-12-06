@@ -73,7 +73,8 @@ export function OpportunityPage() {
     )
   if (!opportunity.data) return <Loading />
   const o = opportunity.data
-  const inline = canEdit(o.owner.id) && !o.archived_at
+  // Same rule as the Edit button: open, not archived, and the user may edit it.
+  const inline = canEdit(o.owner.id) && !o.archived_at && o.stage.stage_type === 'open'
   const saveField =
     (field: 'amount' | 'expected_close_date' | 'competitor' | 'next_step') => (value: string) =>
       patch.mutateAsync({ [field]: value === '' ? null : value, version: o.version })

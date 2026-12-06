@@ -228,7 +228,8 @@ export function BoardPage() {
         <Input
           type="search"
           aria-label={t('board.filter.label')}
-          placeholder={t('board.filter.label')}
+          title={t('board.filter.label')}
+          placeholder={t('board.filter.placeholder')}
           className="w-64"
           value={quick.text}
           onChange={(e) => {

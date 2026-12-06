@@ -120,7 +120,8 @@
       "clear": "Clear filter",
       "shown": "{{shown}} of {{total}} cards shown",
       "columnShown_one": "{{count}} card matches",
-      "columnShown_other": "{{count}} cards match"
+      "columnShown_other": "{{count}} cards match",
+      "placeholder": "Filter cards…"
     }
   },
   "stages": {

@@ -120,7 +120,8 @@
       "clear": "Изчисти филтъра",
       "shown": "Показани {{shown}} от {{total}} карти",
       "columnShown_one": "{{count}} карта отговаря",
-      "columnShown_other": "{{count}} карти отговарят"
+      "columnShown_other": "{{count}} карти отговарят",
+      "placeholder": "Филтър на картите…"
     }
   },
   "stages": {
