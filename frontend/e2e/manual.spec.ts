@@ -282,11 +282,14 @@ test('admin', async ({ page }) => {
   // present) or all the others (none), never a mix (docs/manual/README.md).
   // Decide from the data behind the banner, not from whether it has rendered yet.
   const health = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === '/api/v1/integration-clients' && response.ok(),
+    (response) => new URL(response.url()).pathname === '/api/v1/integration-clients',
   )
   await open(page, '/admin/integrations/deliveries')
-  const clients = (await (await health).json()) as {
+  const response = await health
+  if (!response.ok()) {
+    throw new Error(`GET /api/v1/integration-clients answered ${String(response.status())}`)
+  }
+  const clients = (await response.json()) as {
     webhooks: { failing_deliveries: number; suspended_subscriptions: number }
   }[]
   const problems = clients.some(
