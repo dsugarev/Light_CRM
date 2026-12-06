@@ -2875,6 +2875,21 @@ Closes the open item of the documentation alignment: all manual screenshots were
   - **A link per kind of problem:** with failing deliveries, the banner and the System status card link to the Failing filter; with suspended subscriptions, they also link to Integrations. Both links show when both apply.
   - **Client list badges:** a client with only suspended subscriptions showed a red "0 failing". It now shows "1 suspended" ("1 спрян"), and a client with both shows both badges.
   - **Wording:** the subscription card counts deliveries *created* in the last 24 hours; the code comment, this log and the Admin manual now say so.
+- **Ninth review of the branch, fixed:**
+  - **Banner names only real problems:** it no longer says "0 suspended subscriptions" or "0 failing deliveries". With only a suspension, its title is "Webhook subscriptions are suspended" ("Абонаменти за уебхукове са спрени"). New keys `alert.titleSuspended` and `alert.textOne`. The two Integrations screenshots are retaken and the Admin PDF rebuilt.
+  - **Screenshot journey:** it now decides on failing deliveries only, and stops with a clear error when a subscription is suspended but nothing is failing (that banner would spoil the other figures).
+  - **Layering:** the 24-hour window and the exclusion of test events are business rules (FR-INT-08), so they moved from `repository.py` to `service.py`; the repository's query takes them as parameters.
+
+    ```python
+    # backend/app/modules/integration/service.py
+    FAILING_WINDOW = timedelta(hours=24)
+    NOT_ALERTS: tuple[str, ...] = ("ping",)
+    ...
+    failing, suspended = await repository.webhook_totals(
+        ctx.session, ctx.now - FAILING_WINDOW, NOT_ALERTS
+    )
+    ```
+  - **Admin manual, System status:** the Webhooks item names both links, and section 10.2 says "failing deliveries and suspended subscriptions".
 
 ## User manuals per role (2026-11-22)
 

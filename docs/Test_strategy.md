@@ -1528,6 +1528,21 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 | 2026-12-06 | Changed cases against the previous code | Failed 3 of 3, as expected |
 | 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1362 keys, Vitest 486/486; `playwright test --list` loads every spec |
 
+**Ninth review (4 findings, all fixed):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-I18N-01 / FR-INT-08: one failing delivery, no suspension: the banner reads "1 failing delivery." / "1 неуспешна доставка.", without a zero count (changed) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: a suspension alone: title "Webhook subscriptions are suspended", text "1 suspended subscription.", no failing count (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: the failing rule moved to the service layer; the existing alert, filter and System status tests cover it unchanged | — | `backend/tests/api/test_webhooks.py` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | Changed cases against the previous banner | Failed 2 of 2, as expected |
+| 2026-12-06 | Backend gate (temporary PostgreSQL 18.7, CI role setup) | Passed: ruff, ruff format, mypy, import-linter 14 contracts kept, pytest 1401 passed, coverage 94.98%; OpenAPI snapshot unchanged |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1364 keys, Vitest 486/486 |
+| 2026-12-06 | `manual.spec.ts` admin journey with temporary failing deliveries | Passed; took `admin/integrations.png` and `admin/deliveries.png`; subscription deleted afterwards, 0 deliveries left |
+
 ## Appendix — test case inventory
 
 <!-- inventory:start -->
