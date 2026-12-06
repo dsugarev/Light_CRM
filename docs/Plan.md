@@ -2682,6 +2682,22 @@ Recorded in [`docs/loop_result.md`](loop_result.md) (section "Loop 5"). Frontend
 }
 ```
 
+## Fixes after the merges: CI audit, test settings, e2e limits (2026-12-06)
+
+- **CI `pnpm audit --audit-level high` failed on `main`** (run 47547620664): six advisories in transitive development tools (`cross-spawn` 7.0.6, one critical and two high; `minimatch` 10.2.6 and 11.0.8, two moderate and one low), reached through ESLint, typescript-eslint and the shadcn CLI. None reach the built application. Fixed with pnpm overrides to the patched versions, pinned exactly, without new libraries:
+
+```yaml
+# frontend/pnpm-workspace.yaml
+overrides:
+  cross-spawn@>=7.0.0 <7.1.2: 7.1.2
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
+```
+
+  `frontend/Dockerfile` now copies `pnpm-workspace.yaml` with the lockfile, because `pnpm install --frozen-lockfile` refuses a lockfile made with overrides it cannot see (`ERR_PNPM_LOCKFILE_CONFIG_MISMATCH`, found by the e2e job).
+- **CI `pip-audit` failed on `main` too** (run 47588958862): 30 advisories in `filelock` 4.2.11, which LiteLLM needs through huggingface-hub. `uv lock --upgrade-package filelock` moved it to 4.3.0 in `backend/uv.lock`. `pyproject.toml` is unchanged.
+- **Backend tests no longer depend on the developer's shell.** `tests/conftest.py` removes every variable named like a `Settings` field (`ENV`, `APP_SECRET_KEY`, `OPENROUTER_API_KEY`, `AI_ENABLED`, ...) before `app.main` is imported, because that module builds an app at import. The `env -i` workaround is no longer needed.
+- **Local e2e runs work out of the box.** `docker-compose.e2e.yml` raises the per-IP sign-in and password-link limits to 500 for the backend, as CI does. They can still be overridden through the shell. Account lockout after failed attempts is unchanged and still tested.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

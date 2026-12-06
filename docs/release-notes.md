@@ -42,6 +42,7 @@
   - Now it answers as intended: someone else changed the record, here is the latest version.
   - The same protection covers leads, organizations, contacts and users.
 - **No API change:** `/api/v1` now returns the documented `409 conflict.version_mismatch` instead of a 500.
+- **Libraries updated for security advisories:** patched versions of two libraries used by the build and lint tools (`cross-spawn`, `minimatch`), and of `filelock`, which the AI client library uses (4.2.11 to 4.3.0, a minor update).
 
 ## v1.0.1: Release 1 completion (tagged 2026-11-22 on `main` 56cfa38; PRs #24, #25 and #26)
 

@@ -22,8 +22,18 @@ from app.core import runtime_settings
 from app.core.clock import FrozenClock
 from app.core.config import Environment, Settings
 from app.core.migrations import alembic_config
-from app.main import create_app
-from tests.helpers import START, RecordingMailer, TestApp, app_client
+
+# Tests build their own Settings. A developer shell that exports the stack's settings
+# (ENV=production, APP_SECRET_KEY, OPENROUTER_API_KEY, AI_ENABLED, ...) must not change
+# them: drop those variables for the test run. Field names are matched case-insensitively,
+# as pydantic-settings does. Tests that need a variable set it with monkeypatch.
+_SETTINGS_VARIABLES = {name.upper() for name in Settings.model_fields}
+for _name in [n for n in os.environ if n.upper() in _SETTINGS_VARIABLES]:
+    del os.environ[_name]
+
+# app.main builds an app when imported, so these come after the clean-up above.
+from app.main import create_app  # noqa: E402
+from tests.helpers import START, RecordingMailer, TestApp, app_client  # noqa: E402
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+asyncpg://crm_migrator:change-me@localhost:5432/crm_test"

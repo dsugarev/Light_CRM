@@ -6,7 +6,8 @@ FROM node:26.13.1-trixie-slim AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN npm install --global pnpm@12.21.0
 WORKDIR /srv/frontend
-COPY package.json pnpm-lock.yaml ./
+# pnpm-workspace.yaml holds the overrides and audit settings the lockfile was made with.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
