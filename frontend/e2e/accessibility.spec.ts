@@ -72,7 +72,8 @@ test('NFR-10 main pages, a record page and the assistant drawer', async ({ page 
     })
   }
   await page.goto(`/admin/users?q=${encodeURIComponent(locked)}`)
-  await expect(page.getByText('Locked', { exact: true })).toBeVisible()
+  // In the table: the status filter has a Locked option too (C-09).
+  await expect(page.getByRole('table').getByText('Locked', { exact: true })).toBeVisible()
   found.push(...(await violations(page, '/admin/users (locked user)')))
 
   for (const path of PAGES) {
