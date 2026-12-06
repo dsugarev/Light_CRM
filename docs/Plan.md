@@ -2816,13 +2816,7 @@ Closes the open item of the documentation alignment: all manual screenshots were
   The new key `list.archivedBadge` reads "Archived" in both namespaces, "Архивиран" for a lead and "Архивирана" for an opportunity. The **Show archived** figure was retaken. No release notes entry yet: the next tag adds one.
 - **Second review of the branch, fixed:**
   - **Contacts in Bulgarian:** the contacts list and the contact page used the organization's archived strings, which are feminine ("Архивирана"). They now have their own keys, `contacts.archivedBadge` and `contact.detail.archivedOn` ("Архивиран", "Архивиран на {{date}}").
-  - **Integrations figures:** the admin journey now checks for the failing-deliveries banner. Without it, it takes every other admin image and keeps the two Integrations images, instead of overwriting them with an empty log that contradicts the captions. With it, it takes only those two. It prints which case applied:
-
-    ```ts
-    await open(page, '/admin/integrations/deliveries')
-    if (await page.getByText('Webhook deliveries are failing').isVisible()) {
-      note('Failing sample deliveries: took only admin/integrations and admin/deliveries')
-    ```
+  - **Integrations figures:** the admin journey now checks for the failing-deliveries banner. Without it, it takes every other admin image and keeps the two Integrations images, instead of overwriting them with an empty log that contradicts the captions. With it, it takes only those two. It prints which case applied. (The first version checked once whether the banner was visible; the third review replaced that check with the `integration-clients` response, below.)
 
     A failed test event alone does not raise the banner; a retrying business event does. `docs/manual/README.md` has the steps.
   - **Audit entry:** the opportunity id is taken with a pattern, and the run stops if it is missing, instead of silently dropping the filter.
@@ -2842,6 +2836,7 @@ Closes the open item of the documentation alignment: all manual screenshots were
     )
     ```
   - **This entry's excerpt** of the audit-entry step now matches the code.
+- **Fourth review of the branch, fixed:** `docs/manual/README.md` lists the two settings the Integrations retake needs (`WEBHOOK_ALLOWED_HOSTS` and an active *ERP (sample)*). The second review's out-of-date excerpt was replaced with a note. Not changed: the unaudited password change (owner's decision, above). One finding did not hold up: the new list tests carry their requirement IDs through their `describe` blocks, as the inventory shows.
 
 ## User manuals per role (2026-11-22)
 

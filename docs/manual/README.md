@@ -78,7 +78,11 @@ Nadia's sample integration client *ERP (sample)* (system ERP, scopes `organizati
 
 The admin journey checks for that banner. Without it (the usual case), it takes every other `admin/` image and keeps the two Integrations images as they are. With it, it takes only those two. The run prints which case applied. To retake the Integrations images:
 
-1. Under **Webhooks** of *ERP (sample)*, subscribe `https://hooks.example.test/light-crm` (an allowlisted host that never answers) to `lead.*` and `opportunity.*`, and select **Send test event**. A failed test event alone does not raise the banner.
+Before you start, check two settings:
+- `WEBHOOK_ALLOWED_HOSTS=hooks.example.test` in the stack's `.env`. It is empty by default, which turns webhooks off; restart the stack after changing it.
+- *ERP (sample)* is **Active**. New clients start inactive, and an inactive client receives only test events, so no business delivery would ever fail.
+
+1. Under **Webhooks** of *ERP (sample)*, subscribe `https://hooks.example.test/light-crm` (allowed by the setting above, and never answers) to `lead.*` and `opportunity.*`, and select **Send test event**. A failed test event alone does not raise the banner.
 2. Restore *SD-WAN for Harbour Logistics* as Georgi and archive it again as Elena, to produce `lead.updated` events. Wait until the delivery log shows one as **Retrying**.
 3. Run the screenshots (`manual.spec.ts`, the admin journey is enough).
 4. **Delete the subscription.** Its deliveries are deleted with it. Otherwise they keep retrying for 72 hours and the banner stays on the stack's administration pages, including in Playwright runs.
