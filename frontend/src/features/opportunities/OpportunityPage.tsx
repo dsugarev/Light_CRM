@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
-import { api, call } from '@/api/client'
+import { api, call, type Schemas } from '@/api/client'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { ErrorState } from '@/components/ErrorState'
 import { Loading } from '@/components/Loading'
@@ -24,6 +24,7 @@ import { useCan } from '@/lib/permissions'
 import { useLocale } from '@/lib/useLocale'
 import { useTrackRecent } from '@/features/recent/useRecentRecords'
 import { detailListClass } from '@/components/detailList'
+import { InlineEdit } from '@/components/InlineEdit'
 
 import { CloseForm } from './CloseForm'
 import { stageName, toStageSummary, type Opportunity } from './opportunityValues'
@@ -48,6 +49,19 @@ export function OpportunityPage() {
       ),
   })
   useTrackRecent('opportunity', opportunityId, opportunity.data?.name, opportunity.error)
+  const canEdit = useCanEditOwned()
+  // Loop 6: inline editing of single fields, with the version the page shows.
+  const patch = useOpportunityMutation(
+    opportunityId,
+    (body: Schemas['OpportunityUpdate']) =>
+      call(
+        api.PATCH('/api/v1/opportunities/{opp_id}', {
+          params: { path: { opp_id: opportunityId } },
+          body,
+        }),
+      ),
+    () => t('toasts.saved'),
+  )
   if (opportunity.isError)
     return (
       <ErrorState
@@ -59,6 +73,10 @@ export function OpportunityPage() {
     )
   if (!opportunity.data) return <Loading />
   const o = opportunity.data
+  const inline = canEdit(o.owner.id) && !o.archived_at
+  const saveField =
+    (field: 'amount' | 'expected_close_date' | 'competitor' | 'next_step') => (value: string) =>
+      patch.mutateAsync({ [field]: value === '' ? null : value, version: o.version })
   const probability = o.probability_overridden
     ? t('detail.probabilityOverridden', { value: o.probability })
     : `${String(o.probability)}%`
@@ -77,20 +95,66 @@ export function OpportunityPage() {
         </Link>
       ) : null,
     ],
-    [t('fields.amount'), o.amount ? formatMoney(o.amount, locale) : null],
+    [
+      t('fields.amount'),
+      <InlineEdit
+        key="amount"
+        label={t('fields.amount')}
+        field="amount"
+        type="number"
+        inputProps={{ min: 0, step: '0.01', inputMode: 'decimal' }}
+        editable={inline}
+        value={o.amount ?? ''}
+        display={o.amount ? formatMoney(o.amount, locale) : t('fields.none')}
+        onSave={saveField('amount')}
+      />,
+    ],
     [t('fields.probability'), probability],
     [t('fields.weighted'), o.weighted_amount ? formatMoney(o.weighted_amount, locale) : null],
     [
       t('fields.expectedCloseDate'),
-      o.expected_close_date ? formatDay(o.expected_close_date, locale) : null,
+      <InlineEdit
+        key="expected_close_date"
+        label={t('fields.expectedCloseDate')}
+        field="expected_close_date"
+        type="date"
+        editable={inline}
+        value={o.expected_close_date ?? ''}
+        display={
+          o.expected_close_date ? formatDay(o.expected_close_date, locale) : t('fields.none')
+        }
+        onSave={saveField('expected_close_date')}
+      />,
     ],
     [
       t('fields.actualCloseDate'),
       o.actual_close_date ? formatDay(o.actual_close_date, locale) : null,
     ],
     [t('fields.lossReason'), o.loss_reason ? referenceName(o.loss_reason, locale) : null],
-    [t('fields.competitor'), o.competitor],
-    [t('fields.nextStep'), o.next_step],
+    [
+      t('fields.competitor'),
+      <InlineEdit
+        key="competitor"
+        label={t('fields.competitor')}
+        field="competitor"
+        editable={inline}
+        value={o.competitor ?? ''}
+        display={o.competitor ?? t('fields.none')}
+        onSave={saveField('competitor')}
+      />,
+    ],
+    [
+      t('fields.nextStep'),
+      <InlineEdit
+        key="next_step"
+        label={t('fields.nextStep')}
+        field="next_step"
+        editable={inline}
+        value={o.next_step ?? ''}
+        display={o.next_step ?? t('fields.none')}
+        onSave={saveField('next_step')}
+      />,
+    ],
     [t('fields.owner'), o.owner.full_name],
     [
       t('fields.sourceLead'),

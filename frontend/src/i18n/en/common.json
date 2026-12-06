@@ -166,5 +166,8 @@
       "lead": "New lead",
       "opportunity": "New opportunity"
     }
+  },
+  "inlineEdit": {
+    "edit": "Edit {{field}}"
   }
 }
