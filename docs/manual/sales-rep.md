@@ -1,7 +1,7 @@
 # Light CRM — Manual for Sales Reps
 
 **For:** account managers and sellers with the **Sales Rep** role.\
-**Covers:** Light CRM Release 1 (November 2026). The screens are in English; switch to Bulgarian at any time (see [1.5](#15-change-the-language)).\
+**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; switch to Bulgarian at any time (see [1.5](#15-change-the-language)).\
 **Time to read:** about 25 minutes; each chapter also works on its own.
 
 > **What a Sales Rep can do.** You can **see every** organization, contact, lead and opportunity in the CRM, **create** new ones, and **change and close the ones you own**. You can export **your own** records to Excel and use the AI assistant. Records owned by colleagues open read-only; you can take them over if they are still open.
@@ -317,7 +317,7 @@ For a quick change you don't need **Edit**. On the opportunity's page, point at 
 1. Type the new value. Leave the box empty to remove the value.
 2. Press **Enter** or select **Save**. **Escape** or **Cancel** leaves it as it was.
 
-If the value is not accepted, the reason appears under the box and your text stays, so you can correct it. If a colleague changed the deal meanwhile, the page shows their version and asks you to repeat the change. Lead pages work the same way for **Company**, **Contact name**, **Email**, **Phone** and **Estimated value**. Pencils appear only where you may edit: open opportunities, and leads that are not converted or disqualified.
+If the value is not accepted, the reason appears under the box and your text stays, so you can correct it. If a colleague changed the deal meanwhile, the page shows their version and asks you to repeat the change. Lead pages work the same way for **Company**, **Contact person**, **Email**, **Phone** and **Estimated value**. Pencils appear only where you may edit: open opportunities, and leads that are not converted or disqualified.
 
 ---
 

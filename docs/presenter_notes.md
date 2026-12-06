@@ -8,7 +8,7 @@ Speaker notes for [`light-crm-introduction.pptx`](light-crm-introduction.pptx), 
 
 ## Before the session
 
-- **The demo environment.** Use the local stack on the demo machine (`scripts/start-mac.sh`, https://localhost). It runs the current version, with the assistant switched on. On 2026-11-22 it was cleaned for the presentation: only the fictional sample data from the manuals is left, and a backup of the previous state is in `backups/`. The staging stack (https://localhost:8443) still runs an older version without assistant actions or model choice, so don't demo there unless it has been rebuilt. Never demo on the production system.
+- **The demo environment.** Use the local stack on the demo machine (`scripts/start-mac.sh`, https://localhost). It runs the current version (v1.4.0, December 2026), with the assistant switched on. It holds only the fictional sample data from the manuals: it was cleaned on 2026-11-22 and restored from a backup of that state on 2026-12-06, after test runs. The end-to-end tests add their own records, so check **Leads** and the board before the session and restore the backup if test data shows. The staging stack (https://localhost:8443) runs an older version, so don't demo there unless it has been rebuilt (`scripts/staging.sh up`). Never demo on the production system.
 - **Demo accounts.** The four manual users are ready, one per role, with sample data:
   - **Elena Petrova** (Sales Rep) owns *Sunrise Foods OOD* with its contact *Petar Nikolov*, three deals (one won), two leads and two tasks;
   - **Georgi Dimitrov** (Sales Manager);
@@ -16,7 +16,7 @@ Speaker notes for [`light-crm-introduction.pptx`](light-crm-introduction.pptx), 
   - **Ivan Kolev** (Viewer).
 
   Their password is in `docs/users.md`, which exists only on the demo machine. Sign in once before the session, in separate browser profiles if you will switch roles.
-- **The assistant.** It is on, and it uses the free NVIDIA Nemotron 3 Ultra by default. Answers take about 10–30 seconds. For a quicker live demo, Nadia can choose **gpt-oss-120b** in **Settings** (1–2 seconds per answer) and switch back afterwards. The free model uses about 20,000 tokens per answer, so each person gets roughly 9 answers a day under the default limit. Good questions to show:
+- **The assistant.** It is on, and it uses the free NVIDIA Nemotron 3 Ultra by default. Answers take about 10–30 seconds. For a quicker live demo, Nadia can choose **gpt-oss-120b** in **Settings** (1–2 seconds per answer) and switch back afterwards. The free model uses about 29,000 tokens per answer (evaluation of 2026-11-22), so each person gets roughly 7 answers a day under the default limit of 200,000 tokens; gpt-oss-120b uses about 13,000 (roughly 15 answers). Try the questions below once before the session, and keep the rest of the day's answers for the demo. Good questions to show:
   - *Which of my deals close this month?*
   - *Summarize the history with Sunrise Foods*
   - *Create a task due tomorrow to call Petar Nikolov about the fibre offer* (shows the confirmation card)
@@ -89,13 +89,13 @@ On Tuesday Elena calls back. She asks the four classic questions, BANT: is there
 
 *About 2 min.*
 
-Wednesday: Elena sends a proposal. On the opportunity, the sales path at the top shows the stages: what is done, where the deal is now, and what comes next. She clicks Solution and Proposal, and the deal moves. The pipeline board below shows all her deals by stage, like cards on a wall. She can drag a card to the next column, or onto Won or Lost to close it. When a deal is lost, Light CRM asks for the reason, so we learn why we lose. Deals with no activity for two weeks, or with a close date in the past, are flagged Needs attention. Nothing is forgotten quietly. Every stage change is recorded with who and when.
+Wednesday: Elena sends a proposal. On the opportunity, the sales path at the top shows the stages: what is done, where the deal is now, and what comes next. She clicks Solution and Proposal, and the deal moves. The pipeline board below shows all her deals by stage, like cards on a wall. She can drag a card to the next column, or onto Won or Lost to close it. If a card lands in the wrong place, Undo in the confirmation puts it back. When a deal is lost, Light CRM asks for the reason, so we learn why we lose. Deals with no activity for two weeks, or with a close date in the past, are flagged Needs attention, and one click above the board shows only those; the Filter cards box finds a deal by its name, customer or owner as you type. Small changes, such as a new amount or the next step, are made in place: click the pencil next to the value. Nothing is forgotten quietly. Every stage change is recorded with who and when.
 
 ### Slide 8. Every day — Nothing falls through the cracks
 
 *About 1.5 min.*
 
-Every day, after a call or a meeting, Elena adds two lines to the timeline of the deal: what was discussed and what is next. If something must happen later, she creates a task with a due date. My tasks shows her open tasks every morning, overdue first. The real benefit is for the team: when Elena is on holiday and the customer calls, a colleague opens the customer and sees the whole story in order: calls, meetings, emails, tasks, stage changes. No more searching in someone else’s mailbox.
+Every day, after a call or a meeting, Elena adds two lines to the timeline of the deal: what was discussed and what is next. If something must happen later, she creates a task; Today, Tomorrow or In a week sets the due date in one click. My tasks shows her open tasks every morning, overdue first, and she ticks them off as she goes. The real benefit is for the team: when Elena is on holiday and the customer calls, a colleague types a few letters of the customer's name in Search, the results appear while typing, and the customer's page shows the whole story in order: calls, meetings, emails, tasks, stage changes. No more searching in someone else’s mailbox.
 
 ### Slide 9. Friday — The forecast builds itself
 
@@ -121,7 +121,7 @@ Here is the same week, summarised as a before and after. Capturing an interest: 
 
 *About 1.5 min.*
 
-Everyone sees all customers and deals: we are one team. What differs is who can change what. Viewers, like Ivan in finance, read everything but change nothing and do not export. Sales Reps create leads and deals and change and close their own; a colleague’s record opens read-only, and they can take it over when agreed. Reps export their own records. Sales Managers can change and reassign any record, reopen a lost deal and import data from Excel. The Admin manages users, settings, the pipeline stages, the audit log and data protection requests. The screens hide what your role cannot do, and the server checks every action again, so access is always right.
+Everyone sees all customers and deals: we are one team. What differs is who can change what. Viewers, like Ivan in finance, read everything but change nothing and do not export. Sales Reps create leads and deals and change and close their own; a colleague’s record opens read-only, and they can take it over when agreed. Reps export their own records. Sales Managers can change and reassign any record, reopen a lost deal and import data from Excel. The Admin manages users, settings, the pipeline stages, the audit log and data protection requests, and has a System status page to check that everything is running before calling IT. The screens hide what your role cannot do, and the server checks every action again, so access is always right.
 
 ### Slide 13. Your data is safe and every change is traceable
 
@@ -135,13 +135,13 @@ A few words on safety, because customer data is valuable. Light CRM runs on our 
 
 *About 1.5 min.*
 
-How do we start? After today’s session, the Admin creates your account and you receive a one-time link. Open it, choose a password of at least twelve characters, and sign in. Each role has its own short manual with screenshots and step-by-step instructions, as Markdown and as PDF. A Sales Rep manual takes about twenty-five minutes to read; the Viewer manual ten. In the first week, please enter your open deals and log your activities, so that from the second week the dashboard is real. If something does not work, the manual has a troubleshooting page, and the Admin can help with accounts and passwords.
+How do we start? After today’s session, the Admin creates your account and you receive a one-time link. Open it, choose a password of at least twelve characters, and sign in. Each role has its own short manual with screenshots and step-by-step instructions, as Markdown and as PDF. A Sales Rep manual takes about twenty-five minutes to read; the Viewer manual ten. In the first week, please enter your open deals and log your activities, so that from the second week the dashboard is real. If something does not work, the manual has a troubleshooting page, and the Admin can help with accounts and passwords. Two tips for your first day: Ctrl+K, or Cmd+K on a Mac, opens a command box to jump to any page or record from the keyboard; and under your name you can switch to a dark theme.
 
 ### Slide 15. Questions?
 
 *About 1 min.*
 
-To sum up: one shared place for every lead, deal and customer; the same way of qualifying for everyone; tasks so nothing is forgotten; a forecast that builds itself; and the right access for every role. On the right is where we want every deal to end: all stages done, Closed Won. I am happy to take your questions now. After that, I suggest a short live demo in the demo environment: we create a lead, qualify it, convert it and move it across the board in about five minutes. Typical questions to prepare for: Will my existing spreadsheets be imported? Yes, a manager can import Excel files after a preview. Can I use it on a tablet? Yes, it works down to tablet width. Who sees my deals? Everyone in the team can see them; only you and the managers can change them.
+To sum up: one shared place for every lead, deal and customer; the same way of qualifying for everyone; tasks so nothing is forgotten; a forecast that builds itself; and the right access for every role. On the right is where we want every deal to end: all stages done, Closed Won. I am happy to take your questions now. After that, I suggest a short live demo in the demo environment: we create a lead, qualify it, convert it and move it across the board in about five minutes. Typical questions to prepare for: Can the assistant change my data? Only after I confirm its card. Will my existing spreadsheets be imported? Yes, a manager can import Excel files after a preview. Can I use it on a tablet? Yes, it works down to tablet width. Who sees my deals? Everyone in the team can see them; only you and the managers can change them.
 
 ## Live demo script (about 5 minutes)
 
@@ -150,9 +150,9 @@ In the demo environment, signed in as the demo Sales Rep (Elena Petrova):
 1. **Leads → New lead:** title *Fibre backup for 3 hotels*, company *Riverside Hotels AD*. Create it. (Riverside's *SD-WAN for 12 branches* is already in the sample data, so use a different title.)
 2. **Mark as contacted**, then set Budget, Authority, Need and Timeline to *Yes* or *Partial* with short notes. **Save qualification**, and point at the score. Then select **Qualify**.
 3. **Convert:** show the three pre-filled sections and select **Convert**. You land on the new opportunity.
-4. **Sales path:** click **Solution & Proposal**. Point at the toast and the stage history.
+4. **Sales path:** click **Solution & Proposal**. Point at the confirmation with its **Undo**, and at the stage history. Then click the pencil next to **Amount (EUR)**, type a new amount and press **Enter**.
 5. **Timeline → Log activity:** a call with two lines, and a task due tomorrow. Open **My tasks**.
-6. **Board → Mine:** drag the card to **Negotiation**, then onto **Won**.
+6. **Board → Mine:** type *Riverside* in **Filter cards…**, then drag the card to **Negotiation**, and onto **Won**.
 7. Sign in as the demo Sales Manager, Georgi (or switch the dashboard to **Everyone**): the deal is already in the figures.
 
 ## Questions to prepare for
@@ -164,6 +164,7 @@ In the demo environment, signed in as the demo Sales Rep (Elena Petrova):
 | Who can see my deals? | Everyone in the team can see all records. Only you (the owner), the Sales Managers and the Admin can change yours. |
 | Can I export to Excel? | Sales Reps export their own records; Sales Managers and Admins export everything; Viewers do not export. |
 | Does the AI assistant change data or send it outside? | It changes data only after you confirm its card, and only with your permissions. Your questions, and the CRM data it looks up, go to an external AI provider chosen by the Admin. The current default is a free model whose provider may keep prompts, which is fine for the fictional demo data. Before real customer data is used, the data protection officer approves the provider, or the Admin chooses the paid model (gpt-oss-120b), whose data flow is already approved. The Admin can also switch the assistant off. |
+| Can I undo a mistake? | A card moved on the board, a stage clicked on the sales path and a task ticked as done each show **Undo** in the confirmation. Other changes are in the record's history and the audit log, so they can be put right. |
 | Is it in Bulgarian? | Every screen is in English and Bulgarian; choose under **My profile → Language**. |
 | What happens if I forget my password? | Use **Forgot your password?** on the sign-in page, or ask the Admin for a reset link. |
 | Is it connected to ERP and Billing? | Yes, through a secure interface. The connections go live once those teams finish their side. |

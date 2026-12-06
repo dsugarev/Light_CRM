@@ -186,7 +186,7 @@ Found and fixed during this review:
 | 14.2.2 | Unneeded features removed | ✅ | API docs off in production; `LLM_FAKE` refused in production |
 | 14.2.3 | Subresource integrity for third-party assets | ✅ | No third-party assets |
 | 14.3.2 | Debug modes off in production | ✅ | `ENV=production` defaults; no reload |
-| 14.3.3 | No version banners in headers | ✅ | `Server` removed (E2E check); no `X-Powered-By` |
+| 14.3.3 | No version banners in headers | ✅ | `Server` removed (E2E check); no `X-Powered-By`. The version and build are shown only to signed-in users (`/system/info`) and Admins (`/system/status`, C-05, which holds no hostnames, configuration or secrets); health checks return a status only |
 | 14.4.1 | Content-Type with charset | ✅ | `application/json` (UTF-8 by definition); HTML from Caddy with charset |
 | 14.4.2 | Downloads with `Content-Disposition: attachment` | ✅ | Exports, templates, GDPR export |
 | 14.4.3 | Content-Security-Policy | ✅ | **Fixed in 8a:** the toast library's injected stylesheet is allowed by hash instead of being blocked; no CSP violation on the main pages (E2E check) |

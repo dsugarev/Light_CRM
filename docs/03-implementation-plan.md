@@ -157,6 +157,8 @@ Exit: an Admin switches the model in Settings; the next answer of any user comes
 
 ## After R1 — roadmap (do not build yet)
 
+**Delivered since Release 1 (to 2026-12-06):** R1.1 Phases 9 and 10, with UI loops 4 and 5 (`v1.1.0`); UI loop 6: dark mode, command palette, board filter and editing in place (`v1.2.0`); the Admin system status page (`v1.3.0`); the locked-users filter and failing deliveries counted from the failure (`v1.4.0`). Details in `docs/release-notes.md` and `docs/Plan.md`. The rest of the R1.1 row below is still open.
+
 | Release | Adds | Attaches to |
 |---|---|---|
 | R1.1 | Assistant-proposed actions with user confirmation (Phase 9, above); SSO via OpenID Connect; email notifications; write scopes for integrations once flows are agreed; OAuth 2.0 client credentials if required | `assistant`, `identity`, `integration` |

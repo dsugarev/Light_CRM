@@ -1,4 +1,4 @@
-# User acceptance checklist: Release 1
+# User acceptance checklist: Release 1 and its updates
 
 For the owner and a few users from the Commercial team, on the staging stack (`scripts/staging.sh`, fictional data) or on production before real data is loaded. Each line is a requirement from `docs/01-requirements.md`; the automated tests already cover them (see `docs/Test_strategy.md`), so this is the business check: does it work the way the team works?
 
@@ -50,7 +50,7 @@ OpenRouter credits are available since 2026-11-18: the key in `.env` is funded a
 |---|---|---|---|---|
 | 19 | Questions in Bulgarian and English about the team's own pipeline get correct answers with links | FR-AI-02, 06 | | |
 | 20 | On an opportunity, "Draft a follow-up email" gives a usable draft; "Save as note" stores the edited text | FR-AI-03, 04 | | |
-| 21 | The live evaluation (`docs/assistant-eval.md`) passes with the production model | FR-AI-02 | ✅ 20/20 on 2026-11-18 (funded account, Cerebras) | Rerun after any prompt, tool or model change |
+| 21 | The live evaluation (`docs/assistant-eval.md`) passes with the production model | FR-AI-02 | ✅ 20/20 on 2026-11-18 (funded account, Cerebras); latest runs 2026-11-22: 38/38 gpt-oss-120b, 38/38 Gemini 3.5 Flash, 37/38 NVIDIA Nemotron 3 Ultra | Rerun after any prompt, tool or model change |
 | 21a | An Admin switches the AI model in **Settings**; the next answer of another user names the new model under the question box; options without a key are greyed out and the "may keep prompts" warning appears (R1.1) | FR-AI-10 | | Check the provider terms (and DPO approval) before choosing a free or Gemini option with real data |
 
 ## Administration, privacy and operations
@@ -62,6 +62,23 @@ OpenRouter credits are available since 2026-11-18: the key in `.env` is funded a
 | 24 | Nightly backups appear in the backup directory; the restore drill is repeated on the production server | NFR-07 | | |
 | 25 | Pages respond quickly with real data volumes (lists and search under half a second) | NFR-01 | | |
 | 26 | The open items in `docs/security/asvs-l1.md` are decided | NFR-04 | | |
+
+## Since Release 1 (v1.1.0 to v1.4.0)
+
+Added after the Release 1 sign-off (see `docs/release-notes.md`). The automated tests cover them; this is the same business check.
+
+| # | Check | Ref. | Result | Note |
+|---|---|---|---|---|
+| 27 | The assistant prepares a task, a stage move and a logged call as cards; nothing changes until **Confirm**; the audit log shows the change as made via the assistant (v1.1) | FR-AI-09 | | |
+| 28 | Search shows results while typing; **/** jumps to the box; a task created with **Tomorrow 09:00** gets that due date (v1.1) | UI loop 4 | | |
+| 29 | A card moved on the board, a stage clicked on the sales path and a ticked task each show **Undo**, which puts it back (v1.1) | UI loops 4–5 | | |
+| 30 | **Theme**: **Dark** and **Same as system** work and are remembered after a reload; pages stay readable (v1.2) | C-02 | | |
+| 31 | **Ctrl+K** (Cmd+K) opens the commands box: go to a page, start a new record, find a record by name; a Sales Rep sees no admin pages there (v1.2) | C-04 | | |
+| 32 | **Filter cards…** and **Needs attention** narrow the board; the column totals stay those of the whole stage (v1.2) | UI loop 6 | | |
+| 33 | The pencil changes an amount, a next step and a lead's phone in place; a closed deal and a Viewer have no pencils (v1.2) | UI loop 6 | | |
+| 34 | As an Admin, **System status** shows the database, the background worker, webhook problems and the version; with the `worker` service stopped and then a record changed, the worker shows **Behind** after 2 minutes and **Stopped** after 10, and **Working** again once it is started (v1.3) | C-05 | | Try on staging |
+| 35 | On **Users**, the **Locked** status lists an account after five wrong passwords; **Active** no longer lists it (v1.4) | C-09 | | |
+| 36 | A webhook delivery that keeps failing shows on **Integrations**, in the banner and on **System status** until 24 hours after it gives up (v1.4) | FR-INT-08 | | With check 18 |
 
 ## Open questions (requirements section 8)
 

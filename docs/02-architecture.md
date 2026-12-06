@@ -287,6 +287,7 @@ The model never receives database access, never writes SQL, and has no tool that
 - Network: the proxy is reachable from user workstations and from the Conclusion, ERP and Billing servers; the worker needs outbound HTTPS to the webhook hosts in `WEBHOOK_ALLOWED_HOSTS`. Both are documented for the network team in the operations guide.
 - Migrations run as a one-shot `migrate` service before `backend` starts.
 - Health endpoints: `/api/health/live` and `/api/health/ready` (checks the database); Compose healthchecks use them.
+- System status for Admins (C-05, v1.3.0): `GET /api/v1/system/status` reuses the readiness check and judges the worker from the outbox. The worker marks every event dispatched, so the age of the oldest waiting event shows whether it runs; no heartbeat table is needed.
 - Configuration is by environment variables only (twelve-factor); `.env.example` documents each one.
 - First run: a CLI command `python -m app.cli create-admin` creates the initial Admin; there is no default account.
 - `deploy/` contains a documented restore script and an upgrade procedure (pull images → backup → migrate → restart).

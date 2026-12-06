@@ -63,6 +63,16 @@ Primary buttons darken on hover rather than fading, so their text keeps contrast
 - Destructive cards are red, and also say "This changes or removes data" in text, so colour is not the only signal.
 - Covered by `assistant.test.tsx`. The screen-reader walkthrough script should include confirming a card.
 
+**UI loops 4–8 (2026-12-05 to 2026-12-06).** The newer controls, as built and tested in Vitest:
+- **Undo:** the confirmation toast after a board move, a sales path move or a ticked task has one **Undo** button. It stays 10 seconds, and hovering or focusing it pauses the timer (WCAG 2.2.1). Toasts are announced by the toaster's live region (sonner).
+- **Command palette (Ctrl/Cmd+K):** a dialog with an ARIA 1.2 combobox (`aria-activedescendant`) and a grouped list box (`role="option"`, `aria-selected`). Focus moves into the box when it opens and returns when it closes; it is reached from the account menu too, so it never depends on the shortcut alone.
+- **Board filter:** a labelled search box and a **Needs attention** toggle button. A status line ("n of m cards shown", `role="status"`) announces the result of filtering.
+- **Editing in place:** the pencil is a button named "Edit {field}", visible on hover, keyboard focus and touch screens. The input is labelled with the field, a field error is tied to it (`aria-invalid`, `aria-describedby`, `role="alert"`), and focus returns to the pencil after saving or Escape.
+- **System status page (C-05):** each state is a badge with its text (Working, Behind, Stopped, Not available), not colour alone. The summary line is `role="status"`, so a refreshed result is announced.
+- **Users status filter (C-09):** a labelled select; **Locked** is a text option.
+
+These were not part of the 2026-11-22 zoom check. They are on pages the CI axe journey opens (board, users, record pages), except the palette and the system status page; add those two to the screen-reader script below.
+
 ## Keyboard walkthroughs (`frontend/e2e/keyboard.spec.ts`)
 
 Automated so they stay true: only Tab, Enter, Escape and typing, no clicks.
@@ -108,6 +118,9 @@ The rerun found 0 problems on 20 pages × 2 sizes in both languages. The script 
 4. move the opportunity on the board by keyboard (Space, arrow keys, Space) and listen for the announcements;
 5. close it as lost with a reason;
 6. ask the assistant a question and listen to the streamed answer;
-7. check that toasts are read.
+7. check that toasts are read, including **Undo** after a board move;
+8. open the command palette with Ctrl+K (or **Commands…**), find a record and open it;
+9. change an amount with the pencil on an opportunity, including a value the server refuses;
+10. as an Admin, open **System status** and listen to the summary line.
 
 Do this once in English and once in Bulgarian, and record the findings here.
