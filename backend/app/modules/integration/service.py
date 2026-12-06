@@ -218,7 +218,9 @@ async def _clients_out(
 ) -> list[IntegrationClientOut]:
     since = ctx.now - timedelta(hours=24)
     usage = await repository.usage_since(ctx.session, [c.id for c in clients], since)
-    webhooks = await repository.webhook_figures(ctx.session, [c.id for c in clients], since)
+    webhooks = await repository.webhook_figures(
+        ctx.session, [c.id for c in clients], ctx.now - repository.FAILING_WINDOW
+    )
     owners = await identity.user_names(
         ctx.session, {c.default_owner_id for c in clients if c.default_owner_id}
     )
@@ -679,7 +681,9 @@ async def system_status(ctx: Context, *, database_ok: bool) -> SystemStatus:
         worker = "stalled"
     elif waited > WORKER_DELAYED_AFTER:
         worker = "delayed"
-    failing, suspended = await repository.webhook_totals(ctx.session, ctx.now - timedelta(hours=24))
+    failing, suspended = await repository.webhook_totals(
+        ctx.session, ctx.now - repository.FAILING_WINDOW
+    )
     return SystemStatus(
         version=ctx.settings.app_version,
         build=ctx.settings.app_build,

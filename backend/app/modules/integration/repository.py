@@ -1,7 +1,7 @@
 """Database queries. Called only by this module's service."""
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, and_, delete, exists, func, or_, select, update
@@ -365,6 +365,11 @@ def _failed_since(since: datetime) -> ColumnElement[bool]:
         WebhookAttempt.delivery_id == WebhookDelivery.id,
         WebhookAttempt.attempted_at >= since,
     )
+
+
+# FR-INT-08: a failed delivery counts as failing for this long after its last attempt. One
+# value for the alert counts and the delivery log's `failing` filter, so they always agree.
+FAILING_WINDOW = timedelta(hours=24)
 
 
 def failing_delivery(since: datetime) -> ColumnElement[bool]:

@@ -62,8 +62,6 @@ logger = logging.getLogger("app.webhooks")
 PING = "ping"
 RETRY_WINDOW = timedelta(hours=72)
 SUSPEND_AFTER = timedelta(hours=72)
-# A failed delivery counts as failing for this long, as in the alert (service.py).
-FAILING_WINDOW = timedelta(hours=24)
 PREVIOUS_SECRET_TTL = timedelta(hours=24)
 TIMEOUT_SECONDS = 10.0
 LEASE = timedelta(minutes=5)
@@ -714,7 +712,7 @@ def _conditions(filters: DeliveryFilters, now: datetime) -> list[ColumnElement[b
     if filters.event_type is not None:
         conditions.append(OutboxEvent.event_type == filters.event_type)
     if filters.status == "failing":
-        conditions.append(repository.failing_delivery(now - FAILING_WINDOW))
+        conditions.append(repository.failing_delivery(now - repository.FAILING_WINDOW))
     elif filters.status is not None:
         conditions.append(WebhookDelivery.status == filters.status)
     if filters.created_from is not None:
