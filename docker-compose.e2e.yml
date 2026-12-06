@@ -16,6 +16,10 @@ services:
       AI_ENABLED: "true"
       OPENROUTER_API_KEY: e2e-placeholder-not-a-key
       LLM_API_BASE: http://fake-llm:8080/v1
+      # Every browser of a run signs in from one IP address; keep the per-IP limits out
+      # of the way (as CI does). Account lockout after failed attempts still applies.
+      RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-500}
+      RATE_LIMIT_PASSWORD_PER_15_MINUTES: ${RATE_LIMIT_PASSWORD_PER_15_MINUTES:-500}
     depends_on:
       fake-llm:
         condition: service_started

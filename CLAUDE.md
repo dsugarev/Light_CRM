@@ -106,7 +106,7 @@ pnpm e2e                      # Playwright against https://localhost (E2E_BASE_U
                               # stack with the scripted model: COMPOSE_FILE=docker-compose.yml:docker-compose.e2e.yml
                               # Firefox on macOS 27: Playwright's build can't start there; run it in
                               # mcr.microsoft.com/playwright:v1.65.1-noble (docs/Test_strategy.md section 30);
-                              # local runs: --workers=2, Docker 4 GB+, login limits raised as in CI
+                              # local runs: --workers=2, Docker 4 GB+ (the e2e compose file raises the per-IP sign-in limits)
 pnpm e2e:visual               # UX-14 screenshot baselines (en/bg, 1440/768); macOS baselines, not in CI;
                               # after an intended UI change: pnpm e2e:visual --update-snapshots
 pnpm manual:screenshots       # screenshots for docs/manual (MANUAL_PASSWORD; the four manual-*@example.test users)
