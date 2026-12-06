@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased (branch `docs/align-before-r2`): webhook problems you can act on; Bulgarian labels
+## Unreleased (PR #47, branch `fix/webhook-alerts-and-bg-labels`): webhook problems you can act on; Bulgarian labels
 
 ### For users
 - **Archived records** are labelled **Archived** in the lead and opportunity lists (shown with **Show archived**).

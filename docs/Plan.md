@@ -2890,6 +2890,7 @@ Closes the open item of the documentation alignment: all manual screenshots were
     )
     ```
   - **Admin manual, System status:** the Webhooks item names both links, and section 10.2 says "failing deliveries and suspended subscriptions".
+- **Pull request:** PR #46 had merged before the review rounds, so this work (reviews 2–9 and the alignment below) goes in PR #47 from `fix/webhook-alerts-and-bg-labels`.
 - **Documentation alignment for the branch:** release notes get an "Unreleased" section for the branch (Failing filter, banner and badges, not-delivered label, rollback plurals, Bulgarian gender agreement, the additive `failing` API value); acceptance check 37 covers the banner links and the suspension-only title; the operations guide's "Webhooks failing" row names both links; the Admin manual says how to resume a suspended subscription (Admin PDF rebuilt). The rest was checked and already current: API specification and OpenAPI snapshot, integration guide (clients cannot read the delivery log), user guides, the introduction deck and presenter notes, accessibility record, ASVS checklist.
 
 ## User manuals per role (2026-11-22)
