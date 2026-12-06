@@ -50,10 +50,12 @@ Open the Light CRM address your company gave you. Enter your work **Email** and 
 ![The top bar: navigation toggle, home link, search, Assistant and your name.](images/common/top-bar.png)
 *Figure 2. The top bar.*
 
-The **top bar** has **Search**, the **Assistant** button and **your name**. Your name opens a menu with **My profile** and **Sign out**. The **left menu** lists the areas you can open:
+The **top bar** has **Search**, the **Assistant** button and **your name**. Your name opens a menu with **My profile**, **Commands…**, language, **Theme** and **Sign out**. The **left menu** lists the areas you can open:
 
 ![The Viewer's menu: Home, Organizations, Contacts, Leads, Opportunities, Board, My tasks, Reports.](images/viewer/sidebar.png)
 *Figure 3. Your menu.*
+
+**Commands (Ctrl+K, or Cmd+K on a Mac)** opens a box over the page: type a few letters to go to a page, reopen a record you viewed recently or find a record by name, then press **Enter**. **Theme** in your menu switches between **Same as system** (the default), **Light** and **Dark**; the choice is remembered in this browser.
 
 In every list, **click anywhere on a row** to open the record. **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab. The page address keeps your search and filters, so you can bookmark a view or send the link to a colleague.
 
@@ -139,6 +141,8 @@ Select **Board**. Each column is an open stage, with the number of opportunities
 ![The pipeline board for everyone.](images/viewer/board.png)
 *Figure 10. The pipeline board.*
 
+To find deals quickly, type in the **Filter cards…** box above the columns, or select **Needs attention** to see only stale deals; **Clear filter** shows all again. The column totals stay those of the whole stage.
+
 As a Viewer you can't move cards; select a card's name to open the opportunity. When the board holds very many deals, it shows the first 500. Use the list view (**List view**) and its filters to see the rest.
 
 ---
@@ -221,3 +225,5 @@ You can't change data yourself. Here is who to ask:
 | Get a list as a file | Ask a Sales Manager |
 | Ask a question | **Assistant** |
 | Change language or password | **Your name → My profile** |
+| Jump anywhere from the keyboard | **Ctrl+K** (Cmd+K on a Mac) |
+| Switch to the dark theme | **Your name → Theme → Dark** |

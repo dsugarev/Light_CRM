@@ -2698,6 +2698,23 @@ overrides:
 - **Backend tests no longer depend on the developer's shell.** `tests/conftest.py` removes every variable named like a `Settings` field (`ENV`, `APP_SECRET_KEY`, `OPENROUTER_API_KEY`, `AI_ENABLED`, ...) before `app.main` is imported, because that module builds an app at import. The `env -i` workaround is no longer needed.
 - **Local e2e runs work out of the box.** `docker-compose.e2e.yml` raises the per-IP sign-in and password-link limits to 500 for the backend, as CI does. They can still be overridden through the shell. Account lockout after failed attempts is unchanged and still tested.
 
+## CRM UI loop 6 — dark mode, command palette, board filter, inline editing (2026-12-06)
+
+Recorded in [`docs/loop_result.md`](loop_result.md) (section "Loop 6"). Owner decision: "continue with all suggestions" (C-02, C-04 and the two remaining loop 5 proposals). Frontend only, with no API change and no new dependency. v1.1.0 was tagged on `main` 60b61c5 first, with a GitHub release.
+- **Dark mode:** warm `.dark` tokens; **Theme** (system, light, dark) in the account menu; `public/theme-init.js` applies it before the first paint (the CSP forbids inline scripts).
+- **Command palette:** Ctrl/Cmd+K or **Commands…** opens a Base UI dialog with pages, new records, theme, recent records and quick-search hits. The sidebar's items moved to `app/navItems.ts` (`useNavGroups`), so both show the same permitted pages.
+- **Board quick filter:** words and **Needs attention**, applied to the loaded cards in the browser and kept in the URL. The board's query key now holds only the server-side owner filter, so typing doesn't refetch.
+- **Inline editing:** `components/InlineEdit.tsx` on opportunity fields (amount, expected close date, competitor, next step) and lead fields (company, contact name, email, phone, estimated value). It sends `PATCH` with the version through the existing mutation hooks and follows the Edit button's rules.
+
+```tsx
+// features/opportunities/OpportunityPage.tsx
+const inline = canEdit(o.owner.id) && !o.archived_at && o.stage.stage_type === 'open'
+const saveField = (field: 'amount' | 'expected_close_date' | 'competitor' | 'next_step') =>
+  (value: string) => patch.mutateAsync({ [field]: value === '' ? null : value, version: o.version })
+```
+
+- Open: C-01 logo and favicon (company assets). The UX-14 visual baselines were not rerun locally, because that spec creates records on the demo database; the changed pages show no new visible element without hover.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

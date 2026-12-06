@@ -68,12 +68,16 @@ Good to know:
 | **Light CRM** | Back to your home page. |
 | **Search** | Finds organizations, contacts, leads and opportunities, in Cyrillic or Latin ([chapter 8](#8-finding-things-search-lists-and-filters)). |
 | **Assistant** | Opens the AI assistant, if your Admin has switched it on ([chapter 10](#10-the-ai-assistant)). |
-| **Your name** | Your menu: **My profile**, language and **Sign out**. |
+| **Your name** | Your menu: **My profile**, **Commands…**, language, **Theme** and **Sign out**. |
 
 The left menu lists the areas you work in. The page you are on is highlighted with a terracotta bar.
 
 ![The Sales Rep's menu: Home, Organizations, Contacts, Leads, Opportunities, Board, My tasks, Reports.](images/rep/sidebar.png)
 *Figure 4. Your menu.*
+
+**Commands (Ctrl+K, or Cmd+K on a Mac).** A box opens over the page: type a few letters to go to a page, start a new organization, contact, lead or opportunity, switch the theme, reopen a record you viewed recently, or find a record by name, then choose with the arrow keys and press **Enter**. **Escape** closes it. **Your name → Commands…** opens it with the mouse.
+
+**Theme.** **Your name → Theme** offers **Same as system** (the default: light or dark as your computer is set), **Light** and **Dark**. The choice is remembered in this browser.
 
 Every list works the same way: **click anywhere on a row** to open the record, or **Ctrl-click** (Cmd-click on a Mac) to open it in a new tab. Search, filters and sorting are kept in the page address, so you can bookmark a view or send the link to a colleague.
 
@@ -306,6 +310,15 @@ An opportunity gets the **Needs attention** badge when it has had **no activity 
 
 When a colleague is away, you can select **Take over** on their open opportunity or lead to make yourself the owner. The change is recorded in the audit log.
 
+### 5.6 Change one field in place
+
+For a quick change you don't need **Edit**. On the opportunity's page, point at the **Amount**, **Expected close date**, **Competitor** or **Next step** and click the pencil next to it (or double-click the value).
+
+1. Type the new value. Leave the box empty to remove the value.
+2. Press **Enter** or select **Save**. **Escape** or **Cancel** leaves it as it was.
+
+If the value is not accepted, the reason appears under the box and your text stays, so you can correct it. If a colleague changed the deal meanwhile, the page shows their version and asks you to repeat the change. Lead pages work the same way for **Company**, **Contact name**, **Email**, **Phone** and **Estimated value**. Pencils appear only where you may edit: open opportunities, and leads that are not converted or disqualified.
+
 ---
 
 ## 6. The pipeline board
@@ -320,6 +333,8 @@ When a colleague is away, you can select **Take over** on their open opportunity
 3. Without a mouse: focus the card's handle (⠿), press **Space**, move with the **arrow keys**, and press **Space** to drop. Or use the card's **Move to…** list.
 
 Each column header shows the number of opportunities, their total and their weighted value. Cards you may not change cannot be dragged.
+
+**Narrow the board.** Type in the **Filter cards…** box above the columns: only cards whose name, organization or owner contains every word you typed stay, as you type. **Needs attention** shows only stale deals ([5.4](#54-needs-attention)). Each column then says how many of its cards match (its totals stay those of the whole column), and **Clear filter** shows all cards again. The filter is part of the page address, so a bookmark keeps it.
 
 A moved card goes to its new column at once and is highlighted for a moment; the column totals update a moment later. The message that confirms the move has **Undo**, which puts the card back in the stage it came from (the message stays 10 seconds, longer while you point at it). If the change is refused, for example because a colleague changed the deal at the same time, the card goes back and the message says why. Closing as **Won** has no Undo: reopening a deal is a Sales Manager's action.
 
@@ -507,3 +522,7 @@ The screens hide what you cannot do, and the server checks every action again.
 | Get a list into Excel | Filter the list → **Export XLSX** |
 | Ask a question | **Assistant** |
 | Change language or password | **Your name → My profile** |
+| Jump anywhere from the keyboard | **Ctrl+K** (Cmd+K on a Mac) |
+| Change the amount or next step quickly | Opportunity page → pencil next to the value → **Enter** |
+| Find deals on the board | **Board → Filter cards…** |
+| Switch to the dark theme | **Your name → Theme → Dark** |

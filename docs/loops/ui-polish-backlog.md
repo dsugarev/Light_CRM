@@ -43,9 +43,9 @@ Build these only through endpoints already specified in `docs/05-api-specificati
 These need a product or design decision. The loop may add notes here but must not implement them.
 
 - **C-01 Company branding:** logo, brand colors and favicon (needs assets; plugs into the UX-01 token). *Colours decided 2026-11-22: the owner asked for a warm scheme (UI loop 3), so `--brand` is terracotta with warm neutrals; logo and favicon still need assets (the header shows a lettermark).*
-- **C-02 Dark mode:** cheap once UX-01 is done; is it wanted?
+- **C-02 Dark mode:** cheap once UX-01 is done; is it wanted? *Decided and built 2026-12-06 (owner: "continue with all suggestions", UI loop 6): warm dark tokens, **Theme** in the account menu (system, light, dark).*
 - **C-03 Multi-factor authentication (FR-AUTH-07):** security feature, better built as a deliberate task with review than inside a loop.
-- **C-04 Command palette (Ctrl+K) with global search:** valuable once organizations and leads exist (after Phase 2/3).
+- **C-04 Command palette (Ctrl+K) with global search:** valuable once organizations and leads exist (after Phase 2/3). *Decided and built 2026-12-06 (UI loop 6): pages, new records, theme, recent records and quick search; also **Commands…** in the account menu.*
 - **C-05 Admin system-status page:** version, database and worker health, failing webhook deliveries (fits Phase 6).
 - **C-06 Sign-in notice:** an acceptable-use or data-protection notice on the sign-in page, if company policy needs one.
 - **C-07 Dashboard chart polish:** fixed in UX-13: compact locale money on the Y axis ("340 млн. €", "€1.3bn") and a darker weighted series.
