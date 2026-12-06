@@ -2850,6 +2850,20 @@ Closes the open item of the documentation alignment: all manual screenshots were
   - **Subscription card counts:** "1 доставени, 1 неуспешни, 1 чакащи" now uses singular forms ("1 доставена, 1 неуспешна, 1 чакаща") through `webhooks.count.*` plural keys.
   - **Rollback results per row:** organizations and opportunities rows read "Архивирана", "Възстановена" and "Запазена: …" (`rollback.resultFeminine.*`); contacts and leads keep the masculine forms.
   - **This entry's `waitForResponse` excerpt** now matches the fifth review's code.
+  - **A `failing` filter for the delivery log (owner's choice).** The banner's link had either opened Retrying only (empty once deliveries finally failed) or the whole log (failures buried among deliveries). Additive API change, specified first in `docs/05-api-specification.md`: `GET /webhook-deliveries?status=failing` lists what the alert counts. The repository now has one definition for both:
+
+    ```python
+    def failing_delivery(since: datetime) -> ColumnElement[bool]:
+        return and_(
+            OutboxEvent.event_type != "ping",
+            or_(
+                WebhookDelivery.status == "retrying",
+                and_(WebhookDelivery.status == "failed", _failed_since(since)),
+            ),
+        )
+    ```
+
+    The alert counts (`webhook_figures`, `webhook_totals`) and the filter use it. The query parameter takes `DeliveryStatusFilter` (the four statuses or `failing`); the response's `status` is unchanged. OpenAPI snapshot and frontend types regenerated (one enum value added). The delivery log offers **Failing (retrying, or failed in the last 24 hours)**, and the banner links to `?status=failing`. Admin manual and operations guide updated.
 
 ## User manuals per role (2026-11-22)
 

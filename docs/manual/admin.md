@@ -302,12 +302,12 @@ Each connected application is an **integration client**. A client is not a perso
 ### 10.2 Keep integrations healthy
 
 - The client list shows each client's **Status**, its active keys, its requests and errors in the last 24 hours, its webhooks and when it was last used.
-- **Delivery log** lists every webhook delivery: **Waiting**, **Retrying**, **Delivered** or **Failed**. Open one to see the attempts; **Redeliver** sends it again.
+- **Delivery log** lists every webhook delivery: **Waiting**, **Retrying**, **Delivered** or **Failed**. The **Status** filter also offers **Failing**: the deliveries the warning counts (retrying, or failed in the last 24 hours). Open one to see the attempts; **Redeliver** sends it again.
 
   ![The webhook delivery log with three deliveries to the sample client: one Waiting, one Retrying and one Failed, with the number of attempts and the last result.](images/admin/deliveries.png)
   *Figure 16. The webhook delivery log.*
 
-- A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing or suspended deliveries.
+- A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing or suspended deliveries. The banner's **Open the delivery log** shows the failing ones.
 - **Rotate keys:** create a new key, let the other team switch to it, then **Revoke** the old one. A client can have two active keys at a time.
 - **Emergency stop:** **Deactivate** the client. All its requests are refused at once and its webhooks pause.
 
