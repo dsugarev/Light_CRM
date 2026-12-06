@@ -6,3 +6,12 @@ auditConfig:
   # only, until picomatch ships a fix (ADR 0022). Remove this entry then.
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+
+# Patched versions of transitive development tools (CI `pnpm audit --audit-level high`,
+# 2026-12-06). cross-spawn: GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f
+# (via eslint and the shadcn CLI). minimatch: three advisories fixed in 11.0.10 (via eslint,
+# typescript-eslint and the shadcn CLI). Remove an entry when its parents depend on a
+# patched version themselves.
+overrides:
+  cross-spawn@>=7.0.0 <7.1.2: 7.1.2
+  minimatch@>=7.0.0 <11.0.10: 11.0.10
