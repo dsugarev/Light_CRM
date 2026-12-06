@@ -1,7 +1,7 @@
 # Light CRM — Manual for Sales Reps
 
 **For:** account managers and sellers with the **Sales Rep** role.\
-**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; switch to Bulgarian at any time (see [1.5](#15-change-the-language)).\
+**Covers:** Light CRM version 1.5 (December 2026). The screens are in English; switch to Bulgarian at any time (see [1.5](#15-change-the-language)).\
 **Time to read:** about 25 minutes; each chapter also works on its own.
 
 > **What a Sales Rep can do.** You can **see every** organization, contact, lead and opportunity in the CRM, **create** new ones, and **change and close the ones you own**. You can export **your own** records to Excel and use the AI assistant. Records owned by colleagues open read-only; you can take them over if they are still open.

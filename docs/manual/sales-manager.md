@@ -1,7 +1,7 @@
 # Light CRM — Manual for Sales Managers
 
 **For:** team leads with the **Sales Manager** role.\
-**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; you can switch to Bulgarian at any time (see [1.4](#14-language-profile-and-security)).\
+**Covers:** Light CRM version 1.5 (December 2026). The screens are in English; you can switch to Bulgarian at any time (see [1.4](#14-language-profile-and-security)).\
 **Time to read:** about 25 minutes. Chapters 1–3 cover what you share with your team; chapters 4–8 are specific to managers.
 
 > **What a Sales Manager can do.** Everything a Sales Rep does (see, create, change and close records), plus:

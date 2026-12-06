@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased (PR #47, branch `fix/webhook-alerts-and-bg-labels`): webhook problems you can act on; Bulgarian labels
+## v1.5.0: Webhook problems you can act on; Bulgarian gender agreement (tagged 2026-12-06 on `main` f8b8fd0; PRs #46 and #47)
 
 ### For users
 - **Archived records** are labelled **Archived** in the lead and opportunity lists (shown with **Show archived**).

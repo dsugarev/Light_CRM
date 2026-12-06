@@ -1,7 +1,7 @@
 # Light CRM — Manual for Admins
 
 **For:** people with the **Admin** role, who run Light CRM for the Commercial team.\
-**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; you can switch to Bulgarian at any time under **My profile**.\
+**Covers:** Light CRM version 1.5 (December 2026). The screens are in English; you can switch to Bulgarian at any time under **My profile**.\
 **Time to read:** about 30 minutes. Chapters 1–2 cover what you share with every user. Chapters 3–11 cover administration.
 
 > **What an Admin can do.** Everything a Sales Manager can do (see and change every record, reassign, reopen, restore, import), and in addition:

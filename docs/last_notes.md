@@ -1,6 +1,6 @@
 # Notes before the business presentation (2026-11-22)
 
-> **A record of 2026-11-22, kept as it was.** For the current preparation use [`presenter_notes.md`](presenter_notes.md). Since then: PR #32 was merged; the app is at v1.4.0; the local database was restored from the cleaned state on 2026-12-06; and the answers-per-day figure below was corrected. With the default model an answer uses about 29,000 tokens, roughly 7 answers a day (evaluation run 7).
+> **A record of 2026-11-22, kept as it was.** For the current preparation use [`presenter_notes.md`](presenter_notes.md). Since then: PR #32 was merged; the app is at v1.5.0; the local database was restored from the cleaned state on 2026-12-06; and the answers-per-day figure below was corrected. With the default model an answer uses about 29,000 tokens, roughly 7 answers a day (evaluation run 7).
 
 The local app at https://localhost is ready to present. It holds only the fictional sample data from the user manuals.
 
