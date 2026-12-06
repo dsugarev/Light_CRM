@@ -55,7 +55,7 @@ export function DeliveriesPage() {
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
   const clientId = params.get('client_id') ?? ''
-  const status = (params.get('status') ?? '') as DeliveryStatus | ''
+  const status = (params.get('status') ?? '') as DeliveryStatus | 'failing' | ''
   const eventType = params.get('event_type') ?? ''
   const clients = useQuery({
     queryKey: ['integration-clients'],
@@ -119,6 +119,7 @@ export function DeliveriesPage() {
               }}
             >
               <option value="">{t('deliveries.any')}</option>
+              <option value="failing">{t('deliveries.failing')}</option>
               {DELIVERY_STATUSES.map((s) => (
                 <option key={s} value={s}>
                   {t(`deliveries.status.${s}`)}

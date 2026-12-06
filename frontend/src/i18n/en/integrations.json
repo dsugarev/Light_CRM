@@ -125,6 +125,7 @@
     "title": "Webhook deliveries",
     "client": "Client",
     "any": "Any",
+    "failing": "Failing (retrying, or failed in the last 24 hours)",
     "statusLabel": "Status",
     "status": {
       "pending": "Waiting",

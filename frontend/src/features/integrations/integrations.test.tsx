@@ -498,6 +498,13 @@ describe('FR-INT-12 delivery log', () => {
       expect(router.state.location.search).toBe('?status=failed')
     })
     expect(requests.at(-1)).toContain('status=failed')
+    await userEvent.selectOptions(screen.getByLabelText('Status'), 'failing')
+    await waitFor(() => {
+      expect(requests.at(-1)).toContain('status=failing')
+    })
+    expect(
+      screen.getByRole('option', { name: 'Failing (retrying, or failed in the last 24 hours)' }),
+    ).toBeInTheDocument()
 
     await userEvent.click(within(table).getByRole('link', { name: /2026/ }))
     expect(await screen.findByText('{"error": "down"}')).toBeInTheDocument()
@@ -565,7 +572,7 @@ describe('FR-INT-08 failing-delivery alert', () => {
     ).toBeInTheDocument()
   })
 
-  it('links to the whole delivery log, which also lists failed deliveries', async () => {
+  it('links to the delivery log filtered to the failing deliveries it counts', async () => {
     signedInAs(ADMIN_ME)
     const failed = {
       ...CLIENT,
@@ -575,7 +582,7 @@ describe('FR-INT-08 failing-delivery alert', () => {
     await renderApp('/admin/integrations')
     expect(await screen.findByRole('link', { name: 'Open the delivery log' })).toHaveAttribute(
       'href',
-      '/admin/integrations/deliveries',
+      '/admin/integrations/deliveries?status=failing',
     )
   })
 
