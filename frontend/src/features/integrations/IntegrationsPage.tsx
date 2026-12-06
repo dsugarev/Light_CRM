@@ -61,7 +61,10 @@ export function IntegrationsPage() {
       key: 'usage',
       header: t('list.usage'),
       cell: (c) =>
-        t('list.usageValue', { requests: c.usage.requests_24h, errors: c.usage.errors_24h }),
+        t('list.usageValue', {
+          requests: t('count.requests', { count: c.usage.requests_24h }),
+          errors: t('count.errors', { count: c.usage.errors_24h }),
+        }),
     },
     {
       key: 'webhooks',

@@ -429,9 +429,9 @@ function RollbackCard({ batch }: { batch: ImportBatch }) {
         {report ? (
           <p className="text-sm">
             {t('rollback.done', {
-              archived: report.archived,
-              reverted: report.reverted,
-              kept: report.kept.length,
+              archived: t('rollback.archived', { count: report.archived }),
+              reverted: t('rollback.reverted', { count: report.reverted }),
+              kept: t('rollback.kept', { count: report.kept.length }),
             })}
           </p>
         ) : null}

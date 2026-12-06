@@ -10,7 +10,7 @@
     "status": "Status",
     "keys": "Active keys",
     "usage": "Last 24 hours",
-    "usageValue": "{{requests}} requests, {{errors}} errors",
+    "usageValue": "{{requests}}, {{errors}}",
     "lastUsed": "Last used",
     "never": "Never",
     "none": "No integration clients yet.",
@@ -45,7 +45,7 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "confirmDeactivate": "Deactivate {{name}}? All its requests will be refused.",
-    "usage": "Last 24 hours: {{requests}} requests, {{errors}} errors. Last used: {{lastUsed}}."
+    "usage": "Last 24 hours: {{requests}}, {{errors}}. Last used: {{lastUsed}}."
   },
   "keys": {
     "title": "API keys",
@@ -158,5 +158,11 @@
     "failing_other": "{{count}} failing deliveries",
     "suspended_one": "{{count}} suspended subscription",
     "suspended_other": "{{count}} suspended subscriptions"
+  },
+  "count": {
+    "requests_one": "{{count}} request",
+    "requests_other": "{{count}} requests",
+    "errors_one": "{{count}} error",
+    "errors_other": "{{count}} errors"
   }
 }

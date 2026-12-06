@@ -90,13 +90,19 @@
     "button": "Отмени импорта",
     "confirm_one": "Да се отмени ли {{count}} запис?",
     "confirm_other": "Да се отменят ли {{count}} записа?",
-    "done": "{{archived}} архивирани, {{reverted}} възстановени, {{kept}} запазени.",
+    "done": "{{archived}}, {{reverted}}, {{kept}}.",
     "result": {
       "archived": "Архивиран",
       "reverted": "Възстановен",
       "changed_since_import": "Запазен: променен след импорта",
       "blocked": "Запазен: не може да бъде архивиран"
-    }
+    },
+    "archived_one": "{{count}} архивиран",
+    "archived_other": "{{count}} архивирани",
+    "reverted_one": "{{count}} възстановен",
+    "reverted_other": "{{count}} възстановени",
+    "kept_one": "{{count}} запазен",
+    "kept_other": "{{count}} запазени"
   },
   "toasts": {
     "validated": "Редовете са проверени.",

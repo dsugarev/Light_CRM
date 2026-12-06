@@ -179,6 +179,27 @@ describe('FR-IMP-01 import wizard', () => {
     await waitFor(() => {
       expect(rolledBack).toBe(true)
     })
+    expect(await screen.findByText('1 archived, 1 restored, 0 kept.')).toBeInTheDocument()
+  })
+
+  it('FR-I18N-01 reports a rollback of one row in the singular in Bulgarian', async () => {
+    const committed = { ...VALIDATED, status: 'committed' as const }
+    signedInAs({ ...ADMIN_ME, locale: 'bg' })
+    onBatch(committed)
+    server.use(
+      http.post(`*/api/v1/imports/${BATCH.id}/rollback`, () =>
+        HttpResponse.json({
+          batch: { ...committed, status: 'rolled_back' },
+          archived: 1,
+          reverted: 2,
+          kept: [],
+        }),
+      ),
+    )
+    await renderApp(`/admin/imports/${BATCH.id}`, 'bg')
+    await userEvent.click(await screen.findByRole('button', { name: 'Отмени импорта' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Потвърди' }))
+    expect(await screen.findByText('1 архивиран, 2 възстановени, 0 запазени.')).toBeInTheDocument()
   })
 
   it('shows all rows once imported (the checking filter does not carry over)', async () => {

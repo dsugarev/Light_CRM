@@ -10,7 +10,7 @@
     "status": "Състояние",
     "keys": "Активни ключове",
     "usage": "Последните 24 часа",
-    "usageValue": "{{requests}} заявки, {{errors}} грешки",
+    "usageValue": "{{requests}}, {{errors}}",
     "lastUsed": "Последно използван",
     "never": "Никога",
     "none": "Все още няма клиенти за интеграция.",
@@ -45,7 +45,7 @@
     "activate": "Активирай",
     "deactivate": "Деактивирай",
     "confirmDeactivate": "Да се деактивира ли {{name}}? Всички негови заявки ще бъдат отказвани.",
-    "usage": "Последните 24 часа: {{requests}} заявки, {{errors}} грешки. Последно използван: {{lastUsed}}."
+    "usage": "Последните 24 часа: {{requests}}, {{errors}}. Последно използван: {{lastUsed}}."
   },
   "keys": {
     "title": "API ключове",
@@ -158,5 +158,11 @@
     "failing_other": "{{count}} неуспешни доставки",
     "suspended_one": "{{count}} спрян абонамент",
     "suspended_other": "{{count}} спрени абонамента"
+  },
+  "count": {
+    "requests_one": "{{count}} заявка",
+    "requests_other": "{{count}} заявки",
+    "errors_one": "{{count}} грешка",
+    "errors_other": "{{count}} грешки"
   }
 }

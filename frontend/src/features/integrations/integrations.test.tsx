@@ -78,7 +78,7 @@ describe('FR-INT-01 integration clients', () => {
     const table = await screen.findByRole('table', { name: 'Integrations' })
     expect(within(table).getByRole('link', { name: 'ERP (read-only)' })).toBeInTheDocument()
     expect(within(table).getByText('Inactive')).toBeInTheDocument()
-    expect(within(table).getByText('12 requests, 1 errors')).toBeInTheDocument()
+    expect(within(table).getByText('12 requests, 1 error')).toBeInTheDocument()
 
     const form = screen.getByRole('form', { name: 'New integration client' })
     await userEvent.type(within(form).getByLabelText('Name'), 'ERP sync')
@@ -563,5 +563,19 @@ describe('FR-INT-08 failing-delivery alert', () => {
     expect(
       await screen.findByText(/1 неуспешна доставка, 0 спрени абонамента\./),
     ).toBeInTheDocument()
+  })
+
+  it('links to the whole delivery log, which also lists failed deliveries', async () => {
+    signedInAs(ADMIN_ME)
+    const failed = {
+      ...CLIENT,
+      webhooks: { subscriptions: 1, failing_deliveries: 1, suspended_subscriptions: 0 },
+    }
+    server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([failed])))
+    await renderApp('/admin/integrations')
+    expect(await screen.findByRole('link', { name: 'Open the delivery log' })).toHaveAttribute(
+      'href',
+      '/admin/integrations/deliveries',
+    )
   })
 })
