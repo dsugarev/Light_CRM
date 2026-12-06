@@ -52,7 +52,9 @@
     "closed_lost": "Приключена като загубена: {{reason}}",
     "reopened": "Отворена отново в {{to}}",
     "archived": "Архивиран",
-    "restored": "Възстановен"
+    "archivedFeminine": "Архивирана",
+    "restored": "Възстановен",
+    "restoredFeminine": "Възстановена"
   },
   "tasks": {
     "title": "Моите задачи",

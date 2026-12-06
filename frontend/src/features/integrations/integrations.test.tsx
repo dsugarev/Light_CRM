@@ -78,7 +78,7 @@ describe('FR-INT-01 integration clients', () => {
     const table = await screen.findByRole('table', { name: 'Integrations' })
     expect(within(table).getByRole('link', { name: 'ERP (read-only)' })).toBeInTheDocument()
     expect(within(table).getByText('Inactive')).toBeInTheDocument()
-    expect(within(table).getByText('12 requests, 1 errors')).toBeInTheDocument()
+    expect(within(table).getByText('12 requests, 1 error')).toBeInTheDocument()
 
     const form = screen.getByRole('form', { name: 'New integration client' })
     await userEvent.type(within(form).getByLabelText('Name'), 'ERP sync')
@@ -443,7 +443,7 @@ describe('FR-INT-07 webhook subscriptions', () => {
     const { router } = await renderApp(`/admin/integrations/${CLIENT.id}`)
     const item = await screen.findByRole('listitem', { name: SUBSCRIPTION.url })
     expect(
-      within(item).getByText('Last 24 hours: 5 delivered, 3 failing, 1 waiting'),
+      within(item).getByText('Last 24 hours: 5 delivered, 3 not delivered, 1 waiting'),
     ).toBeInTheDocument()
     await userEvent.click(within(item).getByRole('button', { name: 'Rotate secret' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm' }))
@@ -498,6 +498,13 @@ describe('FR-INT-12 delivery log', () => {
       expect(router.state.location.search).toBe('?status=failed')
     })
     expect(requests.at(-1)).toContain('status=failed')
+    await userEvent.selectOptions(screen.getByLabelText('Status'), 'failing')
+    await waitFor(() => {
+      expect(requests.at(-1)).toContain('status=failing')
+    })
+    expect(
+      screen.getByRole('option', { name: 'Failing (retrying, or failed in the last 24 hours)' }),
+    ).toBeInTheDocument()
 
     await userEvent.click(within(table).getByRole('link', { name: /2026/ }))
     expect(await screen.findByText('{"error": "down"}')).toBeInTheDocument()
@@ -534,8 +541,18 @@ describe('FR-INT-08 failing-delivery alert', () => {
     await renderApp('/admin/integrations')
     expect(await screen.findByLabelText('4 webhook problems')).toBeInTheDocument()
     expect(screen.getByText('Webhook deliveries are failing')).toBeInTheDocument()
-    expect(screen.getByText(/3 failing deliveries, 1 suspended subscriptions/)).toBeInTheDocument()
+    expect(screen.getByText(/3 failing deliveries, 1 suspended subscription\./)).toBeInTheDocument()
     expect(screen.getByText('3 failing')).toBeInTheDocument()
+    expect(screen.getByText('1 suspended')).toBeInTheDocument()
+    // One link for each kind of problem.
+    expect(screen.getByRole('link', { name: 'Open the delivery log' })).toHaveAttribute(
+      'href',
+      '/admin/integrations/deliveries?status=failing',
+    )
+    expect(screen.getByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
+      'href',
+      '/admin/integrations',
+    )
   })
 
   it('is not shown without problems', async () => {
@@ -544,5 +561,75 @@ describe('FR-INT-08 failing-delivery alert', () => {
     await renderApp('/admin/integrations')
     expect(await screen.findByRole('table', { name: 'Integrations' })).toBeInTheDocument()
     expect(screen.queryByText('Webhook deliveries are failing')).toBeNull()
+  })
+
+  it('FR-I18N-01 counts one delivery in the singular, in English and Bulgarian', async () => {
+    const one = {
+      ...CLIENT,
+      webhooks: { subscriptions: 1, failing_deliveries: 1, suspended_subscriptions: 0 },
+    }
+    server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([one])))
+    signedInAs(ADMIN_ME)
+    const { unmount } = await renderApp('/admin/integrations')
+    // Only the counts that are not zero.
+    expect(await screen.findByText(/^1 failing delivery\./)).toBeInTheDocument()
+    expect(screen.queryByText(/suspended subscription/)).not.toBeInTheDocument()
+    unmount()
+    signedInAs({ ...ADMIN_ME, locale: 'bg' })
+    await renderApp('/admin/integrations', 'bg')
+    expect(await screen.findByText(/^1 неуспешна доставка\./)).toBeInTheDocument()
+    expect(screen.queryByText(/спрени абонамента/)).not.toBeInTheDocument()
+  })
+
+  it('links to Integrations when only suspended subscriptions raise it', async () => {
+    signedInAs(ADMIN_ME)
+    const suspended = {
+      ...CLIENT,
+      webhooks: { subscriptions: 1, failing_deliveries: 0, suspended_subscriptions: 1 },
+    }
+    server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([suspended])))
+    await renderApp('/admin/integrations/deliveries')
+    // A suspension alone: its own title, and no "0 failing deliveries".
+    expect(await screen.findByText('Webhook subscriptions are suspended')).toBeInTheDocument()
+    expect(screen.queryByText('Webhook deliveries are failing')).not.toBeInTheDocument()
+    expect(screen.getByText(/^1 suspended subscription\./)).toBeInTheDocument()
+    expect(screen.queryByText(/failing deliver/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
+      'href',
+      '/admin/integrations',
+    )
+    expect(screen.queryByRole('link', { name: 'Open the delivery log' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Open Integrations' }))
+    const table = await screen.findByRole('table', { name: 'Integrations' })
+    expect(within(table).getByText('1 suspended')).toBeInTheDocument()
+    expect(within(table).queryByText('0 failing')).not.toBeInTheDocument()
+  })
+
+  it('links to the delivery log filtered to the failing deliveries it counts', async () => {
+    signedInAs(ADMIN_ME)
+    const failed = {
+      ...CLIENT,
+      webhooks: { subscriptions: 1, failing_deliveries: 1, suspended_subscriptions: 0 },
+    }
+    server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([failed])))
+    await renderApp('/admin/integrations')
+    expect(await screen.findByRole('link', { name: 'Open the delivery log' })).toHaveAttribute(
+      'href',
+      '/admin/integrations/deliveries?status=failing',
+    )
+  })
+
+  it('FR-I18N-01 counts one delivery per kind in the singular on a subscription in Bulgarian', async () => {
+    signedInAs({ ...ADMIN_ME, locale: 'bg' })
+    const one = {
+      ...SUBSCRIPTION,
+      deliveries_24h: { succeeded: 1, pending: 1, retrying: 1, failed: 0 },
+    }
+    onClient(CLIENT, [], [one])
+    await renderApp(`/admin/integrations/${CLIENT.id}`, 'bg')
+    const item = await screen.findByRole('listitem', { name: SUBSCRIPTION.url })
+    expect(
+      within(item).getByText(/^Последните 24 часа: 1 доставена, 1 недоставена, 1 чакаща/),
+    ).toBeInTheDocument()
   })
 })

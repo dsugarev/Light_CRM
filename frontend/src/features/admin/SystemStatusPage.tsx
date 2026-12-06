@@ -143,11 +143,24 @@ function StatusCards({ status }: { status: SystemStatus }) {
               <dd>{formatNumber(webhooks.suspended_subscriptions, locale)}</dd>
             </dl>
             <Link
-              to="/admin/integrations/deliveries"
+              to={
+                webhooks.failing_deliveries > 0
+                  ? '/admin/integrations/deliveries?status=failing'
+                  : '/admin/integrations/deliveries'
+              }
               className="w-fit text-primary underline-offset-4 hover:underline"
             >
               {t('system.webhooks.open')}
             </Link>
+            {webhooks.suspended_subscriptions > 0 ? (
+              // Suspended subscriptions are on the client list, not in the delivery log.
+              <Link
+                to="/admin/integrations"
+                className="w-fit text-primary underline-offset-4 hover:underline"
+              >
+                {t('system.webhooks.openIntegrations')}
+              </Link>
+            ) : null}
           </CardContent>
         </Card>
 

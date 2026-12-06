@@ -156,9 +156,13 @@ function SubscriptionItem({
       </div>
       <p className="text-sm text-muted-foreground">
         {t('webhooks.counts', {
-          succeeded: counts.succeeded,
-          failing: counts.retrying + counts.failed,
-          pending: counts.pending,
+          succeeded: t('webhooks.count.succeeded', { count: counts.succeeded }),
+          // Deliveries created in the last 24 hours that are retrying or failed, test events included:
+          // not the alert's "failing" (which goes by the last attempt and leaves out test events).
+          notDelivered: t('webhooks.count.notDelivered', {
+            count: counts.retrying + counts.failed,
+          }),
+          pending: t('webhooks.count.pending', { count: counts.pending }),
         })}
         {s.previous_secret_valid_until
           ? ` · ${t('webhooks.previousSecret', {

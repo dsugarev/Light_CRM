@@ -61,7 +61,10 @@ export function IntegrationsPage() {
       key: 'usage',
       header: t('list.usage'),
       cell: (c) =>
-        t('list.usageValue', { requests: c.usage.requests_24h, errors: c.usage.errors_24h }),
+        t('list.usageValue', {
+          requests: t('count.requests', { count: c.usage.requests_24h }),
+          errors: t('count.errors', { count: c.usage.errors_24h }),
+        }),
     },
     {
       key: 'webhooks',
@@ -69,9 +72,19 @@ export function IntegrationsPage() {
       header: t('list.webhooks'),
       cell: (c) =>
         c.webhooks.failing_deliveries + c.webhooks.suspended_subscriptions > 0 ? (
-          <Badge variant="destructive">
-            {t('list.webhooksFailing', { count: c.webhooks.failing_deliveries })}
-          </Badge>
+          // One badge per kind of problem, so a suspension alone never reads "0 failing".
+          <span className="flex flex-wrap gap-1">
+            {c.webhooks.failing_deliveries > 0 ? (
+              <Badge variant="destructive">
+                {t('list.webhooksFailing', { count: c.webhooks.failing_deliveries })}
+              </Badge>
+            ) : null}
+            {c.webhooks.suspended_subscriptions > 0 ? (
+              <Badge variant="destructive">
+                {t('list.webhooksSuspended', { count: c.webhooks.suspended_subscriptions })}
+              </Badge>
+            ) : null}
+          </span>
         ) : (
           t('list.webhooksCount', { count: c.webhooks.subscriptions })
         ),

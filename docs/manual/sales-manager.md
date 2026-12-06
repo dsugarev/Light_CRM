@@ -167,7 +167,7 @@ The new owner sees the record in their **Mine** views straight away. The change 
 | A **disqualified lead** becomes interesting again | Open it and select **Reopen**. |
 | A record was **archived** by mistake | In the list, tick **Show archived**, open the record and select **Restore**. |
 
-![The leads list with Show archived ticked.](images/manager/leads-archived.png)
+![The leads list with Show archived ticked: an archived lead, marked Archived, is listed with the active one.](images/manager/leads-archived.png)
 *Figure 9. Tick **Show archived** to find archived records.*
 
 Converted leads stay converted. To continue the work, use the opportunity they turned into.

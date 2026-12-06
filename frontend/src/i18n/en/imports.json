@@ -90,13 +90,31 @@
     "button": "Roll back import",
     "confirm_one": "Roll back {{count}} record?",
     "confirm_other": "Roll back {{count}} records?",
-    "done": "{{archived}} archived, {{reverted}} restored, {{kept}} kept.",
+    "done": "{{archived}}, {{reverted}}, {{kept}}.",
     "result": {
       "archived": "Archived",
       "reverted": "Restored",
       "changed_since_import": "Kept: changed since the import",
       "blocked": "Kept: could not be archived"
-    }
+    },
+    "resultFeminine": {
+      "archived": "Archived",
+      "reverted": "Restored",
+      "changed_since_import": "Kept: changed since the import",
+      "blocked": "Kept: could not be archived"
+    },
+    "archived_one": "{{count}} archived",
+    "archived_other": "{{count}} archived",
+    "reverted_one": "{{count}} restored",
+    "reverted_other": "{{count}} restored",
+    "kept_one": "{{count}} kept",
+    "kept_other": "{{count}} kept",
+    "archivedFeminine_one": "{{count}} archived",
+    "archivedFeminine_other": "{{count}} archived",
+    "revertedFeminine_one": "{{count}} restored",
+    "revertedFeminine_other": "{{count}} restored",
+    "keptFeminine_one": "{{count}} kept",
+    "keptFeminine_other": "{{count}} kept"
   },
   "toasts": {
     "validated": "Rows checked.",

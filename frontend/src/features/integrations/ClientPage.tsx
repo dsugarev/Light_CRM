@@ -78,8 +78,8 @@ export function ClientPage() {
       />
       <p className="text-sm text-muted-foreground">
         {t('detail.usage', {
-          requests: c.usage.requests_24h,
-          errors: c.usage.errors_24h,
+          requests: t('count.requests', { count: c.usage.requests_24h }),
+          errors: t('count.errors', { count: c.usage.errors_24h }),
           lastUsed: c.last_used_at ? formatDateTime(c.last_used_at, locale) : t('list.never'),
         })}
       </p>

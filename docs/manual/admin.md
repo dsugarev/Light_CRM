@@ -289,7 +289,7 @@ Open the contact. The **Personal data (GDPR)** section is visible to Admins only
 
 Each connected application is an **integration client**. A client is not a person: it can't sign in to the screens, and it reaches only the data its **scopes** allow. Integrations never reach user administration, settings, imports, exports, the audit log, GDPR tools or the assistant. The technical details for the other teams are in the [integration guide](../integration-guide.md).
 
-![The Integrations page: the list of clients (none yet) and the New integration client form with name, system and scopes.](images/admin/integrations.png)
+![The Integrations page: the warning banner about failing deliveries, the list of clients with one sample ERP client whose webhook is failing, and the New integration client form with name, system and scopes.](images/admin/integrations.png)
 *Figure 15. Integrations.*
 
 ### 10.1 Connect an application
@@ -302,12 +302,12 @@ Each connected application is an **integration client**. A client is not a perso
 ### 10.2 Keep integrations healthy
 
 - The client list shows each client's **Status**, its active keys, its requests and errors in the last 24 hours, its webhooks and when it was last used.
-- **Delivery log** lists every webhook delivery: **Waiting**, **Retrying**, **Delivered** or **Failed**. Open one to see the attempts; **Redeliver** sends it again.
+- **Delivery log** lists every webhook delivery: **Waiting**, **Retrying**, **Delivered** or **Failed**. The **Status** filter also offers **Failing**: the deliveries the warning counts (retrying, or failed in the last 24 hours). Open one to see the attempts; **Redeliver** sends it again.
 
-  ![The webhook delivery log.](images/admin/deliveries.png)
+  ![The webhook delivery log with three deliveries to the sample client: one Waiting, one Retrying and one Failed, with the number of attempts and the last result.](images/admin/deliveries.png)
   *Figure 16. The webhook delivery log.*
 
-- A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing or suspended deliveries.
+- A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing deliveries and suspended subscriptions. The banner names only the problems there are (its title reads **Webhook subscriptions are suspended** when nothing else is wrong). Its **Open the delivery log** shows the failing ones; for suspended subscriptions it offers **Open Integrations**, where the client list marks them. With both kinds of problem, it shows both links; so does the **Webhooks** card on **System status**. A subscription is suspended after 72 hours of failed deliveries; on the client's page it says since when. Once the receiving team has fixed their endpoint, select **Send test event**, check that it is delivered, then select **Resume**. On a client's page, each subscription counts the deliveries created in the last 24 hours: delivered, not delivered (retrying or failed, test events included) and waiting. An older delivery that is still retrying counts in the warning but not here.
 - **Rotate keys:** create a new key, let the other team switch to it, then **Revoke** the old one. A client can have two active keys at a time.
 - **Emergency stop:** **Deactivate** the client. All its requests are refused at once and its webhooks pause.
 
@@ -349,7 +349,7 @@ Points to share with users:
 Before calling IT, open **System status** under **Administration**. It shows:
 - **Database:** **Working**, or **Not available** when the CRM can't reach its database or the database isn't up to date.
 - **Background worker:** it sends webhooks to the connected applications and does housekeeping. **Working**, **Behind** (an event has waited more than 2 minutes) or **Stopped** (more than 10 minutes). It also shows how many events are waiting and when it last sent one.
-- **Webhooks:** failing deliveries (retrying now, or failed in the last 24 hours) and suspended subscriptions, with a link to the delivery log.
+- **Webhooks:** failing deliveries (retrying now, or failed in the last 24 hours) and suspended subscriptions. With failing deliveries, **Open the delivery log** shows only those (the **Failing** filter); with suspended subscriptions, **Open Integrations** opens the client list, which marks them.
 - **Version:** the version and build to quote to IT.
 
 The page checks again every 30 seconds; **Check now** checks at once. If the database is not available, or the worker stays **Behind** or **Stopped**, pass the page's details to IT.

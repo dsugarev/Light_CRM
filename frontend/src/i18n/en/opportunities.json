@@ -12,6 +12,7 @@
     "mine": "Mine",
     "staleOnly": "Needs attention",
     "archived": "Show archived",
+    "archivedBadge": "Archived",
     "columns": {
       "name": "Opportunity",
       "organization": "Organization",

@@ -52,7 +52,9 @@
     "closed_lost": "Closed as lost: {{reason}}",
     "reopened": "Reopened in {{to}}",
     "archived": "Archived",
-    "restored": "Restored"
+    "archivedFeminine": "Archived",
+    "restored": "Restored",
+    "restoredFeminine": "Restored"
   },
   "tasks": {
     "title": "My tasks",

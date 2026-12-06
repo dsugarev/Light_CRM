@@ -39,7 +39,10 @@ export function DuplicateMatches({
                 ({t(`duplicates.reason.${match.reason}`)}
                 {match.registration_number ? `, ${match.registration_number}` : ''}
                 {match.city ? `, ${match.city}` : ''}
-                {match.archived ? `, ${t('duplicates.archived')}` : ''})
+                {match.archived
+                  ? `, ${kind === 'contact' ? t('duplicates.archivedContact') : t('duplicates.archived')}`
+                  : ''}
+                )
               </span>
             </li>
           ))}

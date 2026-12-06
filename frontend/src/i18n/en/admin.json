@@ -316,7 +316,8 @@
       "problems_other": "{{count}} problems",
       "failing": "Failing deliveries",
       "suspended": "Suspended subscriptions",
-      "open": "Open the delivery log"
+      "open": "Open the delivery log",
+      "openIntegrations": "Open Integrations"
     },
     "version": {
       "title": "Version",

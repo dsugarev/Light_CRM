@@ -165,6 +165,24 @@ describe('FR-ACT-03 timeline', () => {
     await userEvent.click(within(form).getByRole('button', { name: 'Create task' }))
     expect(await within(form).findByText('A task needs a due date.')).toBeInTheDocument()
   })
+
+  it('FR-I18N-01 archived and restored agree in gender with the record in Bulgarian', async () => {
+    signedInAs({ ...REP_ME, locale: 'bg' })
+    const event = (id: string, type: string, entity_type: string, entity_id: string) => ({
+      id,
+      kind: 'event' as const,
+      occurred_at: '2026-11-17T09:00:00Z',
+      actor: null,
+      event: { type, entity_type, entity_id, data: {} },
+    })
+    onOpportunityWithTimeline([
+      event('e-1', 'archived', 'opportunity', OPPORTUNITY.id),
+      event('e-2', 'restored', 'lead', 'lead-1'),
+    ])
+    await renderApp(`/opportunities/${OPPORTUNITY.id}`, 'bg')
+    expect(await screen.findByText('Архивирана')).toBeInTheDocument()
+    expect(screen.getByText('Възстановен')).toBeInTheDocument()
+  })
 })
 
 describe('FR-ACT-03 timeline freshness', () => {

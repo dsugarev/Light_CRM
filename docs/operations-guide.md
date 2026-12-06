@@ -233,7 +233,7 @@ Staging keys start with `crm_test_`, so they cannot be mistaken for production k
 | Is it up? | `GET /api/health/live` (process) and `/api/health/ready` (database reachable); the footer of the app shows the service status |
 | Is the worker running? | Admins: **Administration → System status** shows the database, the background worker (events waiting in the outbox; **Behind** after 2 minutes, **Stopped** after 10), webhook problems and the version. If the worker stays behind: `docker compose ps worker` and `docker compose logs --since 1h worker` |
 | Logs | `docker compose logs --since 1h backend worker proxy` (JSON lines with `request_id`; every API response carries it in the `X-Request-ID` header, and audit entries record it) |
-| Webhooks failing | Admins see a banner and a badge; **Integrations → Delivery log** shows each attempt |
+| Webhooks failing | Admins see a banner and a badge. With failing deliveries, the banner's **Open the delivery log** opens **Integrations → Delivery log** filtered to **Failing**, and each delivery shows its attempts; with a suspended subscription, **Open Integrations** opens the client list, which marks it (resume it on the client's page once the receiver works) |
 | Disk | Backups and the database volume; `docker system df` |
 | The app shows old behaviour after an upgrade | Restart `proxy` (section 4, step 5) and reload the browser |
 | Sign-in page says "too many attempts" | Per-IP limit (`RATE_LIMIT_LOGIN_PER_MINUTE`); wait a minute |

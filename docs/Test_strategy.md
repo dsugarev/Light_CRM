@@ -1392,12 +1392,163 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 | 2026-12-06 | Playwright journeys, PR #43 (CI, after the merge) | Failed 2 of 96 (the accessibility journey, Chromium and Firefox): `getByText('Locked')` also matched the new **Locked** filter option (strict mode). A test defect, not a product one |
 | 2026-12-06 | Playwright journeys, PR #44 (CI) | Passed: the check now looks inside the users table |
 
+## 36. Manual screenshots retaken (2026-12-06)
+
+**Strategy:** the manual screenshot project (`pnpm manual:screenshots`, not a behaviour test) was run on the local stack with the four manual users, then every changed image was compared with its caption. A code review of the retake checked the images against the manuals.
+
+| Item | Cases | File |
+|---|---|---|
+| Admin journey opens the sample audit entry filtered by action and record id (changed step) | (1) | `frontend/e2e/manual.spec.ts` |
+
+**Runs:**
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | Manual screenshots, first run | Failed 5 of 6: sign-in refused. The manual users' password had not been changed; the attempts locked the accounts |
+| 2026-12-06 | Manual screenshots, after the password was set | 5 of 6 passed; `admin` timed out at the audit-entry step, as on 2026-11-22 (section 28). Fixed with an action filter; the admin journey then passed |
+| 2026-12-06 | Review of the retake | 5 findings: two images contradicting their captions (sample opportunity moved), the action filter could pick a test run's entry, an empty delivery log, no archived lead in **Show archived**, and these records not updated. All fixed |
+| 2026-12-06 | Manual screenshots, after the fixes | Passed 6 of 6; PDFs rebuilt |
+
+**Defect found and fixed:** an archived row's badge in the leads and opportunities lists read **Show archived**, because `list.archived` was used for both the checkbox and the badge. It now has its own key, `list.archivedBadge`.
+
+| Item | Cases | File |
+|---|---|---|
+| FR-LEAD-05: an archived lead's badge reads Archived, while the checkbox still reads Show archived | 1 | `frontend/src/features/leads/leads.test.tsx` |
+| FR-OPP-04: the same for an archived opportunity | 1 | `frontend/src/features/opportunities/opportunities.test.tsx` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | New cases against the old code | Failed 2 of 2, as expected (the badge said Show archived) |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1322 keys, Vitest 476/476 in 56 files |
+| 2026-12-06 | Manual screenshots, sales manager journey, after rebuilding the stack's frontend | Passed; the **Show archived** figure shows the Archived badge |
+
+**Second review (5 findings, 4 fixed; the fifth, the unaudited password change, is a process note):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-I18N-01: an archived contact reads "Архивиран" in the Bulgarian list and "Архивиран на …" on its page | 1 | `frontend/src/features/contacts/contacts.test.tsx` |
+| Admin journey: takes either the two Integrations figures (failing deliveries present) or all the other admin figures; stops on a missing opportunity id (changed) | (1) | `frontend/e2e/manual.spec.ts` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | New contact case against the old code | Failed, as expected (the badge said "Архивирана") |
+| 2026-12-06 | Admin journey, no sample deliveries | Passed; printed "No failing sample deliveries…"; the two Integrations images were left unchanged |
+| 2026-12-06 | Admin journey, a failed test event only | Took the "no deliveries" path: a failed test event does not raise the banner. The README now asks for a retrying business event |
+| 2026-12-06 | Admin journey, retrying `lead.updated` delivery | Passed; printed "Failing sample deliveries…"; only `admin/deliveries.png` changed (times only, not kept). The subscription was deleted afterwards |
+| 2026-12-06 | `scripts/test_inventory.py` run twice | Same output both times |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1324 keys. Vitest 477 tests, 8 full runs: 6 passed, 2 had timing failures in tests this change does not touch: `lastAdmin.test.tsx` and `userSheets.test.tsx` (5 s timeout) and `commandPalette.test.tsx` (focus). The machine was busy with the local stack. The three files passed 3 of 3 runs on their own. **Open:** a known flake under load (see the 2026-11 entry on 3 s waits); not fixed here |
+
+**Third review (5 findings, all fixed):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-I18N-01: archived and restored timeline events agree in gender with the record in Bulgarian | 1 | `frontend/src/features/activities/activities.test.tsx` |
+| FR-I18N-01: an archived duplicate reads "архивиран" for a contact and "архивирана" for an organization | 1 | `frontend/src/features/organizations/duplicateMatches.test.tsx` (new) |
+| FR-I18N-01: one failing delivery in the singular, in English and Bulgarian | 1 | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: the banner expects "1 suspended subscription." (corrected expectation; it asserted the plural error) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| Admin journey decides from the `integration-clients` response (changed) | (1) | `frontend/e2e/manual.spec.ts` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | The four new or corrected cases against the old code | Failed 4 of 4, as expected |
+| 2026-12-06 | Admin journey, no sample deliveries | Passed; took the other admin images (not kept: times only) |
+| 2026-12-06 | Admin journey, retrying `lead.updated` delivery | Passed; retook the two Integrations figures with "1 failing delivery"; subscription deleted afterwards |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1331 keys, Vitest 480/480 in 57 files (2 runs) |
+
+**Fifth review (4 findings, 3 fixed; the fourth is the owner's recorded decision):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-INT-08: the banner links to the whole delivery log | 1 | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-I18N-01: a one-row rollback reads "1 архивиран, 2 възстановени, 0 запазени." in Bulgarian | 1 | `frontend/src/features/imports/imports.test.tsx` |
+| FR-IMP-01 AC4: the rollback report is shown (assertion added) | (1) | `frontend/src/features/imports/imports.test.tsx` |
+| FR-INT-01: the client list expects "12 requests, 1 error" (corrected expectation; it asserted the plural error) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| Admin journey stops with the status code when `integration-clients` fails (changed) | (1) | `frontend/e2e/manual.spec.ts` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | New and corrected cases against the old code | Failed 3 of 3, as expected |
+| 2026-12-06 | Admin journey, retrying `lead.updated` delivery | Passed; `admin/integrations.png` unchanged (zero counts read the same), `admin/deliveries.png` changed only in its times (not kept); subscription deleted afterwards |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1341 keys, Vitest 482/482 in 57 files (2 runs) |
+
+**Sixth review (5 findings; 1, 2 and 4 fixed, 3 waits for the owner's choice, 5 not taken):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-I18N-01: a subscription with one delivery of each kind reads in the singular in Bulgarian | 1 | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-I18N-01: rolled-back rows read feminine for organizations and masculine for contacts in Bulgarian | 1 | `frontend/src/features/imports/imports.test.tsx` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | New cases against the old code | Failed 2 of 2, as expected |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1351 keys, Vitest 484/484 in 57 files (2 runs) |
+
+**Finding 3, the `failing` filter (owner's choice):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-INT-08: `status=failing` lists exactly what the alert counts, while retrying, within 24 hours of the final failure and after; a failed test event is in neither | 1 | `backend/tests/api/test_webhooks.py` |
+| FR-INT-12: the delivery log offers Failing and sends `status=failing` (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: the banner links to `?status=failing` (changed) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | New backend case against the old backend | Failed, as expected (`422` for `status=failing`) |
+| 2026-12-06 | OpenAPI snapshot | Only change: `failing` added to the `status` query parameter's enum (additive) |
+| 2026-12-06 | Backend gate | Passed: ruff, ruff format, mypy, import-linter 14/14; pytest 1401 passed, coverage 94.98% (temporary PostgreSQL 18.7 container set up like CI) |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1352 keys, Vitest 484/484; API types regenerated |
+
+**Seventh review (6 findings, all fixed):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-I18N-01: an organizations rollback reads "1 архивирана" (corrected: it expected the masculine) | (1) | `frontend/src/features/imports/imports.test.tsx` |
+| FR-I18N-01: a contacts rollback reads "1 архивиран" | 1 | `frontend/src/features/imports/imports.test.tsx` |
+| FR-INT-08: only suspended subscriptions: the banner offers Open Integrations | 1 | `frontend/src/features/integrations/integrations.test.tsx` |
+| C-05: the status card links to `?status=failing` with failing deliveries, to the whole log without (changed and added assertion) | (2) | `frontend/src/features/admin/systemStatus.test.tsx` |
+| FR-INT-07: the subscription card reads "not delivered" / "недоставена" (changed) | (2) | `frontend/src/features/integrations/integrations.test.tsx` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | Changed and new cases against the previous code | Failed 5 of 6, as expected; the contacts case passes on both (it guards the masculine path) |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1359 keys, Vitest 486/486 |
+| 2026-12-06 | Backend gate | Passed: ruff, ruff format, mypy, import-linter 14/14; pytest 1401 passed, coverage 94.98% (temporary PostgreSQL 18.7 container); OpenAPI snapshot unchanged |
+
+**Eighth review (7 findings; 5 fixed, one Bulgarian wording question left to a native reviewer, one merged):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-IMP-01 (bg journey): expects "Архивирана" after rolling back organizations (changed; **not run**: no E2E accounts on the local stack) | (1) | `frontend/e2e/imports.spec.ts` |
+| FR-INT-08: with failing deliveries and a suspension, the banner shows both links and both client badges (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: a suspension alone: Open Integrations leads to a "1 suspended" badge, never "0 failing" (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| C-05: the Webhooks card adds Open Integrations only when a subscription is suspended (assertions added) | (2) | `frontend/src/features/admin/systemStatus.test.tsx` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | Changed cases against the previous code | Failed 3 of 3, as expected |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1362 keys, Vitest 486/486; `playwright test --list` loads every spec |
+
+**Ninth review (4 findings, all fixed):**
+
+| Item | Cases | File |
+|---|---|---|
+| FR-I18N-01 / FR-INT-08: one failing delivery, no suspension: the banner reads "1 failing delivery." / "1 неуспешна доставка.", without a zero count (changed) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: a suspension alone: title "Webhook subscriptions are suspended", text "1 suspended subscription.", no failing count (assertions added) | (1) | `frontend/src/features/integrations/integrations.test.tsx` |
+| FR-INT-08: the failing rule moved to the service layer; the existing alert, filter and System status tests cover it unchanged | — | `backend/tests/api/test_webhooks.py` |
+
+| Date | Scope | Result |
+|---|---|---|
+| 2026-12-06 | Changed cases against the previous banner | Failed 2 of 2, as expected |
+| 2026-12-06 | Backend gate (temporary PostgreSQL 18.7, CI role setup) | Passed: ruff, ruff format, mypy, import-linter 14 contracts kept, pytest 1401 passed, coverage 94.98%; OpenAPI snapshot unchanged |
+| 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1364 keys, Vitest 486/486 |
+| 2026-12-06 | `manual.spec.ts` admin journey with temporary failing deliveries | Passed; took `admin/integrations.png` and `admin/deliveries.png`; subscription deleted afterwards, 0 deliveries left |
+
 ## Appendix — test case inventory
 
 <!-- inventory:start -->
 _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 
-### Backend (pytest: unit, API, authorization matrix, migrations) — 1400 test cases
+### Backend (pytest: unit, API, authorization matrix, migrations) — 1401 test cases
 
 **`backend/tests/api/test_activities.py`** (13)
 
@@ -1876,7 +2027,7 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | Roles list permissions | — | 1 |
 | Simultaneous creation with one email is a conflict | FR-ADM-01 | 1 |
 
-**`backend/tests/api/test_webhooks.py`** (47)
+**`backend/tests/api/test_webhooks.py`** (48)
 
 | Test | Requirement | Cases |
 |---|---|---|
@@ -1910,6 +2061,7 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | C 05 quiet system is ok | — | 1 |
 | C 05 worker is delayed then stalled while events wait | — | 1 |
 | C 05 webhook problems are totalled over all clients | — | 1 |
+| Failing filter lists what the alert counts | FR-INT-08 | 1 |
 | C 05 database not ready is reported | — | 1 |
 | C 05 status is for admins only | — | 1 |
 
@@ -2072,7 +2224,7 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | Failing job does not stop other jobs | — | 1 |
 | Worker runs jobs until stopped | — | 1 |
 
-### Frontend (Vitest + Testing Library + MSW) — 376 test cases
+### Frontend (Vitest + Testing Library + MSW) — 388 test cases
 
 **`frontend/src/app/app.test.tsx`** (16)
 
@@ -2304,121 +2456,28 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | NFR-10 sideways-scrolling tables are keyboard reachable › NFR-10 a table wider than its container makes the container focusable | NFR-10 | 1 |
 | NFR-10 sideways-scrolling tables are keyboard reachable › NFR-10 a table that fits adds no tab stop | NFR-10 | 1 |
 
-**`frontend/src/lib/format.test.ts`** (3)
+**`frontend/src/features/activities/activities.test.tsx`** (6)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-I18N-03 locale formatting in Europe/Sofia time › shows UTC timestamps in Sofia time | FR-I18N-03 | 1 |
-| FR-I18N-03 locale formatting in Europe/Sofia time › formats numbers and EUR amounts per language | FR-I18N-03 | 1 |
-| UX-13 compact money for chart axes › UX-13 %d in %s is %s | — | 1 |
+| FR-ACT-03 timeline › merges activities with system events, including the source lead | FR-ACT-03 | 1 |
+| FR-ACT-03 timeline › FR-ACT-01 logs a call against the record | FR-ACT-03, FR-ACT-01 | 1 |
+| FR-ACT-03 timeline › FR-ACT-02 a task needs a due date | FR-ACT-03, FR-ACT-02 | 1 |
+| FR-ACT-03 timeline › FR-I18N-01 archived and restored agree in gender with the record in Bulgarian | FR-ACT-03, FR-I18N-01 | 1 |
+| FR-ACT-03 timeline freshness › reloads the timeline after a change to the record | FR-ACT-03 | 1 |
+| FR-ACT-02 my tasks › shows overdue tasks and marks them done | FR-ACT-02 | 1 |
 
-**`frontend/src/lib/locale.test.ts`** (4)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-I18N-01 locale detection › uses a stored choice first | FR-I18N-01 | 1 |
-| FR-I18N-01 locale detection › follows the browser language when nothing is stored | FR-I18N-01 | 1 |
-| FR-I18N-01 locale detection › ignores unsupported stored values | FR-I18N-01 | 1 |
-| FR-I18N-01 locale detection › remembers the chosen language | FR-I18N-01 | 1 |
-
-**`frontend/src/lib/notify.test.tsx`** (5)
+**`frontend/src/features/activities/activityDynamics.test.tsx`** (7)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| UX-05 feedback › UX-05 maps a backend error code to its translated message | — | 1 |
-| UX-05 feedback › UX-05 falls back to a generic message for unknown codes and network failures | — | 1 |
-| UX-05 feedback › UX-05 maps the code in Bulgarian too | — | 1 |
-| UX-05 feedback › UX-05 shows success messages | — | 1 |
-| UX-05 feedback › UX-05 says when the language could not be kept on the profile | — | 1 |
-
-**`frontend/src/lib/userAgent.test.ts`** (2)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FN-02 device names › FN-02 %s | — | 1 |
-| FN-02 device names › FN-02 no user agent | — | 1 |
-
-**`frontend/src/lib/zodConfig.test.ts`** (1)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| ASVS 5.2.4 Zod never probes eval, which the CSP forbids | — | 1 |
-
-**`frontend/src/features/auth/idleWarning.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FN-05 idle-timeout warning › FN-05 the schedule counts from a minute before the last request and respects the absolute expiry | — | 1 |
-| FN-05 idle-timeout warning › FN-05 warns five minutes before the timeout and stays signed in | — | 1 |
-| FN-05 idle-timeout warning › FN-05 activity in another tab closes the warning | — | 1 |
-| FN-05 idle-timeout warning › FN-05 without an answer the session ends and sign-in says why | — | 1 |
-| FN-05 idle-timeout warning › FN-05 signing out from the warning tells the other tabs | — | 1 |
-| FN-05 idle-timeout warning › FN-05 a sign-out in another tab signs this tab out too, in Bulgarian | — | 1 |
-
-**`frontend/src/features/auth/passwordRules.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| UX-07 password checklist › UX-07 length rule for %# | — | 1 |
-| UX-07 password checklist › UX-07 the common-password rule says it is checked on save | — | 1 |
-| UX-07 password checklist › UX-07 match rule for %s / %s | — | 1 |
-| UX-07 set password page › UX-07 updates the checklist while typing | — | 1 |
-| UX-07 set password page › UX-07 explains an expired link and what to do next | — | 1 |
-| UX-07 set password page › UX-07 explains an incomplete link, in Bulgarian too | — | 1 |
-
-**`frontend/src/features/auth/sessionExpiry.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FN-04 session expiry › FN-04 a lost session goes to sign-in, says so, and comes back after signing in | — | 1 |
-| FN-04 session expiry › FN-04 says so too when the profile reload is the first request after the session ended | — | 1 |
-| FN-04 session expiry › FN-04 says so when several requests fail together as the session ends | — | 1 |
-| FN-04 session expiry › FN-04 a first visit is sent to sign-in without the expiry message | — | 1 |
-| FN-04 session expiry › FN-04 unsaved changes do not hold back the move to sign-in | — | 1 |
-| FN-04 session expiry › FN-04 the sign-in target keeps the page and only flags a lost session | — | 1 |
-
-**`frontend/src/features/auth/setPassword.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-AUTH-02 set password from a one-time link › checks the token from the URL fragment and sets the password | FR-AUTH-02 | 1 |
-| FR-AUTH-02 set password from a one-time link › explains an invalid or used link | FR-AUTH-02 | 1 |
-| FR-AUTH-02 set password from a one-time link › shows the policy error returned by the server | FR-AUTH-02 | 1 |
-| forgot password › always confirms without revealing whether the account exists | — | 1 |
-| safeNext | — | 1 |
-| set password errors › reports rate limiting instead of calling the link invalid | — | 1 |
-
-**`frontend/src/features/auth/signInPage.test.tsx`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| UX-06 sign-in page › UX-06 uses the autocomplete hints password managers expect | — | 1 |
-| UX-06 sign-in page › UX-06 shows and hides the password | — | 1 |
-| UX-06 sign-in page › UX-06 shows caps lock warning | — | 1 |
-| UX-06 sign-in page › UX-06 disables the button with a spinner while signing in | — | 1 |
-| UX-06 sign-in page › UX-06 says how long a lockout lasts and focuses the message | — | 1 |
-| UX-06 sign-in page › UX-06 moves focus to the first field with an error | — | 1 |
-| UX-06 sign-in page › UX-06 shows the lockout time in Bulgarian too | — | 1 |
-
-**`frontend/src/features/contacts/contacts.test.tsx`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-PARTY-02 contacts › lists contacts with their organization | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › creates a contact for the organization it was started from | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › picks an organization by searching | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › shows email duplicates after a 409 | FR-PARTY-02 | 1 |
-| FR-PARTY-02 contacts › shows a contact with links and the ownership note | FR-PARTY-02 | 1 |
-| FR-ADM-02 reference list administration › adds a value and explains why a used value cannot be deleted | FR-ADM-02 | 1 |
-| FR-PARTY-04 global search › searches from the header and shows grouped results | FR-PARTY-04 | 1 |
-
-**`frontend/src/features/contacts/gdpr.test.tsx`** (3)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-ADM-04 GDPR tools › downloads the personal data as a JSON file | FR-ADM-04 | 1 |
-| FR-ADM-04 GDPR tools › anonymizes only after the word is typed | FR-ADM-04 | 1 |
-| FR-ADM-04 GDPR tools › is not offered to other roles | FR-ADM-04 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 the box is ticked before the server answers | FR-ACT-02 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 a refused tick is undone and the error shown | FR-ACT-02 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 Undo reopens the completed task with the new version, even after it left the list | FR-ACT-02 | 1 |
+| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 reopening a done task offers no Undo | FR-ACT-02 | 1 |
+| FR-ACT-01/02 quicker activity form (loop 4) › FR-ACT-01 the cursor is in Subject when the form opens | FR-ACT-01 | 1 |
+| FR-ACT-01/02 quicker activity form (loop 4) › FR-ACT-02 a quick due time fills Due and is sent with the task | FR-ACT-01, FR-ACT-02 | 1 |
+| duePresetValue (loop 4) › gives today 17:00, tomorrow 09:00 and in a week 09:00, across the year end | — | 1 |
 
 **`frontend/src/features/admin/admin.test.tsx`** (10)
 
@@ -2499,39 +2558,6 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | UX-08 users table › UX-08 row action menu opens the user or unlocks a locked one | — | 1 |
 | UX-08 relative time › UX-08 %s in %s is \"%s\" | — | 1 |
 
-**`frontend/src/features/activities/activities.test.tsx`** (5)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-ACT-03 timeline › merges activities with system events, including the source lead | FR-ACT-03 | 1 |
-| FR-ACT-03 timeline › FR-ACT-01 logs a call against the record | FR-ACT-03, FR-ACT-01 | 1 |
-| FR-ACT-03 timeline › FR-ACT-02 a task needs a due date | FR-ACT-03, FR-ACT-02 | 1 |
-| FR-ACT-03 timeline freshness › reloads the timeline after a change to the record | FR-ACT-03 | 1 |
-| FR-ACT-02 my tasks › shows overdue tasks and marks them done | FR-ACT-02 | 1 |
-
-**`frontend/src/features/activities/activityDynamics.test.tsx`** (7)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 the box is ticked before the server answers | FR-ACT-02 | 1 |
-| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 a refused tick is undone and the error shown | FR-ACT-02 | 1 |
-| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 Undo reopens the completed task with the new version, even after it left the list | FR-ACT-02 | 1 |
-| FR-ACT-02 task ticks answer at once (loop 4) › FR-ACT-02 reopening a done task offers no Undo | FR-ACT-02 | 1 |
-| FR-ACT-01/02 quicker activity form (loop 4) › FR-ACT-01 the cursor is in Subject when the form opens | FR-ACT-01 | 1 |
-| FR-ACT-01/02 quicker activity form (loop 4) › FR-ACT-02 a quick due time fills Due and is sent with the task | FR-ACT-01, FR-ACT-02 | 1 |
-| duePresetValue (loop 4) › gives today 17:00, tomorrow 09:00 and in a week 09:00, across the year end | — | 1 |
-
-**`frontend/src/features/imports/imports.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-IMP-01 import wizard › uploads a file and opens the batch | FR-IMP-01 | 1 |
-| FR-IMP-01 import wizard › FR-IMP-01 AC1 maps columns, then saves and checks the rows | FR-IMP-01, FR-IMP-01 AC1 | 1 |
-| FR-IMP-01 import wizard › FR-IMP-01 AC1 AC2 shows invalid rows with reasons and imports without them | FR-IMP-01, FR-IMP-01 AC1 | 1 |
-| FR-IMP-01 import wizard › FR-IMP-01 AC4 only an Admin can roll back | FR-IMP-01, FR-IMP-01 AC4 | 1 |
-| FR-IMP-01 import wizard › shows all rows once imported (the checking filter does not carry over) | FR-IMP-01 | 1 |
-| FR-IMP-01 import wizard › is hidden from Sales Reps | FR-IMP-01 | 1 |
-
 **`frontend/src/features/assistant/assistant.test.tsx`** (16)
 
 | Test | Requirement | Cases |
@@ -2553,7 +2579,98 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-AI-09 actions with confirmation › cancels a card, and shows a refused confirmation as an error | FR-AI-09 | 1 |
 | FR-AI-09 actions with confirmation › shows a new user’s one-time link once after confirming | FR-AI-09 | 1 |
 
-**`frontend/src/features/integrations/integrations.test.tsx`** (20)
+**`frontend/src/features/auth/idleWarning.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FN-05 idle-timeout warning › FN-05 the schedule counts from a minute before the last request and respects the absolute expiry | — | 1 |
+| FN-05 idle-timeout warning › FN-05 warns five minutes before the timeout and stays signed in | — | 1 |
+| FN-05 idle-timeout warning › FN-05 activity in another tab closes the warning | — | 1 |
+| FN-05 idle-timeout warning › FN-05 without an answer the session ends and sign-in says why | — | 1 |
+| FN-05 idle-timeout warning › FN-05 signing out from the warning tells the other tabs | — | 1 |
+| FN-05 idle-timeout warning › FN-05 a sign-out in another tab signs this tab out too, in Bulgarian | — | 1 |
+
+**`frontend/src/features/auth/passwordRules.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| UX-07 password checklist › UX-07 length rule for %# | — | 1 |
+| UX-07 password checklist › UX-07 the common-password rule says it is checked on save | — | 1 |
+| UX-07 password checklist › UX-07 match rule for %s / %s | — | 1 |
+| UX-07 set password page › UX-07 updates the checklist while typing | — | 1 |
+| UX-07 set password page › UX-07 explains an expired link and what to do next | — | 1 |
+| UX-07 set password page › UX-07 explains an incomplete link, in Bulgarian too | — | 1 |
+
+**`frontend/src/features/auth/sessionExpiry.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FN-04 session expiry › FN-04 a lost session goes to sign-in, says so, and comes back after signing in | — | 1 |
+| FN-04 session expiry › FN-04 says so too when the profile reload is the first request after the session ended | — | 1 |
+| FN-04 session expiry › FN-04 says so when several requests fail together as the session ends | — | 1 |
+| FN-04 session expiry › FN-04 a first visit is sent to sign-in without the expiry message | — | 1 |
+| FN-04 session expiry › FN-04 unsaved changes do not hold back the move to sign-in | — | 1 |
+| FN-04 session expiry › FN-04 the sign-in target keeps the page and only flags a lost session | — | 1 |
+
+**`frontend/src/features/auth/setPassword.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-AUTH-02 set password from a one-time link › checks the token from the URL fragment and sets the password | FR-AUTH-02 | 1 |
+| FR-AUTH-02 set password from a one-time link › explains an invalid or used link | FR-AUTH-02 | 1 |
+| FR-AUTH-02 set password from a one-time link › shows the policy error returned by the server | FR-AUTH-02 | 1 |
+| forgot password › always confirms without revealing whether the account exists | — | 1 |
+| safeNext | — | 1 |
+| set password errors › reports rate limiting instead of calling the link invalid | — | 1 |
+
+**`frontend/src/features/auth/signInPage.test.tsx`** (7)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| UX-06 sign-in page › UX-06 uses the autocomplete hints password managers expect | — | 1 |
+| UX-06 sign-in page › UX-06 shows and hides the password | — | 1 |
+| UX-06 sign-in page › UX-06 shows caps lock warning | — | 1 |
+| UX-06 sign-in page › UX-06 disables the button with a spinner while signing in | — | 1 |
+| UX-06 sign-in page › UX-06 says how long a lockout lasts and focuses the message | — | 1 |
+| UX-06 sign-in page › UX-06 moves focus to the first field with an error | — | 1 |
+| UX-06 sign-in page › UX-06 shows the lockout time in Bulgarian too | — | 1 |
+
+**`frontend/src/features/contacts/contacts.test.tsx`** (8)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-PARTY-02 contacts › lists contacts with their organization | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › creates a contact for the organization it was started from | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › picks an organization by searching | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › shows email duplicates after a 409 | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › shows a contact with links and the ownership note | FR-PARTY-02 | 1 |
+| FR-PARTY-02 contacts › FR-I18N-01 labels an archived contact in the masculine form in Bulgarian | FR-PARTY-02, FR-I18N-01 | 1 |
+| FR-ADM-02 reference list administration › adds a value and explains why a used value cannot be deleted | FR-ADM-02 | 1 |
+| FR-PARTY-04 global search › searches from the header and shows grouped results | FR-PARTY-04 | 1 |
+
+**`frontend/src/features/contacts/gdpr.test.tsx`** (3)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-ADM-04 GDPR tools › downloads the personal data as a JSON file | FR-ADM-04 | 1 |
+| FR-ADM-04 GDPR tools › anonymizes only after the word is typed | FR-ADM-04 | 1 |
+| FR-ADM-04 GDPR tools › is not offered to other roles | FR-ADM-04 | 1 |
+
+**`frontend/src/features/imports/imports.test.tsx`** (9)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-IMP-01 import wizard › uploads a file and opens the batch | FR-IMP-01 | 1 |
+| FR-IMP-01 import wizard › FR-IMP-01 AC1 maps columns, then saves and checks the rows | FR-IMP-01, FR-IMP-01 AC1 | 1 |
+| FR-IMP-01 import wizard › FR-IMP-01 AC1 AC2 shows invalid rows with reasons and imports without them | FR-IMP-01, FR-IMP-01 AC1 | 1 |
+| FR-IMP-01 import wizard › FR-IMP-01 AC4 only an Admin can roll back | FR-IMP-01, FR-IMP-01 AC4 | 1 |
+| FR-IMP-01 import wizard › FR-I18N-01 reports a rollback of one row in the singular and the right gender in Bulgarian | FR-IMP-01, FR-I18N-01 | 1 |
+| FR-IMP-01 import wizard › FR-I18N-01 reports a contacts rollback in the masculine in Bulgarian | FR-IMP-01, FR-I18N-01 | 1 |
+| FR-IMP-01 import wizard › shows all rows once imported (the checking filter does not carry over) | FR-IMP-01 | 1 |
+| FR-IMP-01 import wizard › is hidden from Sales Reps | FR-IMP-01 | 1 |
+| FR-IMP-01 import wizard › FR-I18N-01 rolled-back rows agree in gender with the record type in Bulgarian | FR-IMP-01, FR-I18N-01 | 1 |
+
+**`frontend/src/features/integrations/integrations.test.tsx`** (24)
 
 | Test | Requirement | Cases |
 |---|---|---|
@@ -2577,6 +2694,100 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-INT-12 delivery log › AC3 redelivers a delivery | FR-INT-12 | 1 |
 | FR-INT-08 failing-delivery alert › shows a badge on the navigation and a banner in the admin area | FR-INT-08 | 1 |
 | FR-INT-08 failing-delivery alert › is not shown without problems | FR-INT-08 | 1 |
+| FR-INT-08 failing-delivery alert › FR-I18N-01 counts one delivery in the singular, in English and Bulgarian | FR-INT-08, FR-I18N-01 | 1 |
+| FR-INT-08 failing-delivery alert › links to Integrations when only suspended subscriptions raise it | FR-INT-08 | 1 |
+| FR-INT-08 failing-delivery alert › links to the delivery log filtered to the failing deliveries it counts | FR-INT-08 | 1 |
+| FR-INT-08 failing-delivery alert › FR-I18N-01 counts one delivery per kind in the singular on a subscription in Bulgarian | FR-INT-08, FR-I18N-01 | 1 |
+
+**`frontend/src/features/leads/leads.test.tsx`** (15)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-LEAD-05 lead list › shows status, score and value, with filters in the URL | FR-LEAD-05 | 1 |
+| FR-LEAD-05 lead list › marks an archived lead as Archived, not with the Show archived label | FR-LEAD-05 | 1 |
+| FR-LEAD-01 capture › saves with only a title and company name | FR-LEAD-01 | 1 |
+| FR-LEAD-01 capture › validates the amount on the client | FR-LEAD-01 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-03 shows BANT, recomputes the score live and saves with the version | FR-LEAD-02, FR-LEAD-03 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-03 AC1 disables Qualify while a BANT item is unknown | FR-LEAD-02, FR-LEAD-03 AC1 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC1 disqualifying needs a reason | FR-LEAD-02, FR-LEAD-02 AC1 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC2 shows Reopen to managers only | FR-LEAD-02, FR-LEAD-02 AC2 | 1 |
+| FR-LEAD-02, 03 lead detail › shows the latest version after a conflict | FR-LEAD-02 | 1 |
+| FR-LEAD-02, 03 lead detail › FR-LEAD-06 lets a rep take over another rep's lead | FR-LEAD-02, FR-LEAD-06 | 1 |
+| FR-ADM-02 lead lists administration › switches between the three lists | FR-ADM-02 | 1 |
+| FR-LEAD-04 conversion › offers Convert on a qualified lead | FR-LEAD-04 | 1 |
+| FR-LEAD-04 conversion › shows the opportunity a converted lead became | FR-LEAD-04 | 1 |
+| FR-LEAD-04 conversion › suggests the matching organization and converts in one request | FR-LEAD-04 | 1 |
+| FR-LEAD-04 conversion › asks before creating a duplicate organization | FR-LEAD-04 | 1 |
+
+**`frontend/src/features/opportunities/boardDynamics.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 the card is in the new column before the server answers, and totals show as updating | FR-OPP-03 | 1 |
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 a refused move puts the card back and says why | FR-OPP-03 | 1 |
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 Undo in the toast moves the card back with the new version | FR-OPP-03 | 1 |
+| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 a won card leaves the board at once, without Undo (reopening is FR-OPP-05) | FR-OPP-03, FR-OPP-05 | 1 |
+| FR-OPP-03 moveCard (loop 4) › puts the card first in the target column and keeps the server totals | FR-OPP-03 | 1 |
+| FR-OPP-03 moveCard (loop 4) › removes a won card and ignores an unknown one | FR-OPP-03 | 1 |
+
+**`frontend/src/features/opportunities/boardQuickFilter.test.tsx`** (5)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-OPP-03 board quick filter (loop 6) › FR-OPP-03 typing narrows the cards at once, without asking the server again | FR-OPP-03 | 1 |
+| FR-OPP-03 board quick filter (loop 6) › FR-OPP-03 Needs attention shows only stale deals; Clear filter brings all back | FR-OPP-03 | 1 |
+| FR-OPP-03 board quick filter (loop 6) › FR-OPP-03 the filter comes back from the URL | FR-OPP-03 | 1 |
+| FR-OPP-03 cardMatches and filterBoard (loop 6) › matches every word in the name, organization or owner, in any case | FR-OPP-03 | 1 |
+| FR-OPP-03 cardMatches and filterBoard (loop 6) › keeps the server totals and counts what is shown | FR-OPP-03 | 1 |
+
+**`frontend/src/features/opportunities/opportunities.test.tsx`** (13)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-OPP-04 opportunity list › shows stage, amounts and the stale flag, with filters in the URL | FR-OPP-04 | 1 |
+| FR-OPP-04 opportunity list › marks an archived opportunity as Archived, not with the Show archived label | FR-OPP-04 | 1 |
+| FR-OPP-01 create › requires an organization | FR-OPP-01 | 1 |
+| FR-OPP-01 create › creates for a preset organization; empty probability follows the stage | FR-OPP-01 | 1 |
+| FR-OPP-02, 05 opportunity detail › FR-OPP-02 moves to another open stage with the version and shows history | FR-OPP-02 | 1 |
+| FR-OPP-02, 05 opportunity detail › FR-OPP-05 closing as lost needs a loss reason | FR-OPP-02, FR-OPP-05 | 1 |
+| FR-OPP-02, 05 opportunity detail › FR-OPP-05 a closed opportunity is read-only; only a manager sees Reopen | FR-OPP-02, FR-OPP-05 | 1 |
+| FR-OPP-02, 05 opportunity detail › shows the server version after a conflict | FR-OPP-02 | 1 |
+| FR-OPP-03 pipeline board › shows open stages with totals and moves a card with the keyboard alternative | FR-OPP-03 | 1 |
+| FR-OPP-03 pipeline board › dropping on Lost asks for a loss reason; won closes directly | FR-OPP-03 | 1 |
+| FR-OPP-03 pipeline board › FR-OPP-03 AC2 cards the user may not edit cannot be moved | FR-OPP-03, FR-OPP-03 AC2 | 1 |
+| FR-OPP-03 pipeline board › FR-I18N-01 shows Bulgarian stage names | FR-OPP-03, FR-I18N-01 | 1 |
+| FR-OPP-02 / FR-ADM-02 stage administration › deactivates a stage and explains why a used stage cannot be deleted | FR-OPP-02, FR-ADM-02 | 1 |
+
+**`frontend/src/features/opportunities/salesPathUndo.test.tsx`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 the new stage is current before the server answers, and the path waits | FR-OPP-02 | 1 |
+| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 Undo moves back to the stage before with the new version | FR-OPP-02 | 1 |
+| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 the Stage list and Move button offer Undo too | FR-OPP-02 | 1 |
+| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 a refused move puts the path back and says why | FR-OPP-02 | 1 |
+| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 a version conflict shows the latest stage from the server | FR-OPP-02 | 1 |
+| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-05 closing as won offers no Undo (reopening is a Manager action) | FR-OPP-02, FR-OPP-05 | 1 |
+
+**`frontend/src/features/organizations/duplicateMatches.test.tsx`** (1)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-PARTY-01 duplicate matches › FR-I18N-01 marks an archived match in the gender of the record in Bulgarian | FR-PARTY-01, FR-I18N-01 | 1 |
+
+**`frontend/src/features/organizations/organizations.test.tsx`** (9)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FR-PARTY-04 organization list › shows organizations with translated industry and keeps sort and filters in the URL | FR-PARTY-04 | 1 |
+| FR-PARTY-04 organization list › searches after typing pauses | FR-PARTY-04 | 1 |
+| FR-PARTY-01 create organization › AC1 warns about possible duplicates before saving, with a link | FR-PARTY-01 | 1 |
+| FR-PARTY-01 create organization › AC1 offers \"Create anyway\" after a 409 and resends with confirm_duplicate | FR-PARTY-01 | 1 |
+| FR-PARTY-01 create organization › validates EIK, VAT, website and country on the client | FR-PARTY-01 | 1 |
+| FR-PARTY-01 create organization › shows the owner picker only to users who may reassign | FR-PARTY-01 | 1 |
+| FR-PARTY-03 organization 360 › shows details, counts, contacts and empty later-phase sections | FR-PARTY-03 | 1 |
+| FR-PARTY-03 organization 360 › FR-AUTH-05 hides edit and archive from a rep who does not own it | FR-PARTY-03, FR-AUTH-05 | 1 |
+| FR-PARTY-03 organization 360 › archives after confirmation | FR-PARTY-03 | 1 |
 
 **`frontend/src/features/profile/mfa.test.tsx`** (6)
 
@@ -2601,68 +2812,17 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FN-02 my sessions › FN-02 lists device, start and last activity, with only the others revocable | — | 1 |
 | FN-02 my sessions › FN-02 names the browser in Bulgarian too | — | 1 |
 
-**`frontend/src/features/opportunities/boardDynamics.test.tsx`** (6)
+**`frontend/src/features/recent/recentlyViewed.test.tsx`** (7)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 the card is in the new column before the server answers, and totals show as updating | FR-OPP-03 | 1 |
-| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 a refused move puts the card back and says why | FR-OPP-03 | 1 |
-| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 Undo in the toast moves the card back with the new version | FR-OPP-03 | 1 |
-| FR-OPP-03 board responds at once (loop 4) › FR-OPP-03 a won card leaves the board at once, without Undo (reopening is FR-OPP-05) | FR-OPP-03, FR-OPP-05 | 1 |
-| FR-OPP-03 moveCard (loop 4) › puts the card first in the target column and keeps the server totals | FR-OPP-03 | 1 |
-| FR-OPP-03 moveCard (loop 4) › removes a won card and ignores an unknown one | FR-OPP-03 | 1 |
-
-**`frontend/src/features/opportunities/boardQuickFilter.test.tsx`** (5)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-OPP-03 board quick filter (loop 6) › FR-OPP-03 typing narrows the cards at once, without asking the server again | FR-OPP-03 | 1 |
-| FR-OPP-03 board quick filter (loop 6) › FR-OPP-03 Needs attention shows only stale deals; Clear filter brings all back | FR-OPP-03 | 1 |
-| FR-OPP-03 board quick filter (loop 6) › FR-OPP-03 the filter comes back from the URL | FR-OPP-03 | 1 |
-| FR-OPP-03 cardMatches and filterBoard (loop 6) › matches every word in the name, organization or owner, in any case | FR-OPP-03 | 1 |
-| FR-OPP-03 cardMatches and filterBoard (loop 6) › keeps the server totals and counts what is shown | FR-OPP-03 | 1 |
-
-**`frontend/src/features/opportunities/opportunities.test.tsx`** (12)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-OPP-04 opportunity list › shows stage, amounts and the stale flag, with filters in the URL | FR-OPP-04 | 1 |
-| FR-OPP-01 create › requires an organization | FR-OPP-01 | 1 |
-| FR-OPP-01 create › creates for a preset organization; empty probability follows the stage | FR-OPP-01 | 1 |
-| FR-OPP-02, 05 opportunity detail › FR-OPP-02 moves to another open stage with the version and shows history | FR-OPP-02 | 1 |
-| FR-OPP-02, 05 opportunity detail › FR-OPP-05 closing as lost needs a loss reason | FR-OPP-02, FR-OPP-05 | 1 |
-| FR-OPP-02, 05 opportunity detail › FR-OPP-05 a closed opportunity is read-only; only a manager sees Reopen | FR-OPP-02, FR-OPP-05 | 1 |
-| FR-OPP-02, 05 opportunity detail › shows the server version after a conflict | FR-OPP-02 | 1 |
-| FR-OPP-03 pipeline board › shows open stages with totals and moves a card with the keyboard alternative | FR-OPP-03 | 1 |
-| FR-OPP-03 pipeline board › dropping on Lost asks for a loss reason; won closes directly | FR-OPP-03 | 1 |
-| FR-OPP-03 pipeline board › FR-OPP-03 AC2 cards the user may not edit cannot be moved | FR-OPP-03, FR-OPP-03 AC2 | 1 |
-| FR-OPP-03 pipeline board › FR-I18N-01 shows Bulgarian stage names | FR-OPP-03, FR-I18N-01 | 1 |
-| FR-OPP-02 / FR-ADM-02 stage administration › deactivates a stage and explains why a used stage cannot be deleted | FR-OPP-02, FR-ADM-02 | 1 |
-
-**`frontend/src/features/opportunities/salesPathUndo.test.tsx`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 the new stage is current before the server answers, and the path waits | FR-OPP-02 | 1 |
-| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 Undo moves back to the stage before with the new version | FR-OPP-02 | 1 |
-| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 the Stage list and Move button offer Undo too | FR-OPP-02 | 1 |
-| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 a refused move puts the path back and says why | FR-OPP-02 | 1 |
-| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-02 a version conflict shows the latest stage from the server | FR-OPP-02 | 1 |
-| FR-OPP-02 sales path answers at once, with Undo (loop 5) › FR-OPP-05 closing as won offers no Undo (reopening is a Manager action) | FR-OPP-02, FR-OPP-05 | 1 |
-
-**`frontend/src/features/organizations/organizations.test.tsx`** (9)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| FR-PARTY-04 organization list › shows organizations with translated industry and keeps sort and filters in the URL | FR-PARTY-04 | 1 |
-| FR-PARTY-04 organization list › searches after typing pauses | FR-PARTY-04 | 1 |
-| FR-PARTY-01 create organization › AC1 warns about possible duplicates before saving, with a link | FR-PARTY-01 | 1 |
-| FR-PARTY-01 create organization › AC1 offers \"Create anyway\" after a 409 and resends with confirm_duplicate | FR-PARTY-01 | 1 |
-| FR-PARTY-01 create organization › validates EIK, VAT, website and country on the client | FR-PARTY-01 | 1 |
-| FR-PARTY-01 create organization › shows the owner picker only to users who may reassign | FR-PARTY-01 | 1 |
-| FR-PARTY-03 organization 360 › shows details, counts, contacts and empty later-phase sections | FR-PARTY-03 | 1 |
-| FR-PARTY-03 organization 360 › FR-AUTH-05 hides edit and archive from a rep who does not own it | FR-PARTY-03, FR-AUTH-05 | 1 |
-| FR-PARTY-03 organization 360 › archives after confirmation | FR-PARTY-03 | 1 |
+| recently viewed records › shows nothing until a record is opened | — | 1 |
+| recently viewed records › lists opened records on the home page, newest first, without duplicates | — | 1 |
+| recently viewed records › keeps only the latest records | — | 1 |
+| recently viewed records › keeps each user’s records apart | — | 1 |
+| recently viewed records › forgets a record that no longer exists | — | 1 |
+| recently viewed records › clears the list on sign-out, so a shared computer shows nothing | — | 1 |
+| recently viewed records › labels record types in Bulgarian | — | 1 |
 
 **`frontend/src/features/reports/exportAccess.test.tsx`** (5)
 
@@ -2699,36 +2859,45 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 \"/\" focuses the box; \"/\" typed in a field stays there; Ctrl+K opens the palette, not the box | FR-PARTY-04 | 1 |
 | FR-PARTY-04 header search type-ahead (loop 4) › FR-PARTY-04 the list closes when the box loses focus | FR-PARTY-04 | 1 |
 
-**`frontend/src/features/leads/leads.test.tsx`** (14)
+**`frontend/src/lib/format.test.ts`** (3)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| FR-LEAD-05 lead list › shows status, score and value, with filters in the URL | FR-LEAD-05 | 1 |
-| FR-LEAD-01 capture › saves with only a title and company name | FR-LEAD-01 | 1 |
-| FR-LEAD-01 capture › validates the amount on the client | FR-LEAD-01 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-03 shows BANT, recomputes the score live and saves with the version | FR-LEAD-02, FR-LEAD-03 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-03 AC1 disables Qualify while a BANT item is unknown | FR-LEAD-02, FR-LEAD-03 AC1 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC1 disqualifying needs a reason | FR-LEAD-02, FR-LEAD-02 AC1 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-02 AC2 shows Reopen to managers only | FR-LEAD-02, FR-LEAD-02 AC2 | 1 |
-| FR-LEAD-02, 03 lead detail › shows the latest version after a conflict | FR-LEAD-02 | 1 |
-| FR-LEAD-02, 03 lead detail › FR-LEAD-06 lets a rep take over another rep's lead | FR-LEAD-02, FR-LEAD-06 | 1 |
-| FR-ADM-02 lead lists administration › switches between the three lists | FR-ADM-02 | 1 |
-| FR-LEAD-04 conversion › offers Convert on a qualified lead | FR-LEAD-04 | 1 |
-| FR-LEAD-04 conversion › shows the opportunity a converted lead became | FR-LEAD-04 | 1 |
-| FR-LEAD-04 conversion › suggests the matching organization and converts in one request | FR-LEAD-04 | 1 |
-| FR-LEAD-04 conversion › asks before creating a duplicate organization | FR-LEAD-04 | 1 |
+| FR-I18N-03 locale formatting in Europe/Sofia time › shows UTC timestamps in Sofia time | FR-I18N-03 | 1 |
+| FR-I18N-03 locale formatting in Europe/Sofia time › formats numbers and EUR amounts per language | FR-I18N-03 | 1 |
+| UX-13 compact money for chart axes › UX-13 %d in %s is %s | — | 1 |
 
-**`frontend/src/features/recent/recentlyViewed.test.tsx`** (7)
+**`frontend/src/lib/locale.test.ts`** (4)
 
 | Test | Requirement | Cases |
 |---|---|---|
-| recently viewed records › shows nothing until a record is opened | — | 1 |
-| recently viewed records › lists opened records on the home page, newest first, without duplicates | — | 1 |
-| recently viewed records › keeps only the latest records | — | 1 |
-| recently viewed records › keeps each user’s records apart | — | 1 |
-| recently viewed records › forgets a record that no longer exists | — | 1 |
-| recently viewed records › clears the list on sign-out, so a shared computer shows nothing | — | 1 |
-| recently viewed records › labels record types in Bulgarian | — | 1 |
+| FR-I18N-01 locale detection › uses a stored choice first | FR-I18N-01 | 1 |
+| FR-I18N-01 locale detection › follows the browser language when nothing is stored | FR-I18N-01 | 1 |
+| FR-I18N-01 locale detection › ignores unsupported stored values | FR-I18N-01 | 1 |
+| FR-I18N-01 locale detection › remembers the chosen language | FR-I18N-01 | 1 |
+
+**`frontend/src/lib/notify.test.tsx`** (5)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| UX-05 feedback › UX-05 maps a backend error code to its translated message | — | 1 |
+| UX-05 feedback › UX-05 falls back to a generic message for unknown codes and network failures | — | 1 |
+| UX-05 feedback › UX-05 maps the code in Bulgarian too | — | 1 |
+| UX-05 feedback › UX-05 shows success messages | — | 1 |
+| UX-05 feedback › UX-05 says when the language could not be kept on the profile | — | 1 |
+
+**`frontend/src/lib/userAgent.test.ts`** (2)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| FN-02 device names › FN-02 %s | — | 1 |
+| FN-02 device names › FN-02 no user agent | — | 1 |
+
+**`frontend/src/lib/zodConfig.test.ts`** (1)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| ASVS 5.2.4 Zod never probes eval, which the CSP forbids | — | 1 |
 
 ### End-to-end (Playwright, composed stack) — 106 test cases
 
@@ -2834,6 +3003,17 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | Leads in en › FR-LEAD-01..03 capture, contact, qualify with BANT; disqualify and reopen (firefox) | FR-LEAD-01 | 1 |
 | Leads in bg › FR-LEAD-01..03 capture, contact, qualify with BANT; disqualify and reopen (firefox) | FR-LEAD-01 | 1 |
 
+**`frontend/e2e/manual.spec.ts`** (6)
+
+| Test | Requirement | Cases |
+|---|---|---|
+| common screens (signed out) (manual) | — | 1 |
+| sales rep (manual) | — | 1 |
+| assistant (manual) | — | 1 |
+| viewer (manual) | — | 1 |
+| sales manager (manual) | — | 1 |
+| admin (manual) | — | 1 |
+
 **`frontend/e2e/opportunities.spec.ts`** (4)
 
 | Test | Requirement | Cases |
@@ -2926,16 +3106,5 @@ _Generated by `python3 scripts/test_inventory.py`; do not edit by hand._
 | visual en › UX-14 pages in en (visual) | — | 1 |
 | visual bg › UX-14 signed-out pages in bg (visual) | — | 1 |
 | visual bg › UX-14 pages in bg (visual) | — | 1 |
-
-**`frontend/e2e/manual.spec.ts`** (6)
-
-| Test | Requirement | Cases |
-|---|---|---|
-| common screens (signed out) (manual) | — | 1 |
-| sales rep (manual) | — | 1 |
-| assistant (manual) | — | 1 |
-| viewer (manual) | — | 1 |
-| sales manager (manual) | — | 1 |
-| admin (manual) | — | 1 |
 
 <!-- inventory:end -->

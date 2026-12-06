@@ -63,7 +63,7 @@ export function LeadsPage() {
           <Link to={`/leads/${lead.id}`} className="font-medium hover:underline">
             {lead.title}
           </Link>
-          {lead.archived_at ? <Badge variant="outline">{t('list.archived')}</Badge> : null}
+          {lead.archived_at ? <Badge variant="outline">{t('list.archivedBadge')}</Badge> : null}
         </span>
       ),
     },

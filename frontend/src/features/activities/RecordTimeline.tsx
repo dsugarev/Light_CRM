@@ -18,6 +18,8 @@ import { TaskCheckbox } from './TaskCheckbox'
 import { useTimeline } from './useTimeline'
 
 const PAGE_SIZE = 20
+/** Record types that are feminine in Bulgarian, for the archived and restored events. */
+const FEMININE = new Set(['opportunity', 'organization'])
 const RECORD_PATHS = {
   lead: '/leads',
   opportunity: '/opportunities',
@@ -186,12 +188,17 @@ function EventEntry({ item, record }: { item: TimelineItem; record: RecordRef })
     case 'reopened':
       text = t('event.reopened', { to: name(data['to_stage']) })
       break
+    case 'archived':
+    case 'restored':
+      // Bulgarian agrees in gender: an opportunity or organization is feminine.
+      text = FEMININE.has(event.entity_type)
+        ? t(`event.${event.type}Feminine`)
+        : t(`event.${event.type}`)
+      break
     case 'created':
     case 'updated':
     case 'converted':
     case 'closed_won':
-    case 'archived':
-    case 'restored':
       text = t(`event.${event.type}`)
       break
     default:

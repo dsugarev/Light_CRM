@@ -71,7 +71,7 @@ export function OpportunitiesPage() {
             {o.name}
           </Link>
           {o.is_stale ? <StaleBadge /> : null}
-          {o.archived_at ? <Badge variant="outline">{t('list.archived')}</Badge> : null}
+          {o.archived_at ? <Badge variant="outline">{t('list.archivedBadge')}</Badge> : null}
         </span>
       ),
     },

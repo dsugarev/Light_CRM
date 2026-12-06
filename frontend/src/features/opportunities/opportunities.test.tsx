@@ -103,6 +103,20 @@ describe('FR-OPP-04 opportunity list', () => {
       expect(requests.at(-1)).toContain('is_stale=true')
     })
   })
+
+  it('marks an archived opportunity as Archived, not with the Show archived label', async () => {
+    signedInAs(REP_ME)
+    server.use(
+      http.get('*/api/v1/opportunities', () =>
+        HttpResponse.json(page([{ ...OPPORTUNITY, archived_at: '2026-12-06T10:00:00Z' }])),
+      ),
+    )
+    await renderApp('/opportunities?archived=1')
+    const table = await screen.findByRole('table', { name: 'Opportunities' })
+    expect(within(table).getByText('Archived')).toBeInTheDocument()
+    expect(within(table).queryByText('Show archived')).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Show archived' })).toBeChecked()
+  })
 })
 
 describe('FR-OPP-01 create', () => {

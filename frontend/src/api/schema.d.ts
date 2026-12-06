@@ -9974,7 +9974,7 @@ export interface operations {
                 subscription_id?: string | null;
                 client_id?: string | null;
                 event_type?: string | null;
-                status?: ("pending" | "retrying" | "succeeded" | "failed") | null;
+                status?: ("pending" | "retrying" | "succeeded" | "failed" | "failing") | null;
                 created_at_from?: string | null;
                 created_at_to?: string | null;
                 page?: number;

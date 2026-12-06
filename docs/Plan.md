@@ -2787,6 +2787,112 @@ Owner request: "make sure that all documentation, manuals and presentations are 
 - **Already aligned:** the two user guides (the Bulgarian one matches the English one and the Bulgarian screen labels); the integration guide and Postman collection.
 - **Open:** the manual screenshots are from 2026-11-22 except the two board images. Admin screenshots that show the menu lack **System status**. Retaking them needs `MANUAL_PASSWORD` (`pnpm manual:screenshots`), then `scripts/build-manual-pdfs.sh`.
 
+## Manual screenshots retaken (2026-12-06)
+
+Closes the open item of the documentation alignment: all manual screenshots were retaken on the local stack and the four PDFs rebuilt. A review of the first retake found five problems, all fixed.
+- **Sign-in:** the four manual users' password had not been changed as planned. It was set on the local stack only, by writing the hash straight into the database at the owner's choice, so it has no audit entry. The failed attempts had locked the accounts; the same update cleared the locks. `docs/users.md` (not in git) has the new password.
+- **Audit entry screenshot** (`frontend/e2e/manual.spec.ts`): sign-ins from screenshot and test runs pushed the sample "Closed as won" entry off the first page, so the step timed out. The script now finds the sample opportunity's id and opens the log filtered to it:
+
+  ```ts
+  const won = await recordLink(page, '/opportunities', 'Mobile fleet for Sunrise Foods')
+  const wonId = /\/opportunities\/([0-9a-f-]{36})$/.exec(won)?.[1]
+  if (!wonId) throw new Error(`no opportunity id in "${won}"`)
+  // ...
+  await open(page, `/admin/audit-log?action=opportunity.closed_won&entity_id=${wonId}`)
+  ```
+
+  Filtering by the action alone would open the newest closed-won entry, which is a test run's after `opportunities.spec.ts` or `reports.spec.ts` has run.
+- **Sample data changed through the app** (each change is audited):
+  - *Fibre for Sunrise Foods HQ* had been moved to Solution & Proposal earlier on 2026-12-06. It is back in Qualification, as the manuals describe. Its timeline now also shows the two stage changes, and the Sales Rep caption says so.
+  - New archived lead *SD-WAN for Harbour Logistics*, so the **Show archived** figure has an archived lead in it.
+  - New client *ERP (sample)*, with no API key. A webhook to the allowlisted, unreachable `hooks.example.test` produced Waiting, Retrying and Failed deliveries for the delivery log figure. The subscription was then deleted, together with its deliveries, so that the failing-deliveries banner doesn't stay on the stack's admin pages for 72 hours. The other admin images are from the retake before the subscription existed. `docs/manual/README.md` lists the steps.
+- **Captions:** Integrations, delivery log, archived leads and the opportunity timeline.
+- **Product defect found in the screenshots, fixed:** in the leads and opportunities lists, an archived row's badge read **Show archived**, because the badge and the checkbox used the same key, `list.archived`. The badge now has its own key:
+
+  ```tsx
+  {lead.archived_at ? <Badge variant="outline">{t('list.archivedBadge')}</Badge> : null}
+  ```
+
+  The new key `list.archivedBadge` reads "Archived" in both namespaces, "Архивиран" for a lead and "Архивирана" for an opportunity. The **Show archived** figure was retaken. No release notes entry yet: the next tag adds one.
+- **Second review of the branch, fixed:**
+  - **Contacts in Bulgarian:** the contacts list and the contact page used the organization's archived strings, which are feminine ("Архивирана"). They now have their own keys, `contacts.archivedBadge` and `contact.detail.archivedOn` ("Архивиран", "Архивиран на {{date}}").
+  - **Integrations figures:** the admin journey now checks for the failing-deliveries banner. Without it, it takes every other admin image and keeps the two Integrations images, instead of overwriting them with an empty log that contradicts the captions. With it, it takes only those two. It prints which case applied. (The first version checked once whether the banner was visible; the third review replaced that check with the `integration-clients` response, below.)
+
+    A failed test event alone does not raise the banner; a retrying business event does. `docs/manual/README.md` has the steps.
+  - **Audit entry:** the opportunity id is taken with a pattern, and the run stops if it is missing, instead of silently dropping the filter.
+  - **Test inventory:** `scripts/test_inventory.py` sorts files by path. Test runners list files in no stable order, so each regeneration reshuffled the table. The first sorted run reorders it once.
+  - **Not changed:** the manual users' password was written to the database without an audit entry (above). It was the owner's choice for the local stack. Doing this in future needs the app (an Admin reset link) or a new audited CLI command, which would first need an entry in the architecture document.
+- **Third review of the branch, fixed:**
+  - **More Bulgarian gender agreement:**
+    - the duplicate warning on the contact form now marks an archived contact "архивиран" (`duplicates.archivedContact`);
+    - the timeline's archived and restored events agree with the record: "Архивирана" and "Възстановена" for an opportunity or organization (`event.archivedFeminine`, `event.restoredFeminine`), the masculine forms for a lead or contact.
+  - **Plural forms in the failing-deliveries banner:** it read "1 failing deliveries, 0 suspended subscriptions". The counts now use i18next plurals (`alert.failing_one`/`_other`, `alert.suspended_one`/`_other`) inside `alert.text`, in en and bg. The existing banner test expected "1 suspended subscriptions"; it now expects the singular. The two Integrations figures were retaken with the new wording.
+  - **The admin screenshot journey decides from data:** it reads the `integration-clients` response behind the banner instead of checking once whether the banner has rendered, so a slow response can't send it down the wrong path:
+
+    ```ts
+    const health = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/v1/integration-clients',
+    )
+    // ... after the page has loaded (fifth review: stop on an error status, don't wait for a success)
+    const response = await health
+    if (!response.ok()) {
+      throw new Error(`GET /api/v1/integration-clients answered ${String(response.status())}`)
+    }
+    ```
+  - **This entry's excerpt** of the audit-entry step now matches the code.
+- **Fourth review of the branch, fixed:** `docs/manual/README.md` lists the two settings the Integrations retake needs (`WEBHOOK_ALLOWED_HOSTS` and an active *ERP (sample)*). The second review's out-of-date excerpt was replaced with a note. Not changed: the unaudited password change (owner's decision, above). One finding did not hold up: the new list tests carry their requirement IDs through their `describe` blocks, as the inventory shows.
+- **Fifth review of the branch, fixed:**
+  - **Banner link:** "Open the delivery log" went to the Retrying filter, but the banner also counts deliveries that failed in the last 24 hours and suspended subscriptions, so the list could be empty. It now opens the whole delivery log.
+  - **More counts with plural forms:** the client list and client page ("1 requests, 1 errors") and the import rollback report ("1 архивирани" in Bulgarian) now use `_one`/`_other` keys: `count.requests`, `count.errors`, `rollback.archived`, `rollback.reverted`, `rollback.kept`. The existing client list test expected "12 requests, 1 errors"; it now expects "1 error".
+  - **Screenshot run on an error response:** the admin journey matches the `integration-clients` response whatever its status and stops with the status code, instead of waiting 3 minutes for a successful one.
+  - **Not changed:** the unaudited password change (owner's decision, above).
+- **Sixth review of the branch, fixed:**
+  - **Subscription card counts:** "1 доставени, 1 неуспешни, 1 чакащи" now uses singular forms ("1 доставена, 1 неуспешна, 1 чакаща") through `webhooks.count.*` plural keys.
+  - **Rollback results per row:** organizations and opportunities rows read "Архивирана", "Възстановена" and "Запазена: …" (`rollback.resultFeminine.*`); contacts and leads keep the masculine forms.
+  - **This entry's `waitForResponse` excerpt** now matches the fifth review's code.
+  - **A `failing` filter for the delivery log (owner's choice).** The banner's link had either opened Retrying only (empty once deliveries finally failed) or the whole log (failures buried among deliveries). Additive API change, specified first in `docs/05-api-specification.md`: `GET /webhook-deliveries?status=failing` lists what the alert counts. The repository now has one definition for both:
+
+    ```python
+    def failing_delivery(since: datetime) -> ColumnElement[bool]:
+        return and_(
+            OutboxEvent.event_type != "ping",
+            or_(
+                WebhookDelivery.status == "retrying",
+                and_(WebhookDelivery.status == "failed", _failed_since(since)),
+            ),
+        )
+    ```
+
+    The alert counts (`webhook_figures`, `webhook_totals`) and the filter use it. The query parameter takes `DeliveryStatusFilter` (the four statuses or `failing`); the response's `status` is unchanged. OpenAPI snapshot and frontend types regenerated (one enum value added). The delivery log offers **Failing (retrying, or failed in the last 24 hours)**, and the banner links to `?status=failing`. Admin manual and operations guide updated.
+- **Seventh review of the branch, fixed:**
+  - **Rollback summary gender:** an organizations or opportunities rollback read "1 архивиран" while its rows read "Архивирана". The summary now uses `rollback.{archived,reverted,kept}Feminine_one/_other` for those types. The test from the fifth review expected the masculine form for an organizations batch; it now expects "1 архивирана", and a new contacts case keeps the masculine.
+  - **Links follow what is failing:** the banner links to `?status=failing` when deliveries are failing, otherwise to the Integrations page ("Open Integrations"), because a suspension older than 24 hours leaves the failing list empty. The System status card links to `?status=failing` when it counts failing deliveries.
+  - **One window:** `repository.FAILING_WINDOW` (24 hours) is used by the alert counts (`service.py`) and the `failing` filter (`webhooks.py`); the per-client usage figures keep their own 24 hours.
+  - **Generated filter type:** `DeliveryStatusFilter` comes from `paths['/api/v1/webhook-deliveries']['get']['parameters']['query']['status']` instead of a hand-written union.
+  - **"Not delivered" on the subscription card:** its count (deliveries created in the last 24 hours that are retrying or failed, test events included) is a different figure from the alert's "failing", so it is now labelled "not delivered" ("недоставена/недоставени").
+- **Eighth review of the branch, fixed:**
+  - **Bulgarian import journey (Playwright):** `e2e/imports.spec.ts` looked for "Архивиран" after rolling back an organizations import, which now reads "Архивирана". The expected text is updated. This review caught it; the journey was not run in this session (the local database has no E2E accounts since the presentation cleanup).
+  - **A link per kind of problem:** with failing deliveries, the banner and the System status card link to the Failing filter; with suspended subscriptions, they also link to Integrations. Both links show when both apply.
+  - **Client list badges:** a client with only suspended subscriptions showed a red "0 failing". It now shows "1 suspended" ("1 спрян"), and a client with both shows both badges.
+  - **Wording:** the subscription card counts deliveries *created* in the last 24 hours; the code comment, this log and the Admin manual now say so.
+- **Ninth review of the branch, fixed:**
+  - **Banner names only real problems:** it no longer says "0 suspended subscriptions" or "0 failing deliveries". With only a suspension, its title is "Webhook subscriptions are suspended" ("Абонаменти за уебхукове са спрени"). New keys `alert.titleSuspended` and `alert.textOne`. The two Integrations screenshots are retaken and the Admin PDF rebuilt.
+  - **Screenshot journey:** it now decides on failing deliveries only, and stops with a clear error when a subscription is suspended but nothing is failing (that banner would spoil the other figures).
+  - **Layering:** the 24-hour window and the exclusion of test events are business rules (FR-INT-08), so they moved from `repository.py` to `service.py`; the repository's query takes them as parameters.
+
+    ```python
+    # backend/app/modules/integration/service.py
+    FAILING_WINDOW = timedelta(hours=24)
+    NOT_ALERTS: tuple[str, ...] = ("ping",)
+    ...
+    failing, suspended = await repository.webhook_totals(
+        ctx.session, ctx.now - FAILING_WINDOW, NOT_ALERTS
+    )
+    ```
+  - **Admin manual, System status:** the Webhooks item names both links, and section 10.2 says "failing deliveries and suspended subscriptions".
+- **Pull request:** PR #46 had merged before the review rounds, so this work (reviews 2–9 and the alignment below) goes in PR #47 from `fix/webhook-alerts-and-bg-labels`.
+- **Documentation alignment for the branch:** release notes get an "Unreleased" section for the branch (Failing filter, banner and badges, not-delivered label, rollback plurals, Bulgarian gender agreement, the additive `failing` API value); acceptance check 37 covers the banner links and the suspension-only title; the operations guide's "Webhooks failing" row names both links; the Admin manual says how to resume a suspended subscription (Admin PDF rebuilt). The rest was checked and already current: API specification and OpenAPI snapshot, integration guide (clients cannot read the delivery log), user guides, the introduction deck and presenter notes, accessibility record, ASVS checklist.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

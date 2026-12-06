@@ -39,6 +39,8 @@ EVENT_TYPES = (
 )  # fmt: skip
 _EVENT_PATTERNS = frozenset({"*", *EVENT_TYPES, *(f"{t.split('.')[0]}.*" for t in EVENT_TYPES)})
 DeliveryStatus = Literal["pending", "retrying", "succeeded", "failed"]
+# The delivery log filter: a status, or "failing" (what the failing-deliveries alert counts).
+DeliveryStatusFilter = Literal["pending", "retrying", "succeeded", "failed", "failing"]
 
 
 def _cidr(value: str) -> str:

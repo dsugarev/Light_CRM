@@ -66,7 +66,7 @@ export function ContactsPage() {
           <Link to={`/contacts/${c.id}`} className="font-medium hover:underline">
             {c.full_name}
           </Link>
-          {c.archived_at ? <Badge variant="outline">{t('organizations.archived')}</Badge> : null}
+          {c.archived_at ? <Badge variant="outline">{t('contacts.archivedBadge')}</Badge> : null}
         </span>
       ),
     },
@@ -384,7 +384,7 @@ export function ContactPage() {
           <div className="flex flex-wrap items-center gap-2">
             {c.archived_at ? (
               <Badge variant="outline">
-                {t('organization.detail.archivedOn', { date: formatDate(c.archived_at, locale) })}
+                {t('contact.detail.archivedOn', { date: formatDate(c.archived_at, locale) })}
               </Badge>
             ) : null}
             {c.anonymized_at ? (

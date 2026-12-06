@@ -79,6 +79,7 @@ Added after the Release 1 sign-off (see `docs/release-notes.md`). The automated 
 | 34 | As an Admin, **System status** shows the database, the background worker, webhook problems and the version; with the `worker` service stopped and then a record changed, the worker shows **Behind** after 2 minutes and **Stopped** after 10, and **Working** again once it is started (v1.3) | C-05 | | Try on staging |
 | 35 | On **Users**, the **Locked** status lists an account after five wrong passwords; **Active** no longer lists it (v1.4) | C-09 | | |
 | 36 | A webhook delivery that keeps failing shows on **Integrations**, in the banner and on **System status** until 24 hours after it gives up (v1.4) | FR-INT-08 | | With check 18 |
+| 37 | With a failing delivery, the banner's **Open the delivery log** shows only failing deliveries (**Failing** filter); with a suspended subscription alone, the banner reads **Webhook subscriptions are suspended**, **Open Integrations** leads to the client's **suspended** badge, and no "0 failing" count shows anywhere (unreleased) | FR-INT-08 | | With checks 18 and 36 |
 
 ## Open questions (requirements section 8)
 

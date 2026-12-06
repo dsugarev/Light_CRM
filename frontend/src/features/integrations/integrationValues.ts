@@ -1,4 +1,5 @@
 import type { Schemas } from '@/api/client'
+import type { paths } from '@/api/schema'
 
 export type IntegrationClient = Schemas['IntegrationClientOut']
 export type ApiKey = Schemas['ApiKeyOut']
@@ -35,6 +36,10 @@ export const DEFAULT_RATE_LIMIT = 300
 export type Subscription = Schemas['WebhookSubscriptionOut']
 export type Delivery = Schemas['WebhookDeliveryOut']
 export type DeliveryStatus = Delivery['status']
+/** The delivery log's status filter: a status, or `failing` (generated from GET /webhook-deliveries). */
+export type DeliveryStatusFilter = NonNullable<
+  NonNullable<paths['/api/v1/webhook-deliveries']['get']['parameters']['query']>['status']
+>
 
 /** Event types a subscription can choose (API spec 19.6); "*" means all of them. */
 export const EVENT_TYPES = [

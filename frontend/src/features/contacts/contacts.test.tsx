@@ -121,6 +121,20 @@ describe('FR-PARTY-02 contacts', () => {
     )
     expect(screen.getByText('Owner: Boris Rep (follows the organization)')).toBeInTheDocument()
   })
+
+  it('FR-I18N-01 labels an archived contact in the masculine form in Bulgarian', async () => {
+    signedInAs({ ...REP_ME, locale: 'bg' })
+    const archived = { ...CONTACT, archived_at: '2026-12-06T10:00:00Z' }
+    server.use(
+      http.get('*/api/v1/contacts', () => HttpResponse.json(page([archived]))),
+      http.get(`*/api/v1/contacts/${CONTACT.id}`, () => HttpResponse.json(archived)),
+    )
+    await renderApp('/contacts?archived=1')
+    const table = await screen.findByRole('table', { name: 'Контакти' })
+    expect(within(table).getByText('Архивиран')).toBeInTheDocument()
+    await userEvent.click(within(table).getByRole('link', { name: 'Мария Иванова' }))
+    expect(await screen.findByText(/^Архивиран на /)).toBeInTheDocument()
+  })
 })
 
 describe('FR-ADM-02 reference list administration', () => {

@@ -86,6 +86,12 @@ async function signInAs(page: Page, role: Role) {
   await expect(page.getByRole('heading', { name: /^Welcome, / })).toBeVisible({ timeout: 20_000 })
 }
 
+/** A line in the run's output, for choices the maintainer should know about. */
+function note(text: string) {
+  test.info().annotations.push({ type: 'note', description: text })
+  console.log(`[manual] ${text}`)
+}
+
 /** Open a page and wait until it has settled (data loaded, entry animation over). */
 async function open(page: Page, path: string) {
   await page.goto(path)
@@ -271,6 +277,40 @@ test('sales manager', async ({ page }) => {
 
 test('admin', async ({ page }) => {
   await signInAs(page, 'admin')
+  // The two Integrations figures need failing sample deliveries, which also put a warning
+  // banner on every administration page. So a run takes either those two (deliveries
+  // present) or all the others (none), never a mix (docs/manual/README.md).
+  // Decide from the data behind the banner, not from whether it has rendered yet.
+  const health = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/v1/integration-clients',
+  )
+  await open(page, '/admin/integrations/deliveries')
+  const response = await health
+  if (!response.ok()) {
+    throw new Error(`GET /api/v1/integration-clients answered ${String(response.status())}`)
+  }
+  const clients = (await response.json()) as {
+    webhooks: { failing_deliveries: number; suspended_subscriptions: number }
+  }[]
+  const failing = clients.some((c) => c.webhooks.failing_deliveries > 0)
+  const suspended = clients.some((c) => c.webhooks.suspended_subscriptions > 0)
+  // A suspended subscription alone also raises the banner, with another title, and would
+  // spoil every other figure without giving the failing deliveries the two need.
+  if (suspended && !failing) {
+    throw new Error(
+      'A webhook subscription is suspended but no delivery is failing: resume or delete it, ' +
+        'or follow docs/manual/README.md to retake the Integrations figures',
+    )
+  }
+  if (failing) {
+    await expect(page.getByText('Webhook deliveries are failing')).toBeVisible()
+    note('Failing sample deliveries: took only admin/integrations and admin/deliveries')
+    await shot(page, 'admin/deliveries')
+    await open(page, '/admin/integrations')
+    await shot(page, 'admin/integrations')
+    return
+  }
+  note('No failing sample deliveries: kept admin/integrations and admin/deliveries as they were')
   await open(page, '/')
   await shot(page, 'admin/home')
   await part(page.locator('#app-sidebar'), 'admin/sidebar')
@@ -287,8 +327,14 @@ test('admin', async ({ page }) => {
   await shot(page, 'admin/reference-lists')
   await open(page, '/admin/stages')
   await shot(page, 'admin/stages')
+  const won = await recordLink(page, '/opportunities', 'Mobile fleet for Sunrise Foods')
+  const wonId = /\/opportunities\/([0-9a-f-]{36})$/.exec(won)?.[1]
+  if (!wonId) throw new Error(`no opportunity id in "${won}"`)
   await open(page, '/admin/audit-log')
   await shot(page, 'admin/audit-log')
+  // Filter to the sample record's own entry: sign-ins push it off page 1, and test runs
+  // close other opportunities as won.
+  await open(page, `/admin/audit-log?action=opportunity.closed_won&entity_id=${wonId}`)
   await page
     .locator('tbody tr', { hasText: 'Closed as won' })
     .first()
@@ -297,10 +343,6 @@ test('admin', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(600)
   await shot(page, 'admin/audit-entry')
-  await open(page, '/admin/integrations')
-  await shot(page, 'admin/integrations')
-  await open(page, '/admin/integrations/deliveries')
-  await shot(page, 'admin/deliveries')
   await open(page, '/admin/imports')
   await shot(page, 'admin/imports')
   const contact = await recordLink(page, '/contacts', 'Petar Nikolov')

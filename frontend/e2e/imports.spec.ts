@@ -36,7 +36,7 @@ const UI = {
     confirm: 'Потвърди',
     imported: 'Импортиран',
     rolledBack: 'Отменен',
-    archived: 'Архивиран',
+    archived: 'Архивирана', // the rows are organizations, feminine in Bulgarian
   },
 } as const
 

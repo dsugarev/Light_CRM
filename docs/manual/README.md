@@ -71,8 +71,21 @@ The screenshots are taken from a running stack, signed in as four fictional user
 Elena's sample records:
 - the organization *Sunrise Foods OOD*, with the contact *Petar Nikolov*;
 - the opportunities *Fibre for Sunrise Foods HQ* (Qualification), *Cloud PBX for Sunrise Foods* (Prospecting) and *Mobile fleet for Sunrise Foods* (Closed Won);
-- the leads *SD-WAN for 12 branches* (New) and *Managed Wi-Fi for Blue Coast Resorts* (Qualified, BANT filled);
+- the leads *SD-WAN for 12 branches* (New), *Managed Wi-Fi for Blue Coast Resorts* (Qualified, BANT filled) and *SD-WAN for Harbour Logistics* (New, archived; shown by **Show archived**);
 - a call and two tasks.
+
+Nadia's sample integration client *ERP (sample)* (system ERP, scopes `organizations:read`, `opportunities:read`, `leads:read`) has no API key. The two Integrations screenshots (`admin/integrations.png`, `admin/deliveries.png`) need failing deliveries, which also put a warning banner on every administration page.
+
+The admin journey checks for failing deliveries. Without them (the usual case), it takes every other `admin/` image and keeps the two Integrations images as they are. With them, it takes only those two. The run prints which case applied. A suspended subscription without failing deliveries stops the run with an error: resume or delete it first. To retake the Integrations images:
+
+Before you start, check two settings:
+- `WEBHOOK_ALLOWED_HOSTS=hooks.example.test` in the stack's `.env`. It is empty by default, which turns webhooks off; restart the stack after changing it.
+- *ERP (sample)* is **Active**. New clients start inactive, and an inactive client receives only test events, so no business delivery would ever fail.
+
+1. Under **Webhooks** of *ERP (sample)*, subscribe `https://hooks.example.test/light-crm` (allowed by the setting above, and never answers) to `lead.*` and `opportunity.*`, and select **Send test event**. A failed test event alone does not raise the banner.
+2. Restore *SD-WAN for Harbour Logistics* as Georgi and archive it again as Elena, to produce `lead.updated` events. Wait until the delivery log shows one as **Retrying**.
+3. Run the screenshots (`manual.spec.ts`, the admin journey is enough).
+4. **Delete the subscription.** Its deliveries are deleted with it. Otherwise they keep retrying for 72 hours and the banner stays on the stack's administration pages, including in Playwright runs.
 
 Create the users with **Users → New user** and the records through the screens, on a **local or staging stack, never in production**. Then run:
 

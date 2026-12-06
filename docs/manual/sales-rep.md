@@ -352,7 +352,7 @@ A moved card goes to its new column at once and is highlighted for a moment; the
 4. For a **Task**, set **Due** and **Assigned to** (you, or a colleague). The buttons **Today 17:00**, **Tomorrow 09:00** and **In a week** under **Due** fill it in one click.
 5. Select **Log activity** (or **Create task**).
 
-![The timeline with the Log activity form open: type, subject, details, date and time; below it a call, a task and the creation event.](images/rep/log-activity.png)
+![The timeline with the Log activity form open: type, subject, details, date and time; below it two stage changes, a call, a task and the creation event.](images/rep/log-activity.png)
 *Figure 23. Logging a call on the timeline.*
 
 The **timeline** lists the record's activities together with system events (created, owner changed, stage changed, converted), newest first.

@@ -53,7 +53,13 @@ from app.modules.integration.schemas import (
     WebhookSubscriptionOut,
     WebhookSubscriptionUpdate,
 )
-from app.modules.integration.service import RESOURCE_OF, Context, record_references
+from app.modules.integration.service import (
+    FAILING_WINDOW,
+    NOT_ALERTS,
+    RESOURCE_OF,
+    Context,
+    record_references,
+)
 from app.modules.party import service as party
 from app.modules.sales import service as sales
 
@@ -703,7 +709,7 @@ class DeliveryFilters:
     created_to: datetime | None = None
 
 
-def _conditions(filters: DeliveryFilters) -> list[ColumnElement[bool]]:
+def _conditions(filters: DeliveryFilters, now: datetime) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = []
     if filters.subscription_id is not None:
         conditions.append(WebhookDelivery.subscription_id == filters.subscription_id)
@@ -711,7 +717,9 @@ def _conditions(filters: DeliveryFilters) -> list[ColumnElement[bool]]:
         conditions.append(WebhookSubscription.client_id == filters.client_id)
     if filters.event_type is not None:
         conditions.append(OutboxEvent.event_type == filters.event_type)
-    if filters.status is not None:
+    if filters.status == "failing":
+        conditions.append(repository.failing_delivery(now - FAILING_WINDOW, NOT_ALERTS))
+    elif filters.status is not None:
         conditions.append(WebhookDelivery.status == filters.status)
     if filters.created_from is not None:
         conditions.append(WebhookDelivery.created_at >= filters.created_from)
@@ -724,7 +732,7 @@ async def list_deliveries(
     ctx: Context, filters: DeliveryFilters, page: int, page_size: int
 ) -> WebhookDeliveryPage:
     rows, total = await repository.list_deliveries(
-        ctx.session, _conditions(filters), (page - 1) * page_size, page_size
+        ctx.session, _conditions(filters, ctx.now), (page - 1) * page_size, page_size
     )
     return WebhookDeliveryPage(
         items=[_delivery(*row) for row in rows], total=total, page=page, page_size=page_size

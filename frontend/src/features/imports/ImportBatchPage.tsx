@@ -38,6 +38,8 @@ const PAGE_SIZE = 50
 const IGNORE = ''
 const WITH_DUPLICATES = new Set(['organizations', 'contacts'])
 const RESULTS = ['archived', 'reverted', 'changed_since_import', 'blocked'] as const
+/** Record types that are feminine in Bulgarian, for the rollback result of each row. */
+const FEMININE = new Set(['organizations', 'opportunities'])
 
 /** `blocked:<code>` and future values fall back to "blocked". */
 function resultKey(result: string): (typeof RESULTS)[number] {
@@ -379,7 +381,11 @@ function Preview({ batch }: { batch: ImportBatch }) {
                         <div>{t('preview.matches', { name: row.match.name })}</div>
                       ) : null}
                       {row.rollback_result ? (
-                        <div>{t(`rollback.result.${resultKey(row.rollback_result)}`)}</div>
+                        <div>
+                          {FEMININE.has(batch.entity_type)
+                            ? t(`rollback.resultFeminine.${resultKey(row.rollback_result)}`)
+                            : t(`rollback.result.${resultKey(row.rollback_result)}`)}
+                        </div>
                       ) : null}
                     </TableCell>
                   </TableRow>
@@ -402,6 +408,8 @@ function Preview({ batch }: { batch: ImportBatch }) {
 }
 
 function RollbackCard({ batch }: { batch: ImportBatch }) {
+  // Bulgarian agrees in gender in the singular: an organization or opportunity is feminine.
+  const gender = FEMININE.has(batch.entity_type) ? 'Feminine' : ''
   const { t } = useTranslation('imports')
   const { data: me } = useMe()
   const [report, setReport] = useState<Schemas['RollbackReport'] | null>(null)
@@ -429,9 +437,9 @@ function RollbackCard({ batch }: { batch: ImportBatch }) {
         {report ? (
           <p className="text-sm">
             {t('rollback.done', {
-              archived: report.archived,
-              reverted: report.reverted,
-              kept: report.kept.length,
+              archived: t(`rollback.archived${gender}`, { count: report.archived }),
+              reverted: t(`rollback.reverted${gender}`, { count: report.reverted }),
+              kept: t(`rollback.kept${gender}`, { count: report.kept.length }),
             })}
           </p>
         ) : null}

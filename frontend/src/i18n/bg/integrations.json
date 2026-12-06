@@ -10,7 +10,7 @@
     "status": "Състояние",
     "keys": "Активни ключове",
     "usage": "Последните 24 часа",
-    "usageValue": "{{requests}} заявки, {{errors}} грешки",
+    "usageValue": "{{requests}}, {{errors}}",
     "lastUsed": "Последно използван",
     "never": "Никога",
     "none": "Все още няма клиенти за интеграция.",
@@ -18,7 +18,9 @@
     "webhooksCount_one": "{{count}} абонамент",
     "webhooksCount_other": "{{count}} абонамента",
     "webhooksFailing_one": "{{count}} неуспешна",
-    "webhooksFailing_other": "{{count}} неуспешни"
+    "webhooksFailing_other": "{{count}} неуспешни",
+    "webhooksSuspended_one": "{{count}} спрян",
+    "webhooksSuspended_other": "{{count}} спрени"
   },
   "new": {
     "title": "Нов клиент за интеграция",
@@ -45,7 +47,7 @@
     "activate": "Активирай",
     "deactivate": "Деактивирай",
     "confirmDeactivate": "Да се деактивира ли {{name}}? Всички негови заявки ще бъдат отказвани.",
-    "usage": "Последните 24 часа: {{requests}} заявки, {{errors}} грешки. Последно използван: {{lastUsed}}."
+    "usage": "Последните 24 часа: {{requests}}, {{errors}}. Последно използван: {{lastUsed}}."
   },
   "keys": {
     "title": "API ключове",
@@ -101,7 +103,7 @@
     "secretOnceText": "Ключът се показва само сега. Получаващата система го използва, за да проверява подписа на всяка доставка.",
     "suspended": "Спрян",
     "suspendedText": "Спрян на {{at}} след 72 часа неуспешни доставки. Оправете получателя, изпратете тестово събитие и го пуснете отново.",
-    "counts": "Последните 24 часа: {{succeeded}} доставени, {{failing}} неуспешни, {{pending}} чакащи",
+    "counts": "Последните 24 часа: {{succeeded}}, {{notDelivered}}, {{pending}}",
     "previousSecret": "предишният ключ е валиден до {{until}}",
     "test": "Изпрати тестово събитие",
     "testQueued": "Тестовото събитие е на опашката.",
@@ -111,12 +113,21 @@
     "confirmRotate": "Да се създаде ли нов ключ за подпис? Текущият продължава да подписва доставките още 24 часа, за да може получателят да премине към новия.",
     "remove": "Премахни",
     "confirmRemove": "Да се премахне ли абонаментът към {{url}} и журналът му?",
-    "removed": "Абонаментът е премахнат."
+    "removed": "Абонаментът е премахнат.",
+    "count": {
+      "succeeded_one": "{{count}} доставена",
+      "succeeded_other": "{{count}} доставени",
+      "notDelivered_one": "{{count}} недоставена",
+      "notDelivered_other": "{{count}} недоставени",
+      "pending_one": "{{count}} чакаща",
+      "pending_other": "{{count}} чакащи"
+    }
   },
   "deliveries": {
     "title": "Доставки на уебхукове",
     "client": "Клиент",
     "any": "Всички",
+    "failing": "Проблемни (нов опит или неуспешни през последните 24 часа)",
     "statusLabel": "Състояние",
     "status": {
       "pending": "Чака",
@@ -152,7 +163,20 @@
   },
   "alert": {
     "title": "Доставките на уебхукове не успяват",
-    "text": "{{failing}} неуспешни доставки, {{suspended}} спрени абонамента.",
-    "link": "Отвори журнала на доставките"
+    "titleSuspended": "Абонаменти за уебхукове са спрени",
+    "text": "{{failing}}, {{suspended}}.",
+    "textOne": "{{part}}.",
+    "link": "Отвори журнала на доставките",
+    "linkIntegrations": "Отвори интеграциите",
+    "failing_one": "{{count}} неуспешна доставка",
+    "failing_other": "{{count}} неуспешни доставки",
+    "suspended_one": "{{count}} спрян абонамент",
+    "suspended_other": "{{count}} спрени абонамента"
+  },
+  "count": {
+    "requests_one": "{{count}} заявка",
+    "requests_other": "{{count}} заявки",
+    "errors_one": "{{count}} грешка",
+    "errors_other": "{{count}} грешки"
   }
 }
