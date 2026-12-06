@@ -289,6 +289,8 @@ test('admin', async ({ page }) => {
   await shot(page, 'admin/stages')
   await open(page, '/admin/audit-log')
   await shot(page, 'admin/audit-log')
+  // Filter to the sample entry: sign-ins from screenshot and test runs push it off page 1.
+  await open(page, '/admin/audit-log?action=opportunity.closed_won')
   await page
     .locator('tbody tr', { hasText: 'Closed as won' })
     .first()
