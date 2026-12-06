@@ -26,11 +26,12 @@ import { useTrackRecent } from '@/features/recent/useRecentRecords'
 import { detailListClass } from '@/components/detailList'
 
 import { CloseForm } from './CloseForm'
-import { stageName, type Opportunity } from './opportunityValues'
+import { stageName, toStageSummary, type Opportunity } from './opportunityValues'
 import { StageBadge, StaleBadge } from './StageBadge'
 import { StagePath } from './StagePath'
 import { useOpportunityMutation } from './useOpportunityMutation'
 import { usePipeline } from './usePipeline'
+import { useUndoMove } from './useUndoMove'
 
 export function OpportunityPage() {
   const { opportunityId = '' } = useParams()
@@ -170,7 +171,9 @@ function OpportunityActions({ opportunity: o }: { opportunity: Opportunity }) {
   const path = { params: { path: { opp_id: o.id } } }
   const stageMessage = (updated: Opportunity) =>
     t('toasts.stageChanged', { stage: stageName(updated.stage, locale) })
+  const undoMove = useUndoMove()
 
+  // Loop 5: the path and the badge show the new stage at once; Undo in the toast moves back.
   const move = useOpportunityMutation(
     o.id,
     (stageId: string) =>
@@ -181,6 +184,13 @@ function OpportunityActions({ opportunity: o }: { opportunity: Opportunity }) {
         }),
       ),
     stageMessage,
+    {
+      optimistic: (current, stageId) => {
+        const stage = openStages.find((s) => s.id === stageId)
+        return stage ? { ...current, stage: toStageSummary(stage) } : current
+      },
+      action: undoMove,
+    },
   )
   const reopen = useOpportunityMutation(
     o.id,

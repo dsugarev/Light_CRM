@@ -90,3 +90,15 @@ export function opportunityPayload(values: OpportunityValues) {
     description: blank(values.description),
   }
 }
+
+/** The summary of a pipeline stage, as an opportunity carries it. */
+export function toStageSummary(stage: Stage): StageSummary {
+  return {
+    id: stage.id,
+    name_en: stage.name_en,
+    name_bg: stage.name_bg,
+    stage_type: stage.stage_type,
+    position: stage.position,
+    default_probability: stage.default_probability,
+  }
+}

@@ -2665,6 +2665,23 @@ if for_update:
     statement = statement.execution_options(populate_existing=True)
 ```
 
+## CRM UI loop 5 — Undo on the sales path (2026-12-05)
+
+Recorded in [`docs/loop_result.md`](loop_result.md) (section "Loop 5"). Frontend only, with no API change.
+- On the opportunity page, a stage move from the path or the Stage list shows at once, through an optional `optimistic` update in `useOpportunityMutation`. The controls wait for the answer, and a failure restores the stage.
+- The toast offers **Undo** between open stages (`useUndoMove`). It sends the reverse move with the returned version and works after the page has re-rendered.
+
+```ts
+// features/opportunities/OpportunityPage.tsx
+{
+  optimistic: (current, stageId) => {
+    const stage = openStages.find((s) => s.id === stageId)
+    return stage ? { ...current, stage: toStageSummary(stage) } : current
+  },
+  action: undoMove,
+}
+```
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.
