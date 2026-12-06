@@ -12,6 +12,7 @@
     "mine": "Моите",
     "staleOnly": "Изискват внимание",
     "archived": "Покажи архивираните",
+    "archivedBadge": "Архивирана",
     "columns": {
       "name": "Възможност",
       "organization": "Организация",

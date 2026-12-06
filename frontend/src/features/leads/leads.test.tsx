@@ -52,6 +52,20 @@ describe('FR-LEAD-05 lead list', () => {
       expect(requests.at(-1)).toContain('fits_target_profile=true')
     })
   })
+
+  it('marks an archived lead as Archived, not with the Show archived label', async () => {
+    signedInAs(REP_ME)
+    server.use(
+      http.get('*/api/v1/leads', () =>
+        HttpResponse.json(page([{ ...LEAD, archived_at: '2026-12-06T10:00:00Z' }])),
+      ),
+    )
+    await renderApp('/leads?archived=1')
+    const table = await screen.findByRole('table', { name: 'Leads' })
+    expect(within(table).getByText('Archived')).toBeInTheDocument()
+    expect(within(table).queryByText('Show archived')).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Show archived' })).toBeChecked()
+  })
 })
 
 describe('FR-LEAD-01 capture', () => {
