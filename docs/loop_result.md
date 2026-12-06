@@ -687,3 +687,32 @@ Two existing tests followed the decisions:
   - pencils showed on a closed deal, unlike the Edit button.
 
 **Documents:** user guides (en, bg); all four role manuals (screen, quick reference; Sales Rep 5.6 and chapter 6), the two board screenshots and the PDFs; accessibility record; backlog C-02 and C-04.
+
+## Loop 7 — Admin system status page (C-05, 2026-12-06)
+
+Owner decision: "start with 1" (backlog C-05), with the option **New endpoint, no migration**. The API spec was updated first.
+
+**Backend:**
+- `GET /api/v1/system/status`, Admin only and closed to integration clients. It returns:
+  - version and build;
+  - `database.status`, using the readiness check (database reachable and migrations at head);
+  - the worker's state from the outbox: events waiting, when the oldest happened, and the last dispatch;
+  - webhook totals: failing deliveries and suspended subscriptions.
+- The worker is `delayed` when the oldest waiting event is more than 2 minutes old and `stalled` after 10. A quiet system is `ok`, and `last_dispatched_at` shows when the worker last worked.
+- No hostnames, configuration or secrets in the answer.
+
+**Frontend:**
+- **System status** under Administration (`/admin/system`). Four cards: database, background worker, webhooks (with a link to the delivery log) and version. A summary line says whether everything works and when it was checked.
+- **Check now** asks again, and the page checks by itself every 30 seconds while open. Badges use the existing success, warning and destructive tones; the help text tells the Admin when to call IT.
+
+**Tests:**
+- Backend, `tests/api/test_webhooks.py`, 5 cases:
+  - a quiet system is ok;
+  - delayed, then stalled, then caught up;
+  - webhook totals across two clients, including the 24-hour window;
+  - database not ready;
+  - Admin only, and closed to integrations.
+- The authorization matrix and route catalog pick up the endpoint from the spec.
+- Frontend, `src/features/admin/systemStatus.test.tsx`, 5 cases: healthy; problems flagged; Check now; in the navigation; a Sales Rep has neither link nor page.
+
+**Not checked in a browser:** the stack was rebuilt from the branch and the endpoint answers 401 without a session, but the demo password was not available to the session. A visual check is left for the owner or the PR review.

@@ -72,6 +72,7 @@ Your menu has the sales areas and the **Administration** group:
 | **Import** | [8](#8-imports-and-rolling-back) |
 | **Integrations** | [10](#10-integrations-with-other-applications) |
 | **Audit log** | [7](#7-the-audit-log) |
+| **System status** | [12](#12-troubleshooting-and-support) |
 | **Settings** | [4](#4-settings) |
 | **Lists** | [5](#5-lists-reference-data) |
 | **Stages** | [6](#6-pipeline-stages) |
@@ -345,6 +346,14 @@ Points to share with users:
 
 ## 12. Troubleshooting and support
 
+Before calling IT, open **System status** under **Administration**. It shows:
+- **Database:** **Working**, or **Not available** when the CRM can't reach its database or the database isn't up to date.
+- **Background worker:** it sends webhooks to the connected applications and does housekeeping. **Working**, **Behind** (an event has waited more than 2 minutes) or **Stopped** (more than 10 minutes). It also shows how many events are waiting and when it last sent one.
+- **Webhooks:** failing deliveries and suspended subscriptions, with a link to the delivery log.
+- **Version:** the version and build to quote to IT.
+
+The page checks again every 30 seconds; **Check now** checks at once. If the database is not available, or the worker stays **Behind** or **Stopped**, pass the page's details to IT.
+
 | A user reports… | Check / do |
 |---|---|
 | "I can't sign in" | **Users**: is the account **Locked** (→ **Unlock**) or **Deactivated** (→ **Activate**, if appropriate)? |
@@ -355,7 +364,7 @@ Points to share with users:
 | "The data looks wrong after an import" | Open the import and check its preview. If needed, **Roll back import**. |
 | "The assistant is missing or failing" | AI may be switched off, the daily limit may be reached, or the provider may be down. Check with IT (operations guide). |
 | "The assistant is not available right now" | The model's provider is busy or its quota is used up (free models and Gemini's free tier have daily caps). Choose another model in **Settings**, or try again later. |
-| An integration stopped working | The client's status, its keys (expired or revoked?), the **Delivery log** and the error counts. |
+| An integration stopped working | **System status** (is the worker running?), then the client's status, its keys (expired or revoked?), the **Delivery log** and the error counts. |
 | Anything else | Ask for the time and what the person was doing. Find the entry in the audit log and pass the **Request ID** to IT. |
 
 ---
@@ -394,3 +403,4 @@ Points to share with users:
 | Answer a data-subject request | The contact → **Export personal data** / **Anonymize contact** |
 | Connect ERP, Billing or Conclusion | **Integrations → New integration client** → **Create key** |
 | Stop an integration at once | **Integrations** → the client → **Deactivate** |
+| Check that the CRM and its worker are running | **System status** |
