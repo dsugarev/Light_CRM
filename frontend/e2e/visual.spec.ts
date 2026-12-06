@@ -51,6 +51,11 @@ function deterministic(path: string, body: unknown): unknown {
     return (body as { current: boolean }[]).filter((session) => session.current)
   }
   if (EMPTY_ARRAYS.test(path) && Array.isArray(body)) return []
+  // The win/loss groups (per reason, owner or month) grow with the data, and with them the
+  // height of the masked report; shown without groups, so the page doesn't depend on the database.
+  if (path.endsWith('/reports/win-loss') && typeof body === 'object' && body !== null) {
+    return { ...(body as Record<string, unknown>), groups: [] }
+  }
   if (path.endsWith('/opportunities/board') && typeof body === 'object' && body !== null) {
     const board = body as { columns: Record<string, unknown>[] }
     return {
