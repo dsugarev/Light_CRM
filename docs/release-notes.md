@@ -1,5 +1,20 @@
 # Release notes
 
+## Unreleased (branch `docs/align-before-r2`): webhook problems you can act on; Bulgarian labels
+
+### For users
+- **Archived records** are labelled **Archived** in the lead and opportunity lists (shown with **Show archived**).
+- **Bulgarian:** labels agree in gender with the record: "Архивирана" for an organization or opportunity, "Архивиран" for a lead or contact, on lists, detail pages, the activity timeline and duplicate warnings. Counts use the singular for one ("1 неуспешна доставка").
+
+### For administrators
+- **Delivery log:** the **Status** filter has **Failing**: the deliveries the warnings count (retrying now, or failed in the last 24 hours; test events excluded).
+- **Banner and System status:** they name only the problems there are, with a link for each: **Open the delivery log** opens the log filtered to **Failing**; **Open Integrations** appears when a subscription is suspended. With only a suspension, the banner's title is **Webhook subscriptions are suspended**.
+- **Integrations list:** separate badges for failing deliveries and suspended subscriptions, never "0 failing".
+- **A client's webhooks:** each subscription counts the deliveries created in the last 24 hours as delivered, **not delivered** (retrying or failed) and waiting.
+- **Import rollback:** the summary counts archived, reverted and kept records with correct plurals (and gender in Bulgarian).
+- API, additive: `failing` value for the `status` filter of `GET /api/v1/webhook-deliveries` (Admin only, closed to integration clients). No configuration or database change.
+- The user manuals' screenshots and PDFs are retaken for v1.4.0 and these changes.
+
 ## v1.4.0: Locked-users filter; failing deliveries counted from the failure (tagged 2026-12-06 on `main` 1f02c30; UI loop 8, PRs #43 and #44)
 
 ### For administrators
