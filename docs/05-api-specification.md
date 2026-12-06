@@ -15,7 +15,7 @@ This document lists every endpoint the backend must provide in Release 1. The sa
 | 2 System and health | 0–1 | Built; `/system/status` since UI loop 7 (C-05, 2026-12-06) |
 | 3 Authentication and sessions | 1, 8 | Built; two-factor sign-in (FR-AUTH-07) since Phase 8a |
 | 4 Current user | 1, 4, 6 | Built; `/me/tasks` since Phase 4b; integration callers (`system`, `scopes`) since Phase 6a |
-| 5 Users and roles | 1 | Built |
+| 5 Users and roles | 1 | Built; `is_locked` filter on `GET /users` since UI loop 8 (C-09, 2026-12-06) |
 | 6.1 Application settings | 1, 4 | Built with session timeouts (Phase 1) and the stale-opportunity threshold (Phase 4); further settings added by their phases |
 | 6.2 Reference lists | 2–4 | Built; `industries`, `lead-sources`, `disqualification-reasons`, `loss-reasons` registered; `external-systems` since Phase 6a (seeded `conclusion`, `erp`, `billing`) |
 | 6.3 Pipelines and stages | 4 | Built (Phase 4a) |
@@ -30,7 +30,7 @@ This document lists every endpoint the backend must provide in Release 1. The sa
 | 16 Audit log | 1, 5 | Built; `/audit-log/export` since Phase 5a |
 | 17 AI assistant | 7 | Built: all nine endpoints, the eight read-only tools, streaming, limits and token accounting (Phase 7a); the chat drawer (Phase 7b); off by default (`AI_ENABLED=false`) |
 | 18 Rate limits | 1, 6 | Built for sign-in, password endpoints, per user and per integration client (Phase 6a); others with their features |
-| 19 Integration API | 6 | Built: API keys (19.2), scopes (19.3), external references and filters (19.4), idempotency (19.5) in Phase 6a; webhooks with the outbox, signing, retries, suspension and the delivery log (19.6, 19.7), the integration guide and collection (19.10) in Phase 6b; the initial profiles as a CLI command (19.9) |
+| 19 Integration API | 6 | Built: API keys (19.2), scopes (19.3), external references and filters (19.4), idempotency (19.5) in Phase 6a; webhooks with the outbox, signing, retries, suspension and the delivery log (19.6, 19.7), the integration guide and collection (19.10) in Phase 6b; the initial profiles as a CLI command (19.9); failing deliveries counted from when they failed since UI loop 8 (2026-12-06) |
 
 `backend/tests/api/catalog_pending.py` lists every endpoint not yet built; the route catalog test fails if this document and the code disagree.
 
@@ -269,7 +269,7 @@ Health responses contain status only, never version numbers, hostnames or config
   - `pending_events`: events not yet dispatched; `oldest_pending_at`: when the oldest of them happened.
   - `last_dispatched_at`: when the worker last dispatched an event (null when none is kept).
   - `status`: `stalled` when the oldest waiting event is more than 10 minutes old; `delayed` when more than 2 minutes; `ok` otherwise. Deliveries are not counted: the worker holds some on purpose (inactive or suspended subscriptions, and per-record ordering behind a retrying delivery), so a due delivery is not a sign of a stopped worker. A quiet system with nothing waiting is `ok`, even if the worker is stopped; `last_dispatched_at` shows when it last worked.
-- **`webhooks`:** totals over all clients, with the definitions of section 19.7: `failing_deliveries` are deliveries now retrying or failed in the last 24 hours (test events excluded); `suspended_subscriptions` are subscriptions suspended after 72 hours of failures.
+- **`webhooks`:** totals over all clients, with the definitions of section 19.7: `failing_deliveries` are deliveries now retrying or that failed in the last 24 hours (test events excluded); `suspended_subscriptions` are subscriptions suspended after 72 hours of failures.
 - Errors: `401 auth.session_expired`, `403 permission.denied`.
 
 ## 3. Authentication and sessions
@@ -371,7 +371,7 @@ Payloads:
 ```
 
 - Emails are unique case-insensitively and stored in lower case; a duplicate returns `409 conflict.duplicate` with field `email` / code `user.email_taken` and `matches`.
-- `GET /users` filters: `q` (name or email), `role`, `is_active`, `page`, `page_size`; ordered by name unless `sort` is given: one of `name`, `email`, `role`, `last_login_at`, with a leading `-` for descending (users who never signed in come last either way; ties by name). Any other `sort` value returns `422`. Service users are never listed.
+- `GET /users` filters: `q` (name or email), `role`, `is_active`, `is_locked` (`true`: locked now after failed sign-ins, `locked_until` in the future; `false`: not locked; added after Release 1, C-09, additive), `page`, `page_size`; ordered by name unless `sort` is given: one of `name`, `email`, `role`, `last_login_at`, with a leading `-` for descending (users who never signed in come last either way; ties by name). Any other `sort` value returns `422`. Service users are never listed.
 - `POST /users/{id}/password-reset` returns `{ "url", "expires_at", "emailed" }` (a set link if the user never had a password); for a deactivated user it returns `422` with field `user_id` / code `user.inactive`.
 - `PATCH /users/{id}` with a changed role is audited as `user.role_changed`, other changes as `user.updated`, both with before and after values.
 - `GET /roles` returns `[{ "code", "name", "permissions": [...] }]` for the four human roles.
@@ -1172,7 +1172,9 @@ As built (Phase 6a for clients and keys, Phase 6b for webhooks): `GET /integrati
   "last_used_at": null, "last_used_ip": null, "created_by": { "id": "...", "full_name": "Ada Admin" } }
 ```
 
-`usage` counts the client's requests and error responses (status 400 and above) over the last 24 hours, from hourly counters kept in PostgreSQL for 30 days. `webhooks` gives `subscriptions`, `failing_deliveries` (now retrying, or failed in the last 24 hours, test events excluded) and `suspended_subscriptions`; the web UI shows a banner in the admin area and a badge on the Integrations link while either of the last two is above zero (FR-INT-08).
+`usage` counts the client's requests and error responses (status 400 and above) over the last 24 hours, from hourly counters kept in PostgreSQL for 30 days. `webhooks` gives `subscriptions`, `failing_deliveries` (now retrying, or that failed in the last 24 hours, test events excluded) and `suspended_subscriptions`; the web UI shows a banner in the admin area and a badge on the Integrations link while either of the last two is above zero (FR-INT-08).
+
+A failed delivery counts for 24 hours from **when it failed**, that is its last attempt (owner decision 2026-12-06, UI loop 8). Until then the window counted from the delivery's creation, so a delivery that gave up after 72 hours of retries was never counted as failing. The change is to these Admin-only figures, which integration clients cannot read, so it needs no new API version.
 
 Webhook administration (Phase 6b):
 

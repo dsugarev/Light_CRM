@@ -48,6 +48,16 @@ export function UserStatus({ user }: { user: Schemas['UserOut'] }) {
 }
 
 /**
+ * The status filter matches the status badge (C-09): Active is active and not locked,
+ * Locked is active and locked now after failed sign-ins, Deactivated is not active.
+ */
+function statusQuery(status: string): { is_active?: boolean; is_locked?: boolean } {
+  if (status === 'active') return { is_active: true, is_locked: false }
+  if (status === 'locked') return { is_active: true, is_locked: true }
+  if (status === 'inactive') return { is_active: false }
+  return {}
+}
+/**
  * FR-ADM-01, UX-08: search, filters and sort live in the URL so a view can be shared.
  * UX-09: `/admin/users/new` shows this list with the create sheet open.
  */
@@ -75,7 +85,7 @@ export function UsersPage({ creating = false }: { creating?: boolean }) {
               sort: userSort(list.sort),
               ...(list.q ? { q: list.q } : {}),
               ...(role ? { role: role as HumanRole } : {}),
-              ...(status ? { is_active: status === 'active' } : {}),
+              ...statusQuery(status),
             },
           },
         }),
@@ -163,6 +173,7 @@ export function UsersPage({ creating = false }: { creating?: boolean }) {
         >
           <option value="">{t('users.allStatuses')}</option>
           <option value="active">{t('users.status.active')}</option>
+          <option value="locked">{t('users.status.locked')}</option>
           <option value="inactive">{t('users.status.inactive')}</option>
         </NativeSelect>
       </FilterBar>

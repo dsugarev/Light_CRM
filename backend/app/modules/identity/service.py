@@ -728,12 +728,15 @@ async def list_users(
     page: int,
     page_size: int,
     sort: UserSort = "name",
+    is_locked: bool | None = None,
 ) -> UserPage:
     users, total = await repository.list_users(
         ctx.session,
         q=q,
         role_code=role.value if role else None,
         is_active=is_active,
+        locked_at=ctx.now if is_locked is not None else None,
+        is_locked=is_locked,
         sort=sort,
         include_service=False,
         offset=(page - 1) * page_size,

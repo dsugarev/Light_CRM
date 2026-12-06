@@ -48,6 +48,33 @@ describe('UX-08 users table', () => {
     ).toHaveAttribute('aria-sort', 'descending')
   })
 
+  it('C-09 the status filter lists locked users, and Active leaves them out', async () => {
+    const LOCKED = { ...USER, id: 'l', full_name: 'Lena Locked', is_locked: true }
+    const requests = usersApi([LOCKED])
+    const { router } = await renderApp('/admin/users')
+    await screen.findByRole('table', { name: 'Users' })
+    const filter = screen.getByRole('combobox', { name: 'Status' })
+    expect(
+      within(filter)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['All statuses', 'Active', 'Locked', 'Deactivated'])
+    await userEvent.selectOptions(filter, 'locked')
+    await waitFor(() => {
+      expect(router.state.location.search).toBe('?status=locked')
+    })
+    await waitFor(() => {
+      expect(requests.at(-1)?.get('is_locked')).toBe('true')
+    })
+    expect(requests.at(-1)?.get('is_active')).toBe('true')
+    await userEvent.selectOptions(filter, 'active')
+    await waitFor(() => {
+      expect(requests.at(-1)?.get('is_locked')).toBe('false')
+    })
+    expect(requests.at(-1)?.get('is_active')).toBe('true')
+    expect(requests[0]?.has('is_locked')).toBe(false) // All statuses: no status filter
+  })
+
   it('UX-08 reads search, filters and sort from a shared URL', async () => {
     const requests = usersApi([])
     await renderApp('/admin/users?q=vera&role=viewer&status=inactive&sort=-email')
