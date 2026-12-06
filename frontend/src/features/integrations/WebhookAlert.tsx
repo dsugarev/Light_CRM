@@ -16,16 +16,19 @@ export function WebhookAlert({ failing, suspended }: { failing: number; suspende
             failing: t('alert.failing', { count: failing }),
             suspended: t('alert.suspended', { count: suspended }),
           })}{' '}
+          {/* A link for each kind of problem: failing deliveries are in the filtered log,
+              suspended subscriptions on the client list. */}
           {failing > 0 ? (
             <Link to="/admin/integrations/deliveries?status=failing" className="underline">
               {t('alert.link')}
             </Link>
-          ) : (
-            // Only suspended subscriptions: the client list shows them; the failing log is empty.
+          ) : null}
+          {failing > 0 && suspended > 0 ? ' · ' : null}
+          {suspended > 0 ? (
             <Link to="/admin/integrations" className="underline">
               {t('alert.linkIntegrations')}
             </Link>
-          )}
+          ) : null}
         </span>
       </AlertDescription>
     </Alert>

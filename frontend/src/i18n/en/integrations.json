@@ -18,7 +18,9 @@
     "webhooksCount_one": "{{count}} subscription",
     "webhooksCount_other": "{{count}} subscriptions",
     "webhooksFailing_one": "{{count}} failing",
-    "webhooksFailing_other": "{{count}} failing"
+    "webhooksFailing_other": "{{count}} failing",
+    "webhooksSuspended_one": "{{count}} suspended",
+    "webhooksSuspended_other": "{{count}} suspended"
   },
   "new": {
     "title": "New integration client",

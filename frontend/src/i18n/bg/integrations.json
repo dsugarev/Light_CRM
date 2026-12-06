@@ -18,7 +18,9 @@
     "webhooksCount_one": "{{count}} абонамент",
     "webhooksCount_other": "{{count}} абонамента",
     "webhooksFailing_one": "{{count}} неуспешна",
-    "webhooksFailing_other": "{{count}} неуспешни"
+    "webhooksFailing_other": "{{count}} неуспешни",
+    "webhooksSuspended_one": "{{count}} спрян",
+    "webhooksSuspended_other": "{{count}} спрени"
   },
   "new": {
     "title": "Нов клиент за интеграция",

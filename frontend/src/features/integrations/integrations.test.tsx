@@ -543,6 +543,16 @@ describe('FR-INT-08 failing-delivery alert', () => {
     expect(screen.getByText('Webhook deliveries are failing')).toBeInTheDocument()
     expect(screen.getByText(/3 failing deliveries, 1 suspended subscription\./)).toBeInTheDocument()
     expect(screen.getByText('3 failing')).toBeInTheDocument()
+    expect(screen.getByText('1 suspended')).toBeInTheDocument()
+    // One link for each kind of problem.
+    expect(screen.getByRole('link', { name: 'Open the delivery log' })).toHaveAttribute(
+      'href',
+      '/admin/integrations/deliveries?status=failing',
+    )
+    expect(screen.getByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
+      'href',
+      '/admin/integrations',
+    )
   })
 
   it('is not shown without problems', async () => {
@@ -585,6 +595,10 @@ describe('FR-INT-08 failing-delivery alert', () => {
       '/admin/integrations',
     )
     expect(screen.queryByRole('link', { name: 'Open the delivery log' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Open Integrations' }))
+    const table = await screen.findByRole('table', { name: 'Integrations' })
+    expect(within(table).getByText('1 suspended')).toBeInTheDocument()
+    expect(within(table).queryByText('0 failing')).not.toBeInTheDocument()
   })
 
   it('links to the delivery log filtered to the failing deliveries it counts', async () => {

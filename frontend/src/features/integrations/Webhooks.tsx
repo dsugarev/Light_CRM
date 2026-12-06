@@ -157,7 +157,8 @@ function SubscriptionItem({
       <p className="text-sm text-muted-foreground">
         {t('webhooks.counts', {
           succeeded: t('webhooks.count.succeeded', { count: counts.succeeded }),
-          // Retrying or failed in the last 24 hours, test events included: not the alert's "failing".
+          // Deliveries created in the last 24 hours that are retrying or failed, test events included:
+          // not the alert's "failing" (which goes by the last attempt and leaves out test events).
           notDelivered: t('webhooks.count.notDelivered', {
             count: counts.retrying + counts.failed,
           }),

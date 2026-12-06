@@ -68,6 +68,7 @@ describe('C-05 system status page', () => {
       'href',
       '/admin/integrations/deliveries',
     )
+    expect(card('Webhooks').queryByRole('link', { name: 'Open Integrations' })).toBeNull()
     expect(card('Version').getByText('1.3.0')).toBeInTheDocument()
     expect(card('Version').getByText('abc1234')).toBeInTheDocument()
   })
@@ -99,6 +100,10 @@ describe('C-05 system status page', () => {
     expect(webhooks.getByRole('link', { name: 'Open the delivery log' })).toHaveAttribute(
       'href',
       '/admin/integrations/deliveries?status=failing',
+    )
+    expect(webhooks.getByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
+      'href',
+      '/admin/integrations',
     )
   })
 
