@@ -91,7 +91,7 @@ Session timeouts, the stale-opportunity threshold and "Require two-factor sign-i
 | `LLM_MODEL`, `LLM_PROVIDER` | `openrouter/openai/gpt-oss-120b`, `cerebras` | The `gpt-oss-120b` option's model and its only provider (no fallbacks). The model in use is the Admin's choice in **Settings** |
 | `LLM_TIMEOUT_SECONDS` | 60 | Per model call |
 | `LLM_API_BASE` | empty | An OpenAI-compatible gateway instead of OpenRouter (end-to-end tests use it) |
-| `AI_DAILY_TOKEN_BUDGET` | 200000 | Tokens per user per day (from midnight Sofia time). Since the assistant prepares actions (R1.1), an answer uses about 12,000 tokens, so 200,000 allow about 16 answers a day; raise it if users run out |
+| `AI_DAILY_TOKEN_BUDGET` | 200000 | Tokens per user per day (from midnight Sofia time). An answer's cost depends on the model (live evaluation of 2026-11-22, `docs/assistant-eval.md` run 7): about 13,000 tokens with gpt-oss-120b (about 15 answers a day at 200,000), 22,000 with Gemini 3.5 Flash (about 9) and 29,000 with the default NVIDIA Nemotron 3 Ultra (about 7). Raise it if users run out |
 | `RATE_LIMIT_ASSISTANT_PER_10_MINUTES` | 20 | Questions per user per 10 minutes |
 | `LLM_FAKE` | `false` | Development only; refused in production |
 

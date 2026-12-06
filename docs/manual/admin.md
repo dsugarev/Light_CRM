@@ -1,7 +1,7 @@
 # Light CRM — Manual for Admins
 
 **For:** people with the **Admin** role, who run Light CRM for the Commercial team.\
-**Covers:** Light CRM Release 1 (November 2026). The screens are in English; you can switch to Bulgarian at any time under **My profile**.\
+**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; you can switch to Bulgarian at any time under **My profile**.\
 **Time to read:** about 30 minutes. Chapters 1–2 cover what you share with every user. Chapters 3–11 cover administration.
 
 > **What an Admin can do.** Everything a Sales Manager can do (see and change every record, reassign, reopen, restore, import), and in addition:
@@ -340,7 +340,7 @@ Points to share with users:
 - It answers in English or Bulgarian, links the records it mentions, and can draft emails and call summaries. **Save as note** saves a checked draft on a record.
 - It can be wrong. Figures must be checked before use.
 - The **model** in use is shown under the question box; Admins choose it in **Settings** (section 4). The default free model answers in about 10 seconds, sometimes up to 30; gpt-oss-120b is the fastest.
-- Each user has a **daily limit**, shown under the question box. Since the assistant can prepare actions, an answer uses about 12,000 tokens (about 7,000 before), so the default 200,000 tokens a day allow roughly 16 answers. Raise `AI_DAILY_TOKEN_BUDGET` if people run out. If the AI provider is unavailable, the chat shows an error and the rest of the CRM keeps working.
+- Each user has a **daily limit**, shown under the question box. How far it goes depends on the model you choose in **Settings**: with the default 200,000 tokens a day, an answer from the free NVIDIA Nemotron 3 Ultra uses about 29,000 tokens (roughly 7 answers a day), Gemini 3.5 Flash about 22,000 (roughly 9) and gpt-oss-120b about 13,000 (roughly 15). Ask IT to raise `AI_DAILY_TOKEN_BUDGET` if people run out. If the AI provider is unavailable, the chat shows an error and the rest of the CRM keeps working.
 
 ---
 

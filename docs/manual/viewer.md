@@ -1,7 +1,7 @@
 # Light CRM — Manual for Viewers
 
 **For:** colleagues with the **Viewer** role. You follow the sales pipeline (for example in management, finance, delivery or product teams) but don't work deals yourself.\
-**Covers:** Light CRM Release 1 (November 2026). The screens are in English; you can switch to Bulgarian at any time (see [1.4](#14-change-the-language)).\
+**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; you can switch to Bulgarian at any time (see [1.4](#14-change-the-language)).\
 **Time to read:** about 10 minutes.
 
 > **What a Viewer can do.** You can **see everything** in the CRM: organizations, contacts, leads, opportunities, the pipeline board, dashboards and reports. You can search and ask the AI assistant. You **cannot create, change, delete or export** data. The screens don't show those buttons, and the server refuses such requests.

@@ -1,7 +1,7 @@
 # Light CRM — Manual for Sales Managers
 
 **For:** team leads with the **Sales Manager** role.\
-**Covers:** Light CRM Release 1 (November 2026). The screens are in English; you can switch to Bulgarian at any time (see [1.4](#14-language-profile-and-security)).\
+**Covers:** Light CRM version 1.4 (December 2026). The screens are in English; you can switch to Bulgarian at any time (see [1.4](#14-language-profile-and-security)).\
 **Time to read:** about 25 minutes. Chapters 1–3 cover what you share with your team; chapters 4–8 are specific to managers.
 
 > **What a Sales Manager can do.** Everything a Sales Rep does (see, create, change and close records), plus:
@@ -114,7 +114,7 @@ You work records exactly as your reps do. The **Sales Rep manual** (`sales-rep.m
 | Change one field | On an open opportunity or a lead, click the pencil next to a value such as the amount or next step, type, and press **Enter**. |
 | Focus the board | **Board → Filter cards…**, or **Needs attention** for stale deals. Handy in a pipeline review: type a rep's name to see only their cards. |
 | Close a deal | **Close as won**, or **Close as lost**, which requires a loss reason. |
-| Record a call or meeting, set a task | On the record → **Timeline → Log activity**. |
+| Record a call or meeting, set a task | On the record → **Timeline → Log activity**. For a task, **Today 17:00**, **Tomorrow 09:00** and **In a week** fill **Due** in one click. |
 | See your to-dos | **My tasks**. Tick a task to mark it done; the confirmation has **Undo**. |
 
 ![An opportunity with the sales path at the top.](images/rep/opportunity-page.png)

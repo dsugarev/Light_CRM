@@ -23,7 +23,7 @@ Connected applications (ERP, Billing, Conclusion) are not people and don't use t
 | Change and close **any** record; reassign owners | | | ✓ | ✓ |
 | Reopen closed deals and disqualified leads; restore archived records | | | ✓ | ✓ |
 | Import from Excel | | | ✓ | ✓ |
-| Users, settings, lists, stages, audit log, roll back imports, GDPR tools, integrations | | | | ✓ |
+| Users, settings, lists, stages, audit log, roll back imports, GDPR tools, integrations, system status | | | | ✓ |
 
 The screens hide what a role can't do, and the server checks every action again.
 
@@ -46,7 +46,7 @@ The screens hide what a role can't do, and the server checks every action again.
 
 ## Keeping the manuals current (for maintainers)
 
-The manuals describe **Release 1 (November 2026)**. Update them in the same change as any user-facing change. Changes that need an update include a new button, a changed label, a new role permission or a new setting.
+The manuals describe **version 1.4 (December 2026)**: Release 1 with the updates in the [release notes](../release-notes.md). Update them in the same change as any user-facing change. Changes that need an update include a new button, a changed label, a new role permission or a new setting.
 
 **Files**
 

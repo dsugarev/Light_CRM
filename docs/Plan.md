@@ -2758,6 +2758,35 @@ def _failed_since(since: datetime) -> ColumnElement[bool]:
 - Released as **v1.4.0** (tagged 2026-12-06 on `main` 1f02c30 after the owner's approval, with a GitHub release). PR #43 was merged before its end-to-end job finished; that job then failed because `accessibility.spec.ts` matched the new **Locked** option as well as the badge. PR #44 scoped the check to the table, and the tag waited for its green run.
 - Open: none new.
 
+## Documentation alignment before Release 2 (2026-12-06)
+
+Owner request: "make sure that all documentation, manuals and presentations are aligned with the latest changes" before Release 2. Docs only; no code change.
+- **How it was checked:**
+  - a feature-by-document matrix for everything shipped in v1.1.0 to v1.4.0;
+  - every **bold** screen label in the guides, manuals, presenter notes and checklist compared with the English strings, and every Bulgarian label in the Bulgarian guide with the Bulgarian strings;
+  - the OpenAPI snapshot at `v1.0.0` diffed against today's, for anything an integration client can reach;
+  - relative links in the changed files.
+- **Found and fixed:**
+  - **Wrong label:** the Sales Rep manual called a lead field **Contact name**; the screen says **Contact person**.
+  - **Wrong token figures:** the operations guide and admin manual said about 12,000 tokens and 16 answers a day, which is the gpt-oss-120b figure. With the default Nemotron an answer uses about 29,000 tokens, roughly 7 answers a day (evaluation run 7). Both now give the figure per model. The presenter notes had 20,000 and 9.
+  - **Out-of-date deck and notes:** the deck and its notes predated v1.1. Their text now covers:
+    - Undo, the board filter and editing in place (slide 7);
+    - quick due times and search as you type (slide 8);
+    - system status for Admins (slide 12);
+    - Ctrl+K and the dark theme (slide 14 notes);
+    - the assistant preparing changes (slide 3);
+    - the version (slide 1).
+  - **Deck images and notes:** the slide 7 board screenshot is the loop 6 one with the filter row. The deck's notes had drifted from `presenter_notes.md` (slides 3, 10, 15), so they are now copied from it for all 15 slides. The demo script uses Undo, the pencil and the filter.
+  - **Version lines:** the manuals said "Release 1 (November 2026)"; they now say version 1.4 (December 2026). The README status said `v1.0.0` and described the assistant as read-only and Nemotron as an option; it now says `v1.4.0`, that the assistant prepares changes, and that Nemotron is the default.
+  - **Acceptance checklist:** checks 27–36 cover v1.1–v1.4.
+  - **Accessibility record:** the loop 4–8 controls, and four steps added to the screen-reader script.
+  - **ASVS 14.3.3:** who sees the version.
+  - **Integration readiness:** no integration-visible change since v1.0.0 except `GET /me` `session` (null for clients).
+  - **Architecture and plan:** the architecture's system status note, and what the plan's roadmap has already delivered.
+  - **`last_notes.md`:** marked as a 2026-11-22 record.
+- **Already aligned:** the two user guides (the Bulgarian one matches the English one and the Bulgarian screen labels); the integration guide and Postman collection.
+- **Open:** the manual screenshots are from 2026-11-22 except the two board images. Admin screenshots that show the menu lack **System status**. Retaking them needs `MANUAL_PASSWORD` (`pnpm manual:screenshots`), then `scripts/build-manual-pdfs.sh`.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.
