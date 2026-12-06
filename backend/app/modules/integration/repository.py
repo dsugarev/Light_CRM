@@ -358,11 +358,20 @@ async def delivery_counts(
     return counts
 
 
+def _failed_since(since: datetime) -> ColumnElement[bool]:
+    """A failed delivery failed at its last attempt: the worker marks it failed only after
+    recording an attempt, so any attempt since `since` means it failed since then."""
+    return exists().where(
+        WebhookAttempt.delivery_id == WebhookDelivery.id,
+        WebhookAttempt.attempted_at >= since,
+    )
+
+
 async def webhook_figures(
     session: AsyncSession, client_ids: Sequence[UUID], since: datetime
 ) -> dict[UUID, tuple[int, int, int]]:
-    """Per client: subscriptions, failing deliveries (retrying, or failed since
-    `since`; test events excluded) and suspended subscriptions."""
+    """Per client: subscriptions, failing deliveries (retrying, or failed since `since`,
+    counted from the failure; test events excluded) and suspended subscriptions."""
     if not client_ids:
         return {}
     subscriptions = (
@@ -383,7 +392,7 @@ async def webhook_figures(
             OutboxEvent.event_type != "ping",  # a failed test event is not an alert
             or_(
                 WebhookDelivery.status == "retrying",
-                and_(WebhookDelivery.status == "failed", WebhookDelivery.created_at >= since),
+                and_(WebhookDelivery.status == "failed", _failed_since(since)),
             ),
         )
         .group_by(WebhookSubscription.client_id)
@@ -420,7 +429,7 @@ async def webhook_totals(session: AsyncSession, since: datetime) -> tuple[int, i
             OutboxEvent.event_type != "ping",
             or_(
                 WebhookDelivery.status == "retrying",
-                and_(WebhookDelivery.status == "failed", WebhookDelivery.created_at >= since),
+                and_(WebhookDelivery.status == "failed", _failed_since(since)),
             ),
         )
     )

@@ -855,8 +855,17 @@ async def test_C_05_webhook_problems_are_totalled_over_all_clients(
         moment += timedelta(hours=7)
         await run_worker(test_app, moment)
     test_app.clock.advance(moment - start)
-    # As on the Integrations page (19.7), a failed delivery counts for 24 hours from its
-    # creation: one that gave up after 72 hours of retries shows as a suspension instead.
+    # A failed delivery counts for 24 hours from when it failed (its last attempt), not
+    # from its creation 72 hours earlier (owner decision 2026-12-06): both show.
+    assert (await system_status(test_app))["webhooks"] == {
+        "failing_deliveries": 2,
+        "suspended_subscriptions": 2,
+    }
+    admin, _ = await test_app.signed_in(RoleCode.ADMIN)
+    figures = (await admin.get(f"/api/v1/integration-clients/{erp.client_id}")).json()
+    assert figures["webhooks"]["failing_deliveries"] == 1
+    # A day after the failure it no longer counts; the suspensions still do.
+    test_app.clock.advance(timedelta(hours=24, seconds=1))
     assert (await system_status(test_app))["webhooks"] == {
         "failing_deliveries": 0,
         "suspended_subscriptions": 2,

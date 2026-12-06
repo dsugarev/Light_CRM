@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import timedelta
+from typing import Any
 from uuid import uuid4
 
 from app.core.principal import RoleCode
@@ -81,6 +82,31 @@ async def test_list_filter_and_detail(test_app: TestApp) -> None:
     detail = await admin.get(f"/api/v1/users/{vera_id}")
     assert detail.json()["is_active"] is False
     assert (await admin.get(f"/api/v1/users/{uuid4()}")).status_code == 404
+
+
+async def test_C_09_list_filters_locked_users(test_app: TestApp) -> None:
+    admin, _ = await test_app.signed_in(RoleCode.ADMIN, full_name="Ada Admin")
+    now = test_app.clock.now()
+    await test_app.create_user(full_name="Lena Locked", locked_until=now + timedelta(minutes=10))
+    await test_app.create_user(full_name="Olga Was-Locked", locked_until=now - timedelta(minutes=1))
+    await test_app.create_user(full_name="Nina Never")
+
+    def names(body: dict[str, Any]) -> list[str]:
+        return [u["full_name"] for u in body["items"]]
+
+    locked = (await admin.get("/api/v1/users", params={"is_locked": "true"})).json()
+    assert (names(locked), locked["total"]) == (["Lena Locked"], 1)
+    assert locked["items"][0]["is_locked"] is True
+    # A lock that has run out is not a lock, as on the user's own `is_locked`.
+    unlocked = (await admin.get("/api/v1/users", params={"is_locked": "false"})).json()
+    assert names(unlocked) == ["Ada Admin", "Nina Never", "Olga Was-Locked"]
+    # It combines with the other filters.
+    both = await admin.get("/api/v1/users", params={"is_locked": "true", "role": "viewer"})
+    assert both.json()["items"] == []
+    assert (await admin.get("/api/v1/users", params={"is_locked": "maybe"})).status_code == 422
+    # The lock ends by itself: the same user is no longer listed ten minutes later.
+    test_app.clock.advance(timedelta(minutes=11))
+    assert (await admin.get("/api/v1/users", params={"is_locked": "true"})).json()["items"] == []
 
 
 async def test_FR_ADM_01_UX_08_list_sorts_by_column(test_app: TestApp) -> None:

@@ -716,3 +716,22 @@ Owner decision: "start with 1" (backlog C-05), with the option **New endpoint, n
 - Frontend, `src/features/admin/systemStatus.test.tsx`, 5 cases: healthy; problems flagged; Check now; in the navigation; a Sales Rep has neither link nor page.
 
 **Not checked in a browser:** the stack was rebuilt from the branch and the endpoint answers 401 without a session, but the demo password was not available to the session. A visual check is left for the owner or the PR review.
+
+## Loop 8 — failing deliveries counted from the failure; locked-users filter (2026-12-06)
+
+Owner decision: "change the failing rule and build C-09".
+
+**Failing deliveries:**
+- A failed delivery now counts as failing for 24 hours from its last attempt, which is when it failed. Before, the window ran from the delivery's creation, so a delivery that gave up after 72 hours of retries never showed as failing.
+- No migration: the worker sets `failed` only right after recording an attempt.
+- Affects the Integrations page figures, the admin banner and menu badge, and the System status page. Integration clients cannot read these figures, so `/api/v1` stays compatible.
+
+**C-09 locked-users filter:**
+- `GET /api/v1/users?is_locked=true|false`.
+- **Locked** in the Users status filter. **Active** now leaves locked accounts out, so each choice matches its badge.
+
+**Tests:**
+- Backend:
+  - `test_C_09_list_filters_locked_users` covers locked, expired lock, not locked, combined filters, an invalid value, and the lock running out;
+  - the system status totals case now expects a delivery that gave up after 72 hours to count, and to stop counting 24 hours after the failure. It fails under the old rule.
+- Frontend: `C-09 the status filter lists locked users, and Active leaves them out`.

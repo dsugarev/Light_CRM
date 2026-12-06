@@ -114,7 +114,7 @@ Give people the lowest role that lets them do their job.
 
 ### 3.2 Find users
 
-Select **Users**. Search by name or email, and filter by **role** and **status** (active or deactivated). Locked accounts are marked **Locked**.
+Select **Users**. Search by name or email, and filter by **role** and **status**: **Active**, **Locked** (blocked now after wrong passwords) or **Deactivated**. Locked accounts are marked **Locked**.
 
 ![The users list with name, email, role, status, last sign-in and a row menu.](images/admin/users.png)
 *Figure 5. Users.*
@@ -349,14 +349,14 @@ Points to share with users:
 Before calling IT, open **System status** under **Administration**. It shows:
 - **Database:** **Working**, or **Not available** when the CRM can't reach its database or the database isn't up to date.
 - **Background worker:** it sends webhooks to the connected applications and does housekeeping. **Working**, **Behind** (an event has waited more than 2 minutes) or **Stopped** (more than 10 minutes). It also shows how many events are waiting and when it last sent one.
-- **Webhooks:** failing deliveries and suspended subscriptions, with a link to the delivery log.
+- **Webhooks:** failing deliveries (retrying now, or failed in the last 24 hours) and suspended subscriptions, with a link to the delivery log.
 - **Version:** the version and build to quote to IT.
 
 The page checks again every 30 seconds; **Check now** checks at once. If the database is not available, or the worker stays **Behind** or **Stopped**, pass the page's details to IT.
 
 | A user reports… | Check / do |
 |---|---|
-| "I can't sign in" | **Users**: is the account **Locked** (→ **Unlock**) or **Deactivated** (→ **Activate**, if appropriate)? |
+| "I can't sign in" | **Users** (the **Locked** status filter lists every blocked account): is the account **Locked** (→ **Unlock**) or **Deactivated** (→ **Activate**, if appropriate)? |
 | "I forgot my password" | **Create password reset link**, and hand it over securely. |
 | "My link doesn't work" | It is used or expired. Create a new reset link. |
 | "I can't change this record" | Check the record's owner and the person's role. Reps change only their own records; Viewers change nothing. |
@@ -393,7 +393,7 @@ The page checks again every 30 seconds; **Check now** checks at once. If the dat
 | Jump to any page from the keyboard | **Ctrl+K** (Cmd+K on a Mac), type the page name, **Enter** |
 | Give someone access | **Users → New user** → copy the one-time link |
 | Reset a password | The user → **Create password reset link** |
-| Unblock a locked account | The user → **Unlock** |
+| Unblock a locked account | **Users** → status **Locked** → the user → **Unlock** |
 | Remove access | The user → **Deactivate**, then ask the manager to reassign their records |
 | Change the session length or the "needs attention" days | **Settings** |
 | Add a lead source or loss reason | **Lists** |

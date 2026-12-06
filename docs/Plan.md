@@ -2736,9 +2736,26 @@ elif waited > WORKER_DELAYED_AFTER:
 ```
 
 - **Page:** `features/admin/SystemStatusPage.tsx` at `/admin/system` (behind `users.manage`, like Integrations). It shows four cards (database, background worker, webhooks with a link to the delivery log, and version), a summary line, and **Check now**. It checks again every 30 seconds while open. The page is in the Administration navigation, so the command palette offers it too.
-- **Deviation noted:** a delivery that fails only after 72 hours of retries is outside the 24-hour "failing" window, which counts from the delivery's creation (19.7). The status page and the Integrations page therefore show such a subscription as suspended, not as failing. This follows the spec and is not changed here.
+- **Deviation noted:** a delivery that fails only after 72 hours of retries is outside the 24-hour "failing" window, which counts from the delivery's creation (19.7). The status page and the Integrations page therefore show such a subscription as suspended, not as failing. This follows the spec and is not changed here. *Resolved in loop 8: counted from the failure.*
 - Released as **v1.3.0** (tagged 2026-12-06 on `main` 895fd86 after the owner's approval, with a GitHub release).
 - Open: the Admin sidebar screenshot in the manual predates the new menu item (the screenshot run needs `MANUAL_PASSWORD`).
+
+## CRM UI loop 8 — failing deliveries counted from the failure; locked-users filter (C-09, 2026-12-06)
+
+Recorded in [`docs/loop_result.md`](loop_result.md) (section "Loop 8"). Owner decision: "change the failing rule and build C-09". The spec was changed first; no migration and no new dependency.
+- **Failing deliveries (19.7, section 2):** a failed delivery now counts for 24 hours from **when it failed**, not from its creation. Before, one that gave up after 72 hours of retries was never counted as failing (the deviation recorded in loop 7). There is no `failed_at` column: the worker marks a delivery failed only right after recording an attempt, so an attempt inside the window means the failure is inside it. The per-client figures and the system status totals share the condition. `failing_deliveries` changes meaning, but only on Admin endpoints that integration clients cannot reach, so no new API version is needed. The per-subscription `deliveries_24h` counts (deliveries created in the window, by status) are unchanged.
+
+```python
+# app/modules/integration/repository.py
+def _failed_since(since: datetime) -> ColumnElement[bool]:
+    return exists().where(
+        WebhookAttempt.delivery_id == WebhookDelivery.id,
+        WebhookAttempt.attempted_at >= since,
+    )
+```
+
+- **C-09, locked-users filter:** an optional `is_locked` on `GET /api/v1/users`, the same rule as the user's `is_locked` (`locked_until` in the future, so a lock that has run out no longer matches). The Users page status filter gains **Locked**, sending `is_active=true&is_locked=true`. **Active** now sends `is_locked=false` too, so the three choices match the three status badges.
+- Open: none new.
 
 ## User manuals per role (2026-11-22)
 

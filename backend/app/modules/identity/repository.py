@@ -9,8 +9,10 @@ from sqlalchemy import (
     CursorResult,
     Delete,
     Select,
+    and_,
     delete,
     func,
+    not_,
     or_,
     select,
     update,
@@ -92,12 +94,18 @@ async def list_users(
     offset: int,
     limit: int,
     sort: str = "name",
+    is_locked: bool | None = None,
+    locked_at: datetime | None = None,
 ) -> tuple[list[User], int]:
     statement = _user_search(select(User).join(User.role), q)
     if role_code is not None:
         statement = statement.where(Role.code == role_code)
     if is_active is not None:
         statement = statement.where(User.is_active == is_active)
+    if is_locked is not None and locked_at is not None:
+        # Locked now: the same rule as the user's `is_locked` (locked_until in the future).
+        locked = and_(User.locked_until.is_not(None), User.locked_until > locked_at)
+        statement = statement.where(locked if is_locked else not_(locked))
     if not include_service:
         statement = statement.where(User.user_type == "human")
     total = (
