@@ -578,4 +578,18 @@ describe('FR-INT-08 failing-delivery alert', () => {
       '/admin/integrations/deliveries',
     )
   })
+
+  it('FR-I18N-01 counts one delivery per kind in the singular on a subscription in Bulgarian', async () => {
+    signedInAs({ ...ADMIN_ME, locale: 'bg' })
+    const one = {
+      ...SUBSCRIPTION,
+      deliveries_24h: { succeeded: 1, pending: 1, retrying: 1, failed: 0 },
+    }
+    onClient(CLIENT, [], [one])
+    await renderApp(`/admin/integrations/${CLIENT.id}`, 'bg')
+    const item = await screen.findByRole('listitem', { name: SUBSCRIPTION.url })
+    expect(
+      within(item).getByText(/^Последните 24 часа: 1 доставена, 1 неуспешна, 1 чакаща/),
+    ).toBeInTheDocument()
+  })
 })

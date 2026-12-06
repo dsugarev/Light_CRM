@@ -97,6 +97,12 @@
       "changed_since_import": "Запазен: променен след импорта",
       "blocked": "Запазен: не може да бъде архивиран"
     },
+    "resultFeminine": {
+      "archived": "Архивирана",
+      "reverted": "Възстановена",
+      "changed_since_import": "Запазена: променена след импорта",
+      "blocked": "Запазена: не може да бъде архивирана"
+    },
     "archived_one": "{{count}} архивиран",
     "archived_other": "{{count}} архивирани",
     "reverted_one": "{{count}} възстановен",

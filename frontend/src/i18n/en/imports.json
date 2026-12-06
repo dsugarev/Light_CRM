@@ -97,6 +97,12 @@
       "changed_since_import": "Kept: changed since the import",
       "blocked": "Kept: could not be archived"
     },
+    "resultFeminine": {
+      "archived": "Archived",
+      "reverted": "Restored",
+      "changed_since_import": "Kept: changed since the import",
+      "blocked": "Kept: could not be archived"
+    },
     "archived_one": "{{count}} archived",
     "archived_other": "{{count}} archived",
     "reverted_one": "{{count}} restored",

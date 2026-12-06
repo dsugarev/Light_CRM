@@ -156,9 +156,9 @@ function SubscriptionItem({
       </div>
       <p className="text-sm text-muted-foreground">
         {t('webhooks.counts', {
-          succeeded: counts.succeeded,
-          failing: counts.retrying + counts.failed,
-          pending: counts.pending,
+          succeeded: t('webhooks.count.succeeded', { count: counts.succeeded }),
+          failing: t('webhooks.count.failing', { count: counts.retrying + counts.failed }),
+          pending: t('webhooks.count.pending', { count: counts.pending }),
         })}
         {s.previous_secret_valid_until
           ? ` · ${t('webhooks.previousSecret', {

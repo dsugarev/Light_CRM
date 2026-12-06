@@ -215,4 +215,28 @@ describe('FR-IMP-01 import wizard', () => {
     await screen.findByRole('navigation', { name: 'Main navigation' })
     expect(screen.queryByRole('link', { name: 'Import' })).not.toBeInTheDocument()
   })
+
+  it('FR-I18N-01 rolled-back rows agree in gender with the record type in Bulgarian', async () => {
+    const row = (n: number, name: string, result: string): Schemas['ImportRowOut'] => ({
+      row_number: n,
+      outcome: 'valid',
+      values: { name, city: null, notes: null },
+      errors: [],
+      match: null,
+      action: 'created',
+      record_id: null,
+      rollback_result: result,
+    })
+    const rolledBack = { ...VALIDATED, status: 'rolled_back' as const }
+    signedInAs({ ...ADMIN_ME, locale: 'bg' })
+    onBatch(rolledBack, [row(2, 'Първа', 'archived'), row(3, 'Втора', 'blocked:in_use')])
+    const view = await renderApp(`/admin/imports/${BATCH.id}`, 'bg')
+    expect(await screen.findByText('Архивирана')).toBeInTheDocument()
+    expect(screen.getByText('Запазена: не може да бъде архивирана')).toBeInTheDocument()
+    view.unmount()
+
+    onBatch({ ...rolledBack, entity_type: 'contacts' }, [row(2, 'Първи', 'archived')])
+    await renderApp(`/admin/imports/${BATCH.id}`, 'bg')
+    expect(await screen.findByText('Архивиран')).toBeInTheDocument()
+  })
 })

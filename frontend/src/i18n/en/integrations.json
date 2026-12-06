@@ -101,7 +101,7 @@
     "secretOnceText": "This is the only time the secret is shown. The receiving system uses it to verify each delivery's signature.",
     "suspended": "Suspended",
     "suspendedText": "Suspended on {{at}} after 72 hours of failed deliveries. Fix the endpoint, send a test event, then resume.",
-    "counts": "Last 24 hours: {{succeeded}} delivered, {{failing}} failing, {{pending}} waiting",
+    "counts": "Last 24 hours: {{succeeded}}, {{failing}}, {{pending}}",
     "previousSecret": "previous secret valid until {{until}}",
     "test": "Send test event",
     "testQueued": "Test event queued.",
@@ -111,7 +111,15 @@
     "confirmRotate": "Create a new signing secret? The current one keeps signing deliveries for 24 hours, so the receiver can switch over.",
     "remove": "Remove",
     "confirmRemove": "Remove the subscription to {{url}} and its delivery log?",
-    "removed": "Subscription removed."
+    "removed": "Subscription removed.",
+    "count": {
+      "succeeded_one": "{{count}} delivered",
+      "succeeded_other": "{{count}} delivered",
+      "failing_one": "{{count}} failing",
+      "failing_other": "{{count}} failing",
+      "pending_one": "{{count}} waiting",
+      "pending_other": "{{count}} waiting"
+    }
   },
   "deliveries": {
     "title": "Webhook deliveries",
