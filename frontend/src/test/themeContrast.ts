@@ -39,16 +39,22 @@ export function contrast(a: Rgb, b: Rgb): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+/** The body of the `:root` (light) or `.dark` block of src/index.css. */
+function block(theme: 'light' | 'dark'): string {
+  const pattern = theme === 'light' ? /:root\s*\{([^}]*)\}/ : /\.dark\s*\{([^}]*)\}/
+  return pattern.exec(themeCss)?.[1] ?? ''
+}
+
 /**
- * The light-theme (`:root`) value of a token, parsed from src/index.css. A token defined as
- * `var(--other)` resolves to that token.
+ * The value of a token in the light (`:root`, default) or dark (`.dark`, C-02) theme, parsed
+ * from src/index.css. A token defined as `var(--other)` resolves to that token.
  */
-export function token(name: string): Rgb {
-  const root = /:root\s*\{([^}]*)\}/.exec(themeCss)?.[1] ?? ''
-  const alias = new RegExp(`--${name}:\\s*var\\(--([\\w-]+)\\)`).exec(root)
-  if (alias?.[1]) return token(alias[1])
-  const match = new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`).exec(root)
-  if (!match) throw new Error(`token --${name} not found as oklch() in :root`)
+export function token(name: string, theme: 'light' | 'dark' = 'light'): Rgb {
+  const body = block(theme)
+  const alias = new RegExp(`--${name}:\\s*var\\(--([\\w-]+)\\)`).exec(body)
+  if (alias?.[1]) return token(alias[1], theme)
+  const match = new RegExp(`--${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`).exec(body)
+  if (!match) throw new Error(`token --${name} not found as oklch() in the ${theme} theme`)
   return oklchToLinear(Number(match[1]), Number(match[2]), Number(match[3]))
 }
 

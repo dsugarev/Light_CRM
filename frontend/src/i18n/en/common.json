@@ -7,6 +7,12 @@
     "en": "English",
     "bg": "Български"
   },
+  "theme": {
+    "label": "Theme",
+    "system": "Same as system",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "apiStatus": {
     "label": "Service status",
     "checking": "Checking…",
