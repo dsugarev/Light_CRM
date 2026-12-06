@@ -408,6 +408,8 @@ function Preview({ batch }: { batch: ImportBatch }) {
 }
 
 function RollbackCard({ batch }: { batch: ImportBatch }) {
+  // Bulgarian agrees in gender in the singular: an organization or opportunity is feminine.
+  const gender = FEMININE.has(batch.entity_type) ? 'Feminine' : ''
   const { t } = useTranslation('imports')
   const { data: me } = useMe()
   const [report, setReport] = useState<Schemas['RollbackReport'] | null>(null)
@@ -435,9 +437,9 @@ function RollbackCard({ batch }: { batch: ImportBatch }) {
         {report ? (
           <p className="text-sm">
             {t('rollback.done', {
-              archived: t('rollback.archived', { count: report.archived }),
-              reverted: t('rollback.reverted', { count: report.reverted }),
-              kept: t('rollback.kept', { count: report.kept.length }),
+              archived: t(`rollback.archived${gender}`, { count: report.archived }),
+              reverted: t(`rollback.reverted${gender}`, { count: report.reverted }),
+              kept: t(`rollback.kept${gender}`, { count: report.kept.length }),
             })}
           </p>
         ) : null}

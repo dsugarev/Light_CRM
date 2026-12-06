@@ -101,7 +101,7 @@
     "secretOnceText": "This is the only time the secret is shown. The receiving system uses it to verify each delivery's signature.",
     "suspended": "Suspended",
     "suspendedText": "Suspended on {{at}} after 72 hours of failed deliveries. Fix the endpoint, send a test event, then resume.",
-    "counts": "Last 24 hours: {{succeeded}}, {{failing}}, {{pending}}",
+    "counts": "Last 24 hours: {{succeeded}}, {{notDelivered}}, {{pending}}",
     "previousSecret": "previous secret valid until {{until}}",
     "test": "Send test event",
     "testQueued": "Test event queued.",
@@ -115,8 +115,8 @@
     "count": {
       "succeeded_one": "{{count}} delivered",
       "succeeded_other": "{{count}} delivered",
-      "failing_one": "{{count}} failing",
-      "failing_other": "{{count}} failing",
+      "notDelivered_one": "{{count}} not delivered",
+      "notDelivered_other": "{{count}} not delivered",
       "pending_one": "{{count}} waiting",
       "pending_other": "{{count}} waiting"
     }
@@ -163,6 +163,7 @@
     "title": "Webhook deliveries are failing",
     "text": "{{failing}}, {{suspended}}.",
     "link": "Open the delivery log",
+    "linkIntegrations": "Open Integrations",
     "failing_one": "{{count}} failing delivery",
     "failing_other": "{{count}} failing deliveries",
     "suspended_one": "{{count}} suspended subscription",

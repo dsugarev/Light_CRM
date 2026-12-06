@@ -29,6 +29,7 @@ import {
   DELIVERY_STATUSES,
   LOGGED_EVENT_TYPES,
   type DeliveryStatus,
+  type DeliveryStatusFilter,
   type IntegrationClient,
 } from './integrationValues'
 
@@ -55,7 +56,7 @@ export function DeliveriesPage() {
   const [params, setParams] = useSearchParams()
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
   const clientId = params.get('client_id') ?? ''
-  const status = (params.get('status') ?? '') as DeliveryStatus | 'failing' | ''
+  const status = (params.get('status') ?? '') as DeliveryStatusFilter | ''
   const eventType = params.get('event_type') ?? ''
   const clients = useQuery({
     queryKey: ['integration-clients'],

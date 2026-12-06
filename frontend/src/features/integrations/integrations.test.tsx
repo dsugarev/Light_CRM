@@ -443,7 +443,7 @@ describe('FR-INT-07 webhook subscriptions', () => {
     const { router } = await renderApp(`/admin/integrations/${CLIENT.id}`)
     const item = await screen.findByRole('listitem', { name: SUBSCRIPTION.url })
     expect(
-      within(item).getByText('Last 24 hours: 5 delivered, 3 failing, 1 waiting'),
+      within(item).getByText('Last 24 hours: 5 delivered, 3 not delivered, 1 waiting'),
     ).toBeInTheDocument()
     await userEvent.click(within(item).getByRole('button', { name: 'Rotate secret' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Confirm' }))
@@ -572,6 +572,21 @@ describe('FR-INT-08 failing-delivery alert', () => {
     ).toBeInTheDocument()
   })
 
+  it('links to Integrations when only suspended subscriptions raise it', async () => {
+    signedInAs(ADMIN_ME)
+    const suspended = {
+      ...CLIENT,
+      webhooks: { subscriptions: 1, failing_deliveries: 0, suspended_subscriptions: 1 },
+    }
+    server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([suspended])))
+    await renderApp('/admin/integrations/deliveries')
+    expect(await screen.findByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
+      'href',
+      '/admin/integrations',
+    )
+    expect(screen.queryByRole('link', { name: 'Open the delivery log' })).not.toBeInTheDocument()
+  })
+
   it('links to the delivery log filtered to the failing deliveries it counts', async () => {
     signedInAs(ADMIN_ME)
     const failed = {
@@ -596,7 +611,7 @@ describe('FR-INT-08 failing-delivery alert', () => {
     await renderApp(`/admin/integrations/${CLIENT.id}`, 'bg')
     const item = await screen.findByRole('listitem', { name: SUBSCRIPTION.url })
     expect(
-      within(item).getByText(/^Последните 24 часа: 1 доставена, 1 неуспешна, 1 чакаща/),
+      within(item).getByText(/^Последните 24 часа: 1 доставена, 1 недоставена, 1 чакаща/),
     ).toBeInTheDocument()
   })
 })

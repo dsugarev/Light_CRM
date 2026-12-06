@@ -108,7 +108,13 @@
     "reverted_one": "{{count}} възстановен",
     "reverted_other": "{{count}} възстановени",
     "kept_one": "{{count}} запазен",
-    "kept_other": "{{count}} запазени"
+    "kept_other": "{{count}} запазени",
+    "archivedFeminine_one": "{{count}} архивирана",
+    "archivedFeminine_other": "{{count}} архивирани",
+    "revertedFeminine_one": "{{count}} възстановена",
+    "revertedFeminine_other": "{{count}} възстановени",
+    "keptFeminine_one": "{{count}} запазена",
+    "keptFeminine_other": "{{count}} запазени"
   },
   "toasts": {
     "validated": "Редовете са проверени.",
