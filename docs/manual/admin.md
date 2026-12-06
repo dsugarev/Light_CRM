@@ -307,7 +307,7 @@ Each connected application is an **integration client**. A client is not a perso
   ![The webhook delivery log with three deliveries to the sample client: one Waiting, one Retrying and one Failed, with the number of attempts and the last result.](images/admin/deliveries.png)
   *Figure 16. The webhook delivery log.*
 
-- A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing or suspended deliveries. The banner's **Open the delivery log** shows the failing ones.
+- A red number next to **Integrations** in the menu, and a banner in the administration area, warn you about failing or suspended deliveries. The banner's **Open the delivery log** shows the failing ones; when only suspended subscriptions remain, it offers **Open Integrations** instead, where the client list shows them. On a client's page, each subscription shows its last 24 hours: delivered, not delivered (retrying or failed, test events included) and waiting.
 - **Rotate keys:** create a new key, let the other team switch to it, then **Revoke** the old one. A client can have two active keys at a time.
 - **Emergency stop:** **Deactivate** the client. All its requests are refused at once and its webhooks pause.
 

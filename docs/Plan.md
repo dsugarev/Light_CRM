@@ -2864,6 +2864,12 @@ Closes the open item of the documentation alignment: all manual screenshots were
     ```
 
     The alert counts (`webhook_figures`, `webhook_totals`) and the filter use it. The query parameter takes `DeliveryStatusFilter` (the four statuses or `failing`); the response's `status` is unchanged. OpenAPI snapshot and frontend types regenerated (one enum value added). The delivery log offers **Failing (retrying, or failed in the last 24 hours)**, and the banner links to `?status=failing`. Admin manual and operations guide updated.
+- **Seventh review of the branch, fixed:**
+  - **Rollback summary gender:** an organizations or opportunities rollback read "1 архивиран" while its rows read "Архивирана". The summary now uses `rollback.{archived,reverted,kept}Feminine_one/_other` for those types. The test from the fifth review expected the masculine form for an organizations batch; it now expects "1 архивирана", and a new contacts case keeps the masculine.
+  - **Links follow what is failing:** the banner links to `?status=failing` when deliveries are failing, otherwise to the Integrations page ("Open Integrations"), because a suspension older than 24 hours leaves the failing list empty. The System status card links to `?status=failing` when it counts failing deliveries.
+  - **One window:** `repository.FAILING_WINDOW` (24 hours) is used by the alert counts (`service.py`) and the `failing` filter (`webhooks.py`); the per-client usage figures keep their own 24 hours.
+  - **Generated filter type:** `DeliveryStatusFilter` comes from `paths['/api/v1/webhook-deliveries']['get']['parameters']['query']['status']` instead of a hand-written union.
+  - **"Not delivered" on the subscription card:** its count (retrying or failed in the last 24 hours, test events included) is a different figure from the alert's "failing", so it is now labelled "not delivered" ("недоставена/недоставени").
 
 ## User manuals per role (2026-11-22)
 
