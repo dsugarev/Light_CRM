@@ -2713,6 +2713,7 @@ const saveField = (field: 'amount' | 'expected_close_date' | 'competitor' | 'nex
   (value: string) => patch.mutateAsync({ [field]: value === '' ? null : value, version: o.version })
 ```
 
+- Released as **v1.2.0** (tagged 2026-12-06 on `main` ca37ff8 after the owner's approval, with a GitHub release).
 - Open: C-01 logo and favicon (company assets). The UX-14 visual baselines were not rerun locally, because that spec creates records on the demo database; the changed pages show no new visible element without hover.
 
 ## User manuals per role (2026-11-22)

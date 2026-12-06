@@ -1,6 +1,6 @@
 # Release notes
 
-## v1.2.0: Dark theme, command palette, board filter and inline editing (proposed; UI loop 6)
+## v1.2.0: Dark theme, command palette, board filter and inline editing (tagged 2026-12-06 on `main` ca37ff8; UI loop 6, PR #38)
 
 ### For users
 - **Dark theme:** under your name, **Theme** offers **Same as system** (the default), **Light** and **Dark**. The choice is remembered in the browser.
