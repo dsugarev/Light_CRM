@@ -280,8 +280,20 @@ test('admin', async ({ page }) => {
   // The two Integrations figures need failing sample deliveries, which also put a warning
   // banner on every administration page. So a run takes either those two (deliveries
   // present) or all the others (none), never a mix (docs/manual/README.md).
+  // Decide from the data behind the banner, not from whether it has rendered yet.
+  const health = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/v1/integration-clients' && response.ok(),
+  )
   await open(page, '/admin/integrations/deliveries')
-  if (await page.getByText('Webhook deliveries are failing').isVisible()) {
+  const clients = (await (await health).json()) as {
+    webhooks: { failing_deliveries: number; suspended_subscriptions: number }
+  }[]
+  const problems = clients.some(
+    (c) => c.webhooks.failing_deliveries + c.webhooks.suspended_subscriptions > 0,
+  )
+  if (problems) {
+    await expect(page.getByText('Webhook deliveries are failing')).toBeVisible()
     note('Failing sample deliveries: took only admin/integrations and admin/deliveries')
     await shot(page, 'admin/deliveries')
     await open(page, '/admin/integrations')
