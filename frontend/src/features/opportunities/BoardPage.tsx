@@ -21,7 +21,8 @@ import { Loading } from '@/components/Loading'
 import { NativeSelect } from '@/components/NativeSelect'
 import { PageHeader } from '@/components/PageHeader'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { useNotify } from '@/lib/notify'
 import { formatDay, formatMoney, formatNumber } from '@/lib/format'
 import { useCan } from '@/lib/permissions'
@@ -29,6 +30,7 @@ import { useListParams } from '@/lib/useListParams'
 import { useLocale } from '@/lib/useLocale'
 import { cn } from '@/lib/utils'
 
+import { filterBoard, isFiltering, type QuickFilter } from './boardFilter'
 import { CloseForm } from './CloseForm'
 import { stageName, type BoardCard, type BoardData, type StageSummary } from './opportunityValues'
 import { moveCard, parseTarget, withVersion, type Change, type Target } from './boardMoves'
@@ -44,11 +46,15 @@ export function BoardPage() {
   const can = useCan()
   const notify = useNotify()
   const queryClient = useQueryClient()
-  const list = useListParams({ sort: '', filters: ['owner_id'] as const })
+  const list = useListParams({ sort: '', filters: ['owner_id', 'stale'] as const })
+  // Loop 6: quick filter on the loaded cards, kept in the URL like other list state.
+  const quick: QuickFilter = { text: list.q, staleOnly: list.filters.stale[0] === '1' }
+  const filtering = isFiltering(quick)
   const [losing, setLosing] = useState<BoardCard | null>(null)
   const [moved, setMoved] = useState<string | null>(null)
   const mayMove = can(EDIT_OWN)
-  const boardKey = ['opportunities', 'board', list.key]
+  // Only the server-side filter is part of the key; the quick filter works on loaded cards.
+  const boardKey = ['opportunities', 'board', list.filters.owner_id.join(',')]
   // Loop 4: the moved card glows for a moment, so the eye can follow it.
   useEffect(() => {
     if (!moved) return
@@ -184,6 +190,8 @@ export function BoardPage() {
     onDragCancel: ({ active }) => t('board.announce.cancelled', { name: cardName(active.id) }),
   }
 
+  const filtered = board.data ? filterBoard(board.data, quick) : null
+
   return (
     <section className="mx-auto flex max-w-[100rem] flex-col gap-4">
       <PageHeader
@@ -216,6 +224,44 @@ export function BoardPage() {
       <p className="text-sm text-muted-foreground">
         {t(mayMove ? 'board.help' : 'board.helpReadOnly')}
       </p>
+      <div role="search" className="flex flex-wrap items-center gap-2">
+        <Input
+          type="search"
+          aria-label={t('board.filter.label')}
+          placeholder={t('board.filter.label')}
+          className="w-64"
+          value={quick.text}
+          onChange={(e) => {
+            list.update({ q: e.target.value || null })
+          }}
+        />
+        <Button
+          type="button"
+          variant={quick.staleOnly ? 'secondary' : 'outline'}
+          aria-pressed={quick.staleOnly}
+          onClick={() => {
+            list.update({ stale: quick.staleOnly ? null : '1' })
+          }}
+        >
+          {t('list.staleOnly')}
+        </Button>
+        {filtering ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              list.update({ q: null, stale: null })
+            }}
+          >
+            {t('board.filter.clear')}
+          </Button>
+        ) : null}
+        <span role="status" className="text-sm text-muted-foreground">
+          {filtering && filtered
+            ? t('board.filter.shown', { shown: filtered.shown, total: filtered.total })
+            : ''}
+        </span>
+      </div>
       {board.isError ? (
         <ErrorState
           error={board.error}
@@ -248,7 +294,8 @@ export function BoardPage() {
           }}
         >
           <BoardColumns
-            data={board.data}
+            data={filtered?.board ?? board.data}
+            filtering={filtering}
             onChoose={apply}
             settling={settling}
             moved={moved}
@@ -268,12 +315,14 @@ export function BoardPage() {
 
 function BoardColumns({
   data,
+  filtering,
   onChoose,
   settling,
   moved,
   saving,
 }: {
   data: BoardData
+  filtering: boolean
   onChoose: (card: BoardCard, from: StageSummary, target: Target) => void
   settling: boolean
   moved: string | null
@@ -303,6 +352,11 @@ function BoardColumns({
                 weighted: formatMoney(column.weighted_amount, locale),
               })}
             </p>
+            {filtering ? (
+              <p className="text-xs font-medium text-primary">
+                {t('board.filter.columnShown', { count: column.cards.length })}
+              </p>
+            ) : null}
           </header>
           <ul className="flex flex-col gap-2" aria-label={stageName(column.stage, locale)}>
             {column.cards.map((card) => (

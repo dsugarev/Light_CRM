@@ -114,7 +114,14 @@
       "cancelled": "Moving {{name}} was cancelled."
     },
     "helpReadOnly": "Open deals by stage, with the count, total and weighted value of each column. Open a card to see the opportunity.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "filter": {
+      "label": "Filter cards by name, organization or owner",
+      "clear": "Clear filter",
+      "shown": "{{shown}} of {{total}} cards shown",
+      "columnShown_one": "{{count}} card matches",
+      "columnShown_other": "{{count}} cards match"
+    }
   },
   "stages": {
     "title": "Pipeline stages",

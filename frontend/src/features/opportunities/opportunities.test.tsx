@@ -324,7 +324,10 @@ describe('FR-OPP-03 pipeline board', () => {
     onBoard([card({ can_edit: false, is_stale: true })])
     await renderApp('/opportunities/board')
     expect(await screen.findByRole('link', { name: 'Branch connectivity' })).toBeInTheDocument()
-    expect(screen.getByText('Needs attention')).toBeInTheDocument()
+    // The card's badge (the quick filter's button has the same words, loop 6).
+    expect(
+      screen.getByTitle('No activity for a while, or the expected close date has passed.'),
+    ).toHaveTextContent('Needs attention')
     expect(screen.queryByRole('button', { name: /^Drag/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: /^Move/ })).not.toBeInTheDocument()
   })
