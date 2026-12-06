@@ -2837,6 +2837,11 @@ Closes the open item of the documentation alignment: all manual screenshots were
     ```
   - **This entry's excerpt** of the audit-entry step now matches the code.
 - **Fourth review of the branch, fixed:** `docs/manual/README.md` lists the two settings the Integrations retake needs (`WEBHOOK_ALLOWED_HOSTS` and an active *ERP (sample)*). The second review's out-of-date excerpt was replaced with a note. Not changed: the unaudited password change (owner's decision, above). One finding did not hold up: the new list tests carry their requirement IDs through their `describe` blocks, as the inventory shows.
+- **Fifth review of the branch, fixed:**
+  - **Banner link:** "Open the delivery log" went to the Retrying filter, but the banner also counts deliveries that failed in the last 24 hours and suspended subscriptions, so the list could be empty. It now opens the whole delivery log.
+  - **More counts with plural forms:** the client list and client page ("1 requests, 1 errors") and the import rollback report ("1 архивирани" in Bulgarian) now use `_one`/`_other` keys: `count.requests`, `count.errors`, `rollback.archived`, `rollback.reverted`, `rollback.kept`. The existing client list test expected "12 requests, 1 errors"; it now expects "1 error".
+  - **Screenshot run on an error response:** the admin journey matches the `integration-clients` response whatever its status and stops with the status code, instead of waiting 3 minutes for a successful one.
+  - **Not changed:** the unaudited password change (owner's decision, above).
 
 ## User manuals per role (2026-11-22)
 
