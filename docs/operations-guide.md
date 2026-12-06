@@ -231,6 +231,7 @@ Staging keys start with `crm_test_`, so they cannot be mistaken for production k
 | Check | How |
 |---|---|
 | Is it up? | `GET /api/health/live` (process) and `/api/health/ready` (database reachable); the footer of the app shows the service status |
+| Is the worker running? | Admins: **Administration → System status** shows the database, the background worker (events waiting in the outbox; **Behind** after 2 minutes, **Stopped** after 10), webhook problems and the version. If the worker stays behind: `docker compose ps worker` and `docker compose logs --since 1h worker` |
 | Logs | `docker compose logs --since 1h backend worker proxy` (JSON lines with `request_id`; every API response carries it in the `X-Request-ID` header, and audit entries record it) |
 | Webhooks failing | Admins see a banner and a badge; **Integrations → Delivery log** shows each attempt |
 | Disk | Backups and the database volume; `docker system df` |

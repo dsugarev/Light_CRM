@@ -2716,6 +2716,29 @@ const saveField = (field: 'amount' | 'expected_close_date' | 'competitor' | 'nex
 - Released as **v1.2.0** (tagged 2026-12-06 on `main` ca37ff8 after the owner's approval, with a GitHub release).
 - Open: C-01 logo and favicon (company assets). The UX-14 visual baselines were not rerun locally, because that spec creates records on the demo database; the changed pages show no new visible element without hover.
 
+## CRM UI loop 7 — Admin system status page (C-05, 2026-12-06)
+
+Recorded in [`docs/loop_result.md`](loop_result.md) (section "Loop 7"). Owner decision: "start with 1" (C-05), with the option **New endpoint, no migration**. One additive endpoint, written in the API spec first; no migration and no new dependency.
+- **Endpoint:** `GET /api/v1/system/status` (Admin; closed to integration clients by default, as it is not in the 19.3 scope table). It answers with version and build, `database.status` (the readiness check), the worker's state from the outbox, and webhook totals.
+- **Worker state without a heartbeat table:** the worker marks every outbox event dispatched, even one no subscription wants, so the oldest undispatched event shows whether it is running. More than 2 minutes waiting is `delayed`, more than 10 is `stalled`. Due deliveries are not counted, because the worker holds some on purpose (inactive or suspended subscriptions, and per-record ordering behind a retrying delivery).
+- **Webhook totals:** the same conditions as the per-client figures on the Integrations page (19.7), summed over all clients.
+- **Readiness reused:** `core/health.py` now exposes `database_ready(settings, engine)`; `/api/health/ready` and the status endpoint both call it.
+
+```python
+# app/modules/integration/service.py
+pending, oldest, last_dispatched = await repository.outbox_backlog(ctx.session)
+waited = ctx.now - oldest if oldest is not None else timedelta(0)
+worker: Literal["ok", "delayed", "stalled"] = "ok"
+if waited > WORKER_STALLED_AFTER:
+    worker = "stalled"
+elif waited > WORKER_DELAYED_AFTER:
+    worker = "delayed"
+```
+
+- **Page:** `features/admin/SystemStatusPage.tsx` at `/admin/system` (behind `users.manage`, like Integrations). It shows four cards (database, background worker, webhooks with a link to the delivery log, and version), a summary line, and **Check now**. It checks again every 30 seconds while open. The page is in the Administration navigation, so the command palette offers it too.
+- **Deviation noted:** a delivery that fails only after 72 hours of retries is outside the 24-hour "failing" window, which counts from the delivery's creation (19.7). The status page and the Integrations page therefore show such a subscription as suspended, not as failing. This follows the spec and is not changed here.
+- Open: the Admin sidebar screenshot in the manual predates the new menu item (the screenshot run needs `MANUAL_PASSWORD`).
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

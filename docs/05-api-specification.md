@@ -12,7 +12,7 @@ This document lists every endpoint the backend must provide in Release 1. The sa
 |---|---|---|
 | 1 Conventions: problem details, request IDs, CSRF, access levels | 0–1 | Built |
 | 1.3 Lists: paging, sorting, filters, `q`, `include_archived`, sync mode | 2 | Built (shared machinery, ADR 0017); users and audit-log lists keep their Phase 1 parameters (the users list gained an optional `sort`, UX-08) |
-| 2 System and health | 0–1 | Built |
+| 2 System and health | 0–1 | Built; `/system/status` since UI loop 7 (C-05, 2026-12-06) |
 | 3 Authentication and sessions | 1, 8 | Built; two-factor sign-in (FR-AUTH-07) since Phase 8a |
 | 4 Current user | 1, 4, 6 | Built; `/me/tasks` since Phase 4b; integration callers (`system`, `scopes`) since Phase 6a |
 | 5 Users and roles | 1 | Built |
@@ -240,10 +240,37 @@ Every endpoint below maps to exactly one access level for people. Whether an int
 | GET | `/api/health/live` | Process is running; no dependencies checked | Public | NFR-08 |
 | GET | `/api/health/ready` | Database reachable and migrations at head | Public | NFR-08 |
 | GET | `/api/v1/system/info` | App version, build, supported locales, feature flags (`ai_enabled`, `mfa_available`) for the frontend | Signed-in | — |
+| GET | `/api/v1/system/status` | System status for Admins: version and build, database, background worker (outbox backlog) and webhook problems | Admin | C-05, NFR-08 |
 | GET | `/api/v1/openapi.json` | OpenAPI document (includes the bearer security scheme and the scope required by each operation) | Signed-in or any integration client; Public when `ENV` is not `production` | FR-INT-10 |
 | GET | `/api/docs` | Interactive API documentation | Only when `ENV` is not `production` | — |
 
 Health responses contain status only, never version numbers, hostnames or configuration.
+
+**`GET /system/status`** (Admin; closed to integration clients, `403 permission.not_for_integrations`). It answers the questions an Admin asks before calling IT: is the application current, can it reach its database, and is the background worker sending webhooks and doing housekeeping. It holds no hostnames, configuration or secrets.
+
+```json
+{
+  "version": "1.2.0",
+  "build": "ca37ff8",
+  "checked_at": "2026-12-06T12:00:00Z",
+  "database": { "status": "ok" },
+  "worker": {
+    "status": "ok",
+    "pending_events": 0,
+    "oldest_pending_at": null,
+    "last_dispatched_at": "2026-12-06T11:58:41Z"
+  },
+  "webhooks": { "failing_deliveries": 0, "suspended_subscriptions": 0 }
+}
+```
+
+- **`database.status`:** `ok` when the database answers and the migrations are at head (the readiness check); `unavailable` otherwise.
+- **`worker`:** derived from the outbox (section 19.6). The worker marks every event dispatched, even one no subscription wants, so an event left waiting means the worker is not running.
+  - `pending_events`: events not yet dispatched; `oldest_pending_at`: when the oldest of them happened.
+  - `last_dispatched_at`: when the worker last dispatched an event (null when none is kept).
+  - `status`: `stalled` when the oldest waiting event is more than 10 minutes old; `delayed` when more than 2 minutes; `ok` otherwise. Deliveries are not counted: the worker holds some on purpose (inactive or suspended subscriptions, and per-record ordering behind a retrying delivery), so a due delivery is not a sign of a stopped worker. A quiet system with nothing waiting is `ok`, even if the worker is stopped; `last_dispatched_at` shows when it last worked.
+- **`webhooks`:** totals over all clients, with the definitions of section 19.7: `failing_deliveries` are deliveries now retrying or failed in the last 24 hours (test events excluded); `suspended_subscriptions` are subscriptions suspended after 72 hours of failures.
+- Errors: `401 auth.session_expired`, `403 permission.denied`.
 
 ## 3. Authentication and sessions
 

@@ -282,5 +282,46 @@
       "loss-reasons": "Loss reasons",
       "external-systems": "External systems"
     }
+  },
+  "system": {
+    "title": "System status",
+    "description": "Check the application, its database and the background worker before calling IT.",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "allOk": "Everything is working.",
+    "attention": "Something needs attention.",
+    "checkedAt": "Checked {{time}}.",
+    "never": "Never",
+    "database": {
+      "title": "Database",
+      "ok": "Working",
+      "unavailable": "Not available",
+      "okHelp": "The database answers and is up to date.",
+      "unavailableHelp": "The database does not answer or is not up to date. Ask IT to check the server."
+    },
+    "worker": {
+      "title": "Background worker",
+      "ok": "Working",
+      "delayed": "Behind",
+      "stalled": "Stopped",
+      "pending": "Events waiting",
+      "oldest": "Oldest waiting since",
+      "lastDispatched": "Last sent",
+      "help": "The worker sends webhooks to the connected systems and does housekeeping. If it stays behind or stopped, ask IT to check the worker service."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "ok": "No problems",
+      "problems_one": "{{count}} problem",
+      "problems_other": "{{count}} problems",
+      "failing": "Failing deliveries",
+      "suspended": "Suspended subscriptions",
+      "open": "Open the delivery log"
+    },
+    "version": {
+      "title": "Version",
+      "version": "Version",
+      "build": "Build"
+    }
   }
 }

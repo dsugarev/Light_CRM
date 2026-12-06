@@ -1,5 +1,11 @@
 # Release notes
 
+## v1.3.0 (proposed): System status page for Admins (UI loop 7)
+
+### For administrators
+- **System status** under **Administration** shows whether the database works, whether the background worker is sending webhooks (**Working**, **Behind**, **Stopped**), failing deliveries and suspended subscriptions, and the version and build. It checks again every 30 seconds; **Check now** checks at once.
+- New endpoint `GET /api/v1/system/status` (Admin only, closed to integration clients). The change is additive; there is no configuration or database change.
+
 ## v1.2.0: Dark theme, command palette, board filter and inline editing (tagged 2026-12-06 on `main` ca37ff8; UI loop 6, PR #38)
 
 ### For users

@@ -47,6 +47,7 @@ export function useNavGroups(webhookProblems = 0): NavGroup[] {
         ]
       : []),
     ...(can('audit.read') ? [{ to: '/admin/audit-log', label: t('nav.auditLog') }] : []),
+    ...(can('users.manage') ? [{ to: '/admin/system', label: t('nav.system') }] : []),
     ...(can('settings.manage')
       ? [
           { to: '/admin/settings', label: t('nav.settings') },

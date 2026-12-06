@@ -395,6 +395,42 @@ async def webhook_figures(
     }
 
 
+async def outbox_backlog(
+    session: AsyncSession,
+) -> tuple[int, datetime | None, datetime | None]:
+    """Events not yet dispatched, when the oldest of them happened, and the latest
+    dispatch time (API spec section 2, C-05)."""
+    statement = select(
+        func.count().filter(OutboxEvent.dispatched_at.is_(None)),
+        func.min(OutboxEvent.occurred_at).filter(OutboxEvent.dispatched_at.is_(None)),
+        func.max(OutboxEvent.dispatched_at),
+    )
+    pending, oldest, last = (await session.execute(statement)).one()
+    return pending, oldest, last
+
+
+async def webhook_totals(session: AsyncSession, since: datetime) -> tuple[int, int]:
+    """Over all clients: failing deliveries and suspended subscriptions, with the
+    definitions of `webhook_figures`."""
+    failing = (
+        select(func.count())
+        .select_from(WebhookDelivery)
+        .join(OutboxEvent, OutboxEvent.id == WebhookDelivery.event_id)
+        .where(
+            OutboxEvent.event_type != "ping",
+            or_(
+                WebhookDelivery.status == "retrying",
+                and_(WebhookDelivery.status == "failed", WebhookDelivery.created_at >= since),
+            ),
+        )
+    )
+    suspended = select(func.count()).where(WebhookSubscription.suspended_at.is_not(None))
+    return (
+        (await session.execute(failing)).scalar_one(),
+        (await session.execute(suspended)).scalar_one(),
+    )
+
+
 async def purge_outbox(session: AsyncSession, before: datetime) -> int:
     """Events older than `before`, with their deliveries and attempts (cascade)."""
     result = await session.execute(

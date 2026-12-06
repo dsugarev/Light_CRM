@@ -783,3 +783,105 @@ async def test_FR_INT_07_connection_failures_are_recorded(test_app: TestApp) -> 
         "connection_failed",
         None,
     )
+
+
+# --- C-05: the Admin system status page (API spec section 2) ----------------------------------
+
+
+async def system_status(test_app: TestApp) -> dict[str, Any]:
+    admin, _ = await test_app.signed_in(RoleCode.ADMIN)
+    response = await admin.get("/api/v1/system/status")
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+async def test_C_05_quiet_system_is_ok(test_app: TestApp) -> None:
+    body = await system_status(test_app)
+    settings = test_app.app.state.settings
+    assert (body["version"], body["build"]) == (settings.app_version, settings.app_build)
+    assert body["checked_at"] == test_app.clock.now().isoformat().replace("+00:00", "Z")
+    assert body["database"] == {"status": "ok"}
+    assert body["worker"] == {
+        "status": "ok",
+        "pending_events": 0,
+        "oldest_pending_at": None,
+        "last_dispatched_at": None,
+    }
+    assert body["webhooks"] == {"failing_deliveries": 0, "suspended_subscriptions": 0}
+
+
+async def test_C_05_worker_is_delayed_then_stalled_while_events_wait(test_app: TestApp) -> None:
+    rep, _ = await test_app.signed_in()
+    await create_org(rep)
+    occurred = test_app.clock.now()
+    worker = (await system_status(test_app))["worker"]
+    assert (worker["status"], worker["pending_events"]) == ("ok", 1)
+    assert datetime.fromisoformat(worker["oldest_pending_at"]) == occurred
+    test_app.clock.advance(timedelta(minutes=2, seconds=1))
+    assert (await system_status(test_app))["worker"]["status"] == "delayed"
+    test_app.clock.advance(timedelta(minutes=8))
+    assert (await system_status(test_app))["worker"]["status"] == "stalled"
+    # The worker catches up: nothing waits and the last dispatch time shows.
+    await run_worker(test_app, test_app.clock.now())
+    worker = (await system_status(test_app))["worker"]
+    assert (worker["status"], worker["pending_events"], worker["oldest_pending_at"]) == (
+        "ok",
+        0,
+        None,
+    )
+    assert datetime.fromisoformat(worker["last_dispatched_at"]) == test_app.clock.now()
+
+
+async def test_C_05_webhook_problems_are_totalled_over_all_clients(
+    test_app: TestApp, failing_endpoint: str
+) -> None:
+    erp = await test_app.integration_client(["organizations:read"])
+    billing = await test_app.integration_client(
+        ["organizations:read"], system="billing", name="Billing"
+    )
+    await subscribe(test_app, erp.client_id, failing_endpoint)
+    await subscribe(test_app, billing.client_id, failing_endpoint)
+    rep, _ = await test_app.signed_in()
+    await create_org(rep)
+    start = test_app.clock.now()
+    await run_worker(test_app, start)
+    assert (await system_status(test_app))["webhooks"] == {
+        "failing_deliveries": 2,
+        "suspended_subscriptions": 0,
+    }
+    moment = start
+    while any(d.status != "failed" for d in await deliveries(test_app)):
+        moment += timedelta(hours=7)
+        await run_worker(test_app, moment)
+    test_app.clock.advance(moment - start)
+    # As on the Integrations page (19.7), a failed delivery counts for 24 hours from its
+    # creation: one that gave up after 72 hours of retries shows as a suspension instead.
+    assert (await system_status(test_app))["webhooks"] == {
+        "failing_deliveries": 0,
+        "suspended_subscriptions": 2,
+    }
+
+
+async def test_C_05_database_not_ready_is_reported(
+    test_app: TestApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.modules.integration import router as integration_router
+
+    async def not_ready(*_: object) -> bool:
+        return False
+
+    monkeypatch.setattr(integration_router, "database_ready", not_ready)
+    assert (await system_status(test_app))["database"] == {"status": "unavailable"}
+
+
+async def test_C_05_status_is_for_admins_only(test_app: TestApp) -> None:
+    for role in (RoleCode.SALES_REP, RoleCode.SALES_MANAGER, RoleCode.VIEWER):
+        client, _ = await test_app.signed_in(role)
+        response = await client.get("/api/v1/system/status")
+        assert response.status_code == 403, role
+        assert response.json()["code"] == "permission.denied"
+    erp = await test_app.integration_client(["organizations:read", "reports:read"])
+    response = await erp.http.get("/api/v1/system/status")
+    assert response.status_code == 403
+    assert response.json()["code"] == "permission.not_for_integrations"

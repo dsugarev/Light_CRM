@@ -252,3 +252,44 @@ class WebhookDeliveryPage(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+# --- System status (API spec section 2, C-05) -----------------------------------------------
+
+
+class DatabaseStatus(BaseModel):
+    status: Literal["ok", "unavailable"] = Field(
+        description="ok when the database answers and its migrations are at head"
+    )
+
+
+class WorkerStatus(BaseModel):
+    status: Literal["ok", "delayed", "stalled"] = Field(
+        description=(
+            "From the oldest event waiting in the outbox: delayed after 2 minutes, "
+            "stalled after 10; ok when nothing waits"
+        )
+    )
+    pending_events: int = Field(description="Outbox events not yet dispatched by the worker")
+    oldest_pending_at: datetime | None = Field(
+        description="When the oldest waiting event happened; null when none waits"
+    )
+    last_dispatched_at: datetime | None = Field(
+        description="When the worker last dispatched an event; null when none is kept"
+    )
+
+
+class WebhookHealth(BaseModel):
+    failing_deliveries: int = Field(
+        description="Deliveries now retrying, or failed in the last 24 hours, test events excluded"
+    )
+    suspended_subscriptions: int
+
+
+class SystemStatus(BaseModel):
+    version: str
+    build: str
+    checked_at: datetime
+    database: DatabaseStatus
+    worker: WorkerStatus
+    webhooks: WebhookHealth
