@@ -1,6 +1,6 @@
 # Release notes
 
-## v1.1.0: Assistant actions with confirmation, a choice of AI model, and a faster interface (proposed; Phases 9 and 10, R1.1; UI loop 4, PR #33)
+## v1.1.0: Assistant actions with confirmation, a choice of AI model, and a faster interface (proposed; Phases 9 and 10, R1.1; UI loops 4 and 5, PRs #33 and #35)
 
 ### For users
 - **The assistant can do things for you.** Ask it to create a task, log a call, move or close a deal, create a lead, organization or contact, reassign a record, and more.
@@ -19,6 +19,7 @@
   - A moved card goes to its new column immediately and is highlighted for a moment. The column totals update a moment later.
   - The confirmation has **Undo**, which puts the card back.
   - Closing as Won has no Undo, because reopening is a Sales Manager's action.
+- **The sales path answers at once too** (UI loop 5, PR #35): on an opportunity's page, a stage chosen on the path or in the **Stage** list shows immediately, and the confirmation has **Undo**.
 - **Tasks:**
   - Ticking a task off shows at once, and the confirmation has **Undo**, even after the task has left **My tasks**.
   - When you create a task, **Today 17:00**, **Tomorrow 09:00** and **In a week** fill the due date in one click.
