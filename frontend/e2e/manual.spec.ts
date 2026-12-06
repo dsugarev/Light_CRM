@@ -287,10 +287,13 @@ test('admin', async ({ page }) => {
   await shot(page, 'admin/reference-lists')
   await open(page, '/admin/stages')
   await shot(page, 'admin/stages')
+  const won = await recordLink(page, '/opportunities', 'Mobile fleet for Sunrise Foods')
+  const wonId = won.split('/').pop() ?? ''
   await open(page, '/admin/audit-log')
   await shot(page, 'admin/audit-log')
-  // Filter to the sample entry: sign-ins from screenshot and test runs push it off page 1.
-  await open(page, '/admin/audit-log?action=opportunity.closed_won')
+  // Filter to the sample record's own entry: sign-ins push it off page 1, and test runs
+  // close other opportunities as won.
+  await open(page, `/admin/audit-log?action=opportunity.closed_won&entity_id=${wonId}`)
   await page
     .locator('tbody tr', { hasText: 'Closed as won' })
     .first()
