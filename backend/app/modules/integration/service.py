@@ -210,6 +210,13 @@ async def authenticate_bearer(request: Request, session: AsyncSession) -> Princi
     )
 
 
+# FR-INT-08: what counts as a failing delivery, in the alert counts and in the delivery log's
+# `failing` filter alike: retrying, or failed with an attempt within FAILING_WINDOW; a failed
+# test event (ping) is not an alert.
+FAILING_WINDOW = timedelta(hours=24)
+NOT_ALERTS: tuple[str, ...] = ("ping",)
+
+
 # --- Clients (API spec 19.7) ---------------------------------------------------------------------
 
 
@@ -219,7 +226,7 @@ async def _clients_out(
     since = ctx.now - timedelta(hours=24)
     usage = await repository.usage_since(ctx.session, [c.id for c in clients], since)
     webhooks = await repository.webhook_figures(
-        ctx.session, [c.id for c in clients], ctx.now - repository.FAILING_WINDOW
+        ctx.session, [c.id for c in clients], ctx.now - FAILING_WINDOW, NOT_ALERTS
     )
     owners = await identity.user_names(
         ctx.session, {c.default_owner_id for c in clients if c.default_owner_id}
@@ -682,7 +689,7 @@ async def system_status(ctx: Context, *, database_ok: bool) -> SystemStatus:
     elif waited > WORKER_DELAYED_AFTER:
         worker = "delayed"
     failing, suspended = await repository.webhook_totals(
-        ctx.session, ctx.now - repository.FAILING_WINDOW
+        ctx.session, ctx.now - FAILING_WINDOW, NOT_ALERTS
     )
     return SystemStatus(
         version=ctx.settings.app_version,

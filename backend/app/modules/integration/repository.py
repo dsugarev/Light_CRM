@@ -1,7 +1,7 @@
 """Database queries. Called only by this module's service."""
 
 from collections.abc import Sequence
-from datetime import datetime, timedelta
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, and_, delete, exists, func, or_, select, update
@@ -367,17 +367,12 @@ def _failed_since(since: datetime) -> ColumnElement[bool]:
     )
 
 
-# FR-INT-08: a failed delivery counts as failing for this long after its last attempt. One
-# value for the alert counts and the delivery log's `failing` filter, so they always agree.
-FAILING_WINDOW = timedelta(hours=24)
-
-
-def failing_delivery(since: datetime) -> ColumnElement[bool]:
-    """FR-INT-08: a failing delivery is retrying, or failed since `since`; a failed test
-    event is not an alert. Used by the alert counts and the delivery log's `failing`
-    filter, so the two always agree. Needs `OutboxEvent` joined to the delivery."""
+def failing_delivery(since: datetime, excluded_event_types: Sequence[str]) -> ColumnElement[bool]:
+    """A delivery that is retrying, or failed since `since`, of an event type not in
+    `excluded_event_types`. The service decides the window and the exclusions (FR-INT-08).
+    Needs `OutboxEvent` joined to the delivery."""
     return and_(
-        OutboxEvent.event_type != "ping",
+        OutboxEvent.event_type.not_in(excluded_event_types),
         or_(
             WebhookDelivery.status == "retrying",
             and_(WebhookDelivery.status == "failed", _failed_since(since)),
@@ -386,10 +381,13 @@ def failing_delivery(since: datetime) -> ColumnElement[bool]:
 
 
 async def webhook_figures(
-    session: AsyncSession, client_ids: Sequence[UUID], since: datetime
+    session: AsyncSession,
+    client_ids: Sequence[UUID],
+    since: datetime,
+    excluded_event_types: Sequence[str],
 ) -> dict[UUID, tuple[int, int, int]]:
-    """Per client: subscriptions, failing deliveries (retrying, or failed since `since`,
-    counted from the failure; test events excluded) and suspended subscriptions."""
+    """Per client: subscriptions, failing deliveries (see `failing_delivery`) and
+    suspended subscriptions."""
     if not client_ids:
         return {}
     subscriptions = (
@@ -407,7 +405,7 @@ async def webhook_figures(
         .join(OutboxEvent, OutboxEvent.id == WebhookDelivery.event_id)
         .where(
             WebhookSubscription.client_id.in_(client_ids),
-            failing_delivery(since),
+            failing_delivery(since, excluded_event_types),
         )
         .group_by(WebhookSubscription.client_id)
     )
@@ -432,14 +430,16 @@ async def outbox_backlog(
     return pending, oldest, last
 
 
-async def webhook_totals(session: AsyncSession, since: datetime) -> tuple[int, int]:
+async def webhook_totals(
+    session: AsyncSession, since: datetime, excluded_event_types: Sequence[str]
+) -> tuple[int, int]:
     """Over all clients: failing deliveries and suspended subscriptions, with the
     definitions of `webhook_figures`."""
     failing = (
         select(func.count())
         .select_from(WebhookDelivery)
         .join(OutboxEvent, OutboxEvent.id == WebhookDelivery.event_id)
-        .where(failing_delivery(since))
+        .where(failing_delivery(since, excluded_event_types))
     )
     suspended = select(func.count()).where(WebhookSubscription.suspended_at.is_not(None))
     return (

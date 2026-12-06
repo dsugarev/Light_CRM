@@ -53,7 +53,13 @@ from app.modules.integration.schemas import (
     WebhookSubscriptionOut,
     WebhookSubscriptionUpdate,
 )
-from app.modules.integration.service import RESOURCE_OF, Context, record_references
+from app.modules.integration.service import (
+    FAILING_WINDOW,
+    NOT_ALERTS,
+    RESOURCE_OF,
+    Context,
+    record_references,
+)
 from app.modules.party import service as party
 from app.modules.sales import service as sales
 
@@ -712,7 +718,7 @@ def _conditions(filters: DeliveryFilters, now: datetime) -> list[ColumnElement[b
     if filters.event_type is not None:
         conditions.append(OutboxEvent.event_type == filters.event_type)
     if filters.status == "failing":
-        conditions.append(repository.failing_delivery(now - repository.FAILING_WINDOW))
+        conditions.append(repository.failing_delivery(now - FAILING_WINDOW, NOT_ALERTS))
     elif filters.status is not None:
         conditions.append(WebhookDelivery.status == filters.status)
     if filters.created_from is not None:
