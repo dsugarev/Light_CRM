@@ -51,8 +51,8 @@ export function HeaderSearch() {
 
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
-      // "/" focuses the search, as in many web apps. Ctrl/Cmd+K is kept for the command
-      // palette, which is still an owner decision (UI backlog C-04).
+      // "/" focuses the search, as in many web apps. Ctrl/Cmd+K opens the command palette
+      // (C-04, app/CommandPalette.tsx).
       const shortcut =
         event.key === '/' &&
         !event.ctrlKey &&

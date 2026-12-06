@@ -11,16 +11,18 @@ import { THEME_CHOICES, type ThemeChoice } from './theme'
 const itemClass =
   'flex w-full cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-muted'
 
-/** UX-02: the top-bar user menu: profile, language, theme (C-02) and sign out. */
+/** UX-02: the top-bar user menu: profile, commands (C-04), language, theme (C-02), sign out. */
 export function UserMenu({
   fullName,
   theme,
   onThemeChange,
+  onOpenPalette,
   onSignOut,
 }: {
   fullName: string
   theme: ThemeChoice
   onThemeChange: (choice: ThemeChoice) => void
+  onOpenPalette: () => void
   onSignOut: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -40,6 +42,11 @@ export function UserMenu({
             <Menu.LinkItem closeOnClick className={itemClass} render={<Link to="/profile" />}>
               {t('nav.profile')}
             </Menu.LinkItem>
+            {/* C-04: the palette's shortcut, shown where mouse users look for options. */}
+            <Menu.Item className={itemClass} onClick={onOpenPalette}>
+              <span className="flex-1">{t('palette.open')}</span>
+              <kbd className="text-xs text-muted-foreground">{t('palette.shortcut')}</kbd>
+            </Menu.Item>
             <Menu.Separator className="my-1 h-px bg-border" />
             <Menu.Group>
               <Menu.GroupLabel className="px-2 py-1 text-xs text-muted-foreground">
