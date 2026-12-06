@@ -2813,6 +2813,20 @@ Closes the open item of the documentation alignment: all manual screenshots were
   ```
 
   The new key `list.archivedBadge` reads "Archived" in both namespaces, "Архивиран" for a lead and "Архивирана" for an opportunity. The **Show archived** figure was retaken. No release notes entry yet: the next tag adds one.
+- **Second review of the branch, fixed:**
+  - **Contacts in Bulgarian:** the contacts list and the contact page used the organization's archived strings, which are feminine ("Архивирана"). They now have their own keys, `contacts.archivedBadge` and `contact.detail.archivedOn` ("Архивиран", "Архивиран на {{date}}").
+  - **Integrations figures:** the admin journey now checks for the failing-deliveries banner. Without it, it takes every other admin image and keeps the two Integrations images, instead of overwriting them with an empty log that contradicts the captions. With it, it takes only those two. It prints which case applied:
+
+    ```ts
+    await open(page, '/admin/integrations/deliveries')
+    if (await page.getByText('Webhook deliveries are failing').isVisible()) {
+      note('Failing sample deliveries: took only admin/integrations and admin/deliveries')
+    ```
+
+    A failed test event alone does not raise the banner; a retrying business event does. `docs/manual/README.md` has the steps.
+  - **Audit entry:** the opportunity id is taken with a pattern, and the run stops if it is missing, instead of silently dropping the filter.
+  - **Test inventory:** `scripts/test_inventory.py` sorts files by path. Test runners list files in no stable order, so each regeneration reshuffled the table. The first sorted run reorders it once.
+  - **Not changed:** the manual users' password was written to the database without an audit entry (above). It was the owner's choice for the local stack. Doing this in future needs the app (an Admin reset link) or a new audited CLI command, which would first need an entry in the architecture document.
 
 ## User manuals per role (2026-11-22)
 
