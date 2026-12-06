@@ -163,7 +163,9 @@
   },
   "alert": {
     "title": "Доставките на уебхукове не успяват",
+    "titleSuspended": "Абонаменти за уебхукове са спрени",
     "text": "{{failing}}, {{suspended}}.",
+    "textOne": "{{part}}.",
     "link": "Отвори журнала на доставките",
     "linkIntegrations": "Отвори интеграциите",
     "failing_one": "{{count}} неуспешна доставка",

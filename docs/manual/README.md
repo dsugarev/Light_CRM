@@ -76,7 +76,7 @@ Elena's sample records:
 
 Nadia's sample integration client *ERP (sample)* (system ERP, scopes `organizations:read`, `opportunities:read`, `leads:read`) has no API key. The two Integrations screenshots (`admin/integrations.png`, `admin/deliveries.png`) need failing deliveries, which also put a warning banner on every administration page.
 
-The admin journey checks for that banner. Without it (the usual case), it takes every other `admin/` image and keeps the two Integrations images as they are. With it, it takes only those two. The run prints which case applied. To retake the Integrations images:
+The admin journey checks for failing deliveries. Without them (the usual case), it takes every other `admin/` image and keeps the two Integrations images as they are. With them, it takes only those two. The run prints which case applied. A suspended subscription without failing deliveries stops the run with an error: resume or delete it first. To retake the Integrations images:
 
 Before you start, check two settings:
 - `WEBHOOK_ALLOWED_HOSTS=hooks.example.test` in the stack's `.env`. It is empty by default, which turns webhooks off; restart the stack after changing it.

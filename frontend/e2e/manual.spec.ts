@@ -292,10 +292,17 @@ test('admin', async ({ page }) => {
   const clients = (await response.json()) as {
     webhooks: { failing_deliveries: number; suspended_subscriptions: number }
   }[]
-  const problems = clients.some(
-    (c) => c.webhooks.failing_deliveries + c.webhooks.suspended_subscriptions > 0,
-  )
-  if (problems) {
+  const failing = clients.some((c) => c.webhooks.failing_deliveries > 0)
+  const suspended = clients.some((c) => c.webhooks.suspended_subscriptions > 0)
+  // A suspended subscription alone also raises the banner, with another title, and would
+  // spoil every other figure without giving the failing deliveries the two need.
+  if (suspended && !failing) {
+    throw new Error(
+      'A webhook subscription is suspended but no delivery is failing: resume or delete it, ' +
+        'or follow docs/manual/README.md to retake the Integrations figures',
+    )
+  }
+  if (failing) {
     await expect(page.getByText('Webhook deliveries are failing')).toBeVisible()
     note('Failing sample deliveries: took only admin/integrations and admin/deliveries')
     await shot(page, 'admin/deliveries')

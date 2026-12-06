@@ -571,15 +571,14 @@ describe('FR-INT-08 failing-delivery alert', () => {
     server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([one])))
     signedInAs(ADMIN_ME)
     const { unmount } = await renderApp('/admin/integrations')
-    expect(
-      await screen.findByText(/1 failing delivery, 0 suspended subscriptions\./),
-    ).toBeInTheDocument()
+    // Only the counts that are not zero.
+    expect(await screen.findByText(/^1 failing delivery\./)).toBeInTheDocument()
+    expect(screen.queryByText(/suspended subscription/)).not.toBeInTheDocument()
     unmount()
     signedInAs({ ...ADMIN_ME, locale: 'bg' })
     await renderApp('/admin/integrations', 'bg')
-    expect(
-      await screen.findByText(/1 неуспешна доставка, 0 спрени абонамента\./),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/^1 неуспешна доставка\./)).toBeInTheDocument()
+    expect(screen.queryByText(/спрени абонамента/)).not.toBeInTheDocument()
   })
 
   it('links to Integrations when only suspended subscriptions raise it', async () => {
@@ -590,7 +589,12 @@ describe('FR-INT-08 failing-delivery alert', () => {
     }
     server.use(http.get('*/api/v1/integration-clients', () => HttpResponse.json([suspended])))
     await renderApp('/admin/integrations/deliveries')
-    expect(await screen.findByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
+    // A suspension alone: its own title, and no "0 failing deliveries".
+    expect(await screen.findByText('Webhook subscriptions are suspended')).toBeInTheDocument()
+    expect(screen.queryByText('Webhook deliveries are failing')).not.toBeInTheDocument()
+    expect(screen.getByText(/^1 suspended subscription\./)).toBeInTheDocument()
+    expect(screen.queryByText(/failing deliver/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open Integrations' })).toHaveAttribute(
       'href',
       '/admin/integrations',
     )
