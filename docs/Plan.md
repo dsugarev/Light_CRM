@@ -2755,6 +2755,7 @@ def _failed_since(since: datetime) -> ColumnElement[bool]:
 ```
 
 - **C-09, locked-users filter:** an optional `is_locked` on `GET /api/v1/users`, the same rule as the user's `is_locked` (`locked_until` in the future, so a lock that has run out no longer matches). The Users page status filter gains **Locked**, sending `is_active=true&is_locked=true`. **Active** now sends `is_locked=false` too, so the three choices match the three status badges.
+- Released as **v1.4.0** (tagged 2026-12-06 on `main` 1f02c30 after the owner's approval, with a GitHub release). PR #43 was merged before its end-to-end job finished; that job then failed because `accessibility.spec.ts` matched the new **Locked** option as well as the badge. PR #44 scoped the check to the table, and the tag waited for its green run.
 - Open: none new.
 
 ## User manuals per role (2026-11-22)

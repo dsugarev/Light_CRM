@@ -1389,7 +1389,8 @@ Give Docker Desktop at least 4 GB of memory. The e2e compose file raises the log
 |---|---|---|
 | 2026-12-06 | Backend gate | Passed: ruff, ruff format, mypy, import-linter 14/14; pytest 1400 passed, coverage 94.98% |
 | 2026-12-06 | Frontend gate | Passed: lint and Prettier, tsc, i18n 1320 keys, Vitest 474/474 in 56 files; API types regenerated |
-| — | Playwright journeys | CI on the pull request |
+| 2026-12-06 | Playwright journeys, PR #43 (CI, after the merge) | Failed 2 of 96 (the accessibility journey, Chromium and Firefox): `getByText('Locked')` also matched the new **Locked** filter option (strict mode). A test defect, not a product one |
+| 2026-12-06 | Playwright journeys, PR #44 (CI) | Passed: the check now looks inside the users table |
 
 ## Appendix — test case inventory
 

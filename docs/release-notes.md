@@ -1,6 +1,6 @@
 # Release notes
 
-## v1.4.0 (proposed): Locked-users filter; failing deliveries counted from the failure (UI loop 8)
+## v1.4.0: Locked-users filter; failing deliveries counted from the failure (tagged 2026-12-06 on `main` 1f02c30; UI loop 8, PRs #43 and #44)
 
 ### For administrators
 - **Users:** the **Status** filter has **Locked**, listing accounts blocked now after wrong passwords. **Active** now lists only accounts that are neither locked nor deactivated, as the badges show.
