@@ -61,6 +61,10 @@ Your menu has the sales areas, plus **Administration → Import**:
 ![The Sales Manager's menu with the Administration group containing Import.](images/manager/sidebar.png)
 *Figure 3. Your menu.*
 
+**Commands (Ctrl+K, or Cmd+K on a Mac).** A box opens over the page: type a few letters to go to a page (Import included), start a new record, switch the theme, reopen a recently viewed record, or find a record by name, then choose with the arrow keys and press **Enter**. **Escape** closes it. **Your name → Commands…** opens it with the mouse.
+
+**Theme.** **Your name → Theme** offers **Same as system** (the default: light or dark as your computer is set), **Light** and **Dark**. The choice is remembered in this browser.
+
 Results of **Search** appear under the box as you type; press **/** anywhere outside a text field to jump to it. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab. The page address keeps the search, filters and sorting, so a link you send shows your colleague the same view.
 
 ### 1.3 Signing out and sessions
@@ -107,6 +111,8 @@ You work records exactly as your reps do. The **Sales Rep manual** (`sales-rep.m
 | Qualify a lead | On the lead page set **Budget, Authority, Need, Timeline** → **Save qualification** → **Qualify**. |
 | Turn a lead into a deal | On a qualified lead → **Convert**. This creates the opportunity, organization and contact in one step. |
 | Move a deal | Click a stage in the **sales path**, or drag the card on the **Board**. The deal moves at once, and the confirmation has **Undo**. |
+| Change one field | On an open opportunity or a lead, click the pencil next to a value such as the amount or next step, type, and press **Enter**. |
+| Focus the board | **Board → Filter cards…**, or **Needs attention** for stale deals. Handy in a pipeline review: type a rep's name to see only their cards. |
 | Close a deal | **Close as won**, or **Close as lost**, which requires a loss reason. |
 | Record a call or meeting, set a task | On the record → **Timeline → Log activity**. |
 | See your to-dos | **My tasks**. Tick a task to mark it done; the confirmation has **Undo**. |
@@ -284,7 +290,9 @@ Records in an answer are links. **Save as note** saves a checked draft on a reco
 | I want to… | Go to |
 |---|---|
 | See the team's pipeline | **Home → Everyone**, or **Board → Everyone** |
-| Review deals that need attention | **Opportunities**, filtered |
+| Review deals that need attention | **Opportunities**, filtered, or **Board → Needs attention** |
+| See one rep's deals on the board | **Board → Filter cards…** → the rep's name |
+| Jump anywhere from the keyboard | **Ctrl+K** (Cmd+K on a Mac) |
 | Give a deal to another rep | The record → **New owner** → **Assign** |
 | Bring back a lost deal | The opportunity → **Reopen into stage** → **Reopen** |
 | Find an archived record | The list → **Show archived** → **Restore** |

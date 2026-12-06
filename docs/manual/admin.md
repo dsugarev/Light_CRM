@@ -76,7 +76,7 @@ Your menu has the sales areas and the **Administration** group:
 | **Lists** | [5](#5-lists-reference-data) |
 | **Stages** | [6](#6-pipeline-stages) |
 
-The top bar has **Search** (results appear as you type; **/** jumps to it), the **Assistant** button and **your name**, which opens **My profile** and **Sign out**. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab.
+The top bar has **Search** (results appear as you type; **/** jumps to it), the **Assistant** button and **your name**, which opens **My profile**, **Commands…**, language, **Theme** (**Same as system**, **Light**, **Dark**) and **Sign out**. **Commands (Ctrl+K, or Cmd+K on a Mac)** opens a box to go to any page, administration pages included, start a new record, or find a record by name, from the keyboard. In every list, **click a row** to open the record; **Ctrl-click** (Cmd-click on a Mac) opens it in a new tab.
 
 ---
 
@@ -381,6 +381,7 @@ Points to share with users:
 
 | I want to… | Go to |
 |---|---|
+| Jump to any page from the keyboard | **Ctrl+K** (Cmd+K on a Mac), type the page name, **Enter** |
 | Give someone access | **Users → New user** → copy the one-time link |
 | Reset a password | The user → **Create password reset link** |
 | Unblock a locked account | The user → **Unlock** |

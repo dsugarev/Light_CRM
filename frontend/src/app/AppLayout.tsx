@@ -20,6 +20,8 @@ import { LanguageSwitcher } from '@/features/system/LanguageSwitcher'
 import { useCan } from '@/lib/permissions'
 
 import { AppNav } from './AppNav'
+import { CommandPalette } from './CommandPalette'
+import { useTheme } from './theme'
 import { UserMenu } from './UserMenu'
 import { useSidebarCollapsed } from './useSidebarCollapsed'
 
@@ -30,6 +32,8 @@ export function AppLayout() {
   const show = { users: can('users.manage') }
   const [collapsed, setCollapsed] = useSidebarCollapsed()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const theme = useTheme()
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const webhookHealth = useWebhookHealth(show.users)
   const webhookProblems = webhookHealth.failing + webhookHealth.suspended
   const { pathname } = useLocation()
@@ -113,6 +117,11 @@ export function AppLayout() {
           {me ? (
             <UserMenu
               fullName={me.full_name}
+              theme={theme.choice}
+              onThemeChange={theme.setChoice}
+              onOpenPalette={() => {
+                setPaletteOpen(true)
+              }}
               onSignOut={() => {
                 signOut.mutate()
               }}
@@ -170,7 +179,15 @@ export function AppLayout() {
           }}
         />
       ) : null}
-      <Toaster position="bottom-right" richColors closeButton />
+      {me ? (
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          theme={theme.choice}
+          onThemeChange={theme.setChoice}
+        />
+      ) : null}
+      <Toaster position="bottom-right" richColors closeButton theme={theme.resolved} />
       <footer className="border-t bg-card px-4 py-2 lg:px-6">
         <ApiStatus />
       </footer>

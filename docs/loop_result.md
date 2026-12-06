@@ -637,3 +637,53 @@ The file passed three runs in a row.
 - Not run locally: Playwright. The local stack holds the restored demo data, and the journeys would add test data to it. CI runs Chromium and Firefox on the pull request.
 
 **Documents:** the user guides (en, bg), the Sales Rep and Sales Manager manuals and their PDFs.
+
+## Loop 6 — dark mode, command palette, board filter, inline editing (2026-12-06)
+
+Owner decision: "continue with all suggestions" after v1.1.0. This covers backlog C-02 (dark mode) and C-04 (command palette), and the two remaining loop 5 proposals (a quick filter on the board, inline field editing). C-01 logo and favicon stay open: they need the company's assets. Frontend only, with no API change and no new dependency.
+
+**Dark mode (C-02):**
+- Warm charcoal tokens in `.dark` (hue 50 to 60), a lighter terracotta brand with dark text on it, and lighter status and chart colours. `color-scheme` follows the theme.
+- **Theme** in the account menu: **Same as system** (the default, follows `prefers-color-scheme` as it changes), **Light** or **Dark**. The choice is kept in `localStorage` (`crm.theme`, a display preference only).
+- `public/theme-init.js` sets the class before the first paint. It is a file, not an inline script, because the CSP allows `script-src 'self'` only. Toasts follow the theme.
+
+**Command palette (C-04):**
+- **Ctrl+K** or **Cmd+K** anywhere, even in a text field, and **Commands…** in the account menu, open a dialog (Base UI, already a dependency) with an ARIA 1.2 combobox and grouped list box.
+- It offers:
+  - every page the user may open (`useNavGroups`, now shared with the sidebar, so permissions match);
+  - **New** organization, contact, lead or opportunity (with `records.create`);
+  - theme switches;
+  - recently viewed records;
+  - records found by name through the quick-search endpoint (same query key as the header search).
+- Arrow keys wrap, Enter runs, Escape closes. The header search keeps **/**.
+
+**Board quick filter:**
+- A **Filter cards…** box above the columns keeps the cards whose name, organization or owner contains every typed word. **Needs attention** shows stale cards only; **Clear filter** resets both.
+- It filters the loaded cards in the browser, so it answers as you type and makes no server call. The board's query key now holds only the owner filter.
+- Each column says how many cards match, and its totals stay the server's, for the whole column. A status line says "n of m cards shown". The filter is in the URL (`q`, `stale`).
+
+**Inline editing:**
+- `components/InlineEdit.tsx`. A pencil (visible on hover, on keyboard focus and on touch screens) or a double-click opens an input with the value. **Enter** or **Save** sends `PATCH` with the version; **Escape** or **Cancel** leaves the value unchanged; an emptied value is sent as `null`; an unchanged one sends nothing.
+- A 422 field error stays under the input (`aria-invalid`, `aria-describedby`) with the typed value. A version conflict closes the input, because the page shows the latest version (existing mutation hooks). Focus returns to the pencil.
+- Opportunity: amount, expected close date, competitor, next step, when the user may edit it and it is open and not archived (the Edit button's rule).
+- Lead: company, contact name, email, phone, estimated value, unless converted, disqualified or archived.
+
+**Tests:** 63 new cases (Vitest 468 in 55 files):
+- `src/app/darkTheme.test.ts`: 27;
+- `src/app/theme.test.tsx`: 10, including the early script run as the browser loads it;
+- `src/app/commandPalette.test.tsx`: 11;
+- `src/features/opportunities/boardQuickFilter.test.tsx`: 5;
+- `src/components/inlineEdit.test.tsx`: 10.
+
+Two existing tests followed the decisions:
+- the header search case that asserted Ctrl+K stays unbound (C-04 was pending) now asserts that Ctrl+K opens the palette, not the box;
+- a board case that found "Needs attention" by text now finds the card's badge by its tooltip, because the filter button has the same words.
+
+**Checked in a browser** (the local stack rebuilt from the branch):
+- the dark theme follows a dark system, and **Light** survives a reload;
+- the palette, the board filter and the inline editor were screenshotted at 1440 px light and 768 px dark.
+- Two fixes came from this:
+  - the inline editor's **Cancel** wrapped to its own line;
+  - pencils showed on a closed deal, unlike the Edit button.
+
+**Documents:** user guides (en, bg); all four role manuals (screen, quick reference; Sales Rep 5.6 and chapter 6), the two board screenshots and the PDFs; accessibility record; backlog C-02 and C-04.

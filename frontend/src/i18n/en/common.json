@@ -7,6 +7,12 @@
     "en": "English",
     "bg": "Български"
   },
+  "theme": {
+    "label": "Theme",
+    "system": "Same as system",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "apiStatus": {
     "label": "Service status",
     "checking": "Checking…",
@@ -134,5 +140,34 @@
     "title": "Still there?",
     "text": "You will be signed out in {{time}} because of inactivity.",
     "stay": "Stay signed in"
+  },
+  "palette": {
+    "title": "Command palette",
+    "open": "Commands…",
+    "shortcut": "Ctrl+K",
+    "label": "Command or record name",
+    "placeholder": "Go to, create, switch theme or find a record…",
+    "results": "Commands and records",
+    "none": "Nothing matches.",
+    "help": "↑ ↓ to choose, Enter to run, Esc to close",
+    "count_one": "{{count}} match",
+    "count_other": "{{count}} matches",
+    "themeTo": "Theme: {{theme}}",
+    "groups": {
+      "recent": "Recently viewed",
+      "navigate": "Go to",
+      "create": "Create",
+      "theme": "Theme",
+      "records": "Records"
+    },
+    "new": {
+      "organization": "New organization",
+      "contact": "New contact",
+      "lead": "New lead",
+      "opportunity": "New opportunity"
+    }
+  },
+  "inlineEdit": {
+    "edit": "Edit {{field}}"
   }
 }

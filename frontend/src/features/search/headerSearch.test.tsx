@@ -135,7 +135,7 @@ describe('FR-PARTY-04 header search type-ahead (loop 4)', () => {
     expect(input).toHaveValue('')
   })
 
-  it('FR-PARTY-04 "/" focuses the box; "/" typed in a field stays there; Ctrl+K is left alone', async () => {
+  it('FR-PARTY-04 "/" focuses the box; "/" typed in a field stays there; Ctrl+K opens the palette, not the box', async () => {
     searchReturns()
     await renderApp('/')
     const input = await box()
@@ -143,9 +143,18 @@ describe('FR-PARTY-04 header search type-ahead (loop 4)', () => {
     fireEvent.keyDown(document.body, { key: '/' })
     expect(input).toHaveFocus()
     input.blur()
-    // Ctrl/Cmd+K belongs to the command palette, an owner decision (backlog C-04).
-    expect(fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })).toBe(true)
+    // Ctrl/Cmd+K belongs to the command palette (C-04, owner decision 2026-12-06).
+    expect(fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })).toBe(false)
     expect(input).not.toHaveFocus()
+    expect(
+      await screen.findByRole('combobox', { name: 'Command or record name' }),
+    ).toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true })
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('combobox', { name: 'Command or record name' }),
+      ).not.toBeInTheDocument()
+    })
     // Typing "/" into another text field is just a character.
     const other = document.createElement('input')
     document.body.append(other)

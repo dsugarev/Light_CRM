@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
-import { api, call } from '@/api/client'
+import { api, call, type Schemas } from '@/api/client'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { EmailLink, PhoneLink } from '@/components/ContactLinks'
 import { ErrorState } from '@/components/ErrorState'
@@ -28,6 +28,7 @@ import { useCan } from '@/lib/permissions'
 import { useLocale } from '@/lib/useLocale'
 import { useTrackRecent } from '@/features/recent/useRecentRecords'
 import { detailListClass } from '@/components/detailList'
+import { InlineEdit, type InlineEditType } from '@/components/InlineEdit'
 
 import { LeadStatusBadge } from './LeadStatusBadge'
 import { BANT_ITEMS, BANT_STATUSES, type Lead } from './leadValues'
@@ -48,6 +49,13 @@ export function LeadPage() {
     queryFn: () => call(api.GET('/api/v1/leads/{lead_id}', path)),
   })
   useTrackRecent('lead', leadId, lead.data?.title, lead.error)
+  const canEdit = useCanEditOwned()
+  // Loop 6: inline editing of single fields, with the version the page shows.
+  const patch = useLeadMutation(
+    leadId,
+    (body: Schemas['LeadUpdate']) => call(api.PATCH('/api/v1/leads/{lead_id}', { ...path, body })),
+    () => t('toasts.saved'),
+  )
   if (lead.isError)
     return (
       <ErrorState
@@ -59,13 +67,52 @@ export function LeadPage() {
     )
   if (!lead.data) return <Loading />
   const l = lead.data
+  const inline =
+    canEdit(l.owner.id) && !l.archived_at && l.status !== 'converted' && l.status !== 'disqualified'
+  type LeadField = 'company_name' | 'contact_name' | 'email' | 'phone' | 'estimated_value'
+  const edit = (
+    field: LeadField,
+    label: string,
+    display: React.ReactNode,
+    type: InlineEditType = 'text',
+  ) => (
+    <InlineEdit
+      key={field}
+      label={label}
+      field={field}
+      type={type}
+      editable={inline}
+      value={l[field] ?? ''}
+      display={display ?? t('fields.none')}
+      {...(type === 'number'
+        ? { inputProps: { min: 0, step: '0.01', inputMode: 'decimal' as const } }
+        : {})}
+      onSave={(value) =>
+        patch.mutateAsync({ [field]: value === '' ? null : value, version: l.version })
+      }
+    />
+  )
   const rows: [string, React.ReactNode][] = [
-    [t('fields.companyName'), l.company_name],
-    [t('fields.contactName'), l.contact_name],
-    [t('fields.email'), l.email ? <EmailLink email={l.email} /> : null],
-    [t('fields.phone'), l.phone ? <PhoneLink phone={l.phone} /> : null],
+    [t('fields.companyName'), edit('company_name', t('fields.companyName'), l.company_name)],
+    [t('fields.contactName'), edit('contact_name', t('fields.contactName'), l.contact_name)],
+    [
+      t('fields.email'),
+      edit('email', t('fields.email'), l.email ? <EmailLink email={l.email} /> : null, 'email'),
+    ],
+    [
+      t('fields.phone'),
+      edit('phone', t('fields.phone'), l.phone ? <PhoneLink phone={l.phone} /> : null, 'tel'),
+    ],
     [t('fields.source'), l.source ? referenceName(l.source, locale) : null],
-    [t('fields.estimatedValue'), l.estimated_value ? formatMoney(l.estimated_value, locale) : null],
+    [
+      t('fields.estimatedValue'),
+      edit(
+        'estimated_value',
+        t('fields.estimatedValue'),
+        l.estimated_value ? formatMoney(l.estimated_value, locale) : null,
+        'number',
+      ),
+    ],
     [
       t('fields.organization'),
       l.organization ? (

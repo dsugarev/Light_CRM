@@ -99,7 +99,7 @@ The first run found two problems, both in Bulgarian at 200% zoom, and both are f
 
 The rerun found 0 problems on 20 pages × 2 sizes in both languages. The script is kept with the session notes; the Bulgarian 768 px layout check (`layout.spec.ts`) and axe (`accessibility.spec.ts`) keep running in CI.
 
-**Dark theme:** not applicable to Release 1. Dark mode is not switched on (backlog C-02).
+**Dark theme (C-02, 2026-12-06):** the dark tokens keep the same contrast rules as the light theme: 4.5:1 for text pairs, status text on its badge tint and the brand as text; 3:1 for the focus ring and the two dashboard series (`src/app/darkTheme.test.ts`, 27 cases). `color-scheme` is set per theme, so native controls and scroll bars follow. Not yet checked with axe in a dark browser: the CI axe journeys run the default (light) theme.
 
 **Screen reader: still open.** It needs a person with NVDA or VoiceOver. Suggested script (about one hour):
 1. sign in;

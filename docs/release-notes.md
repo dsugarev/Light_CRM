@@ -1,6 +1,17 @@
 # Release notes
 
-## v1.1.0: Assistant actions with confirmation, a choice of AI model, and a faster interface (proposed; Phases 9 and 10, R1.1; UI loops 4 and 5, PRs #33 and #35)
+## v1.2.0: Dark theme, command palette, board filter and inline editing (proposed; UI loop 6)
+
+### For users
+- **Dark theme:** under your name, **Theme** offers **Same as system** (the default), **Light** and **Dark**. The choice is remembered in the browser.
+- **Commands (Ctrl+K, or Cmd+K on a Mac):** go to any page you may open, start a new record, switch the theme, reopen a recently viewed record or find a record by name, without the mouse. **Commands…** under your name opens it too.
+- **Board filter:** the **Filter cards…** box keeps the cards whose name, organization or owner matches, as you type; **Needs attention** shows stale deals only. Each column says how many cards match; its totals stay those of the whole stage.
+- **Change a field in place:** on an open opportunity, the amount, expected close date, competitor and next step; on a lead, the company, contact name, email, phone and estimated value. Click the pencil next to the value (or double-click it), type, and press **Enter**.
+
+### For administrators
+- No configuration, database or API change. The theme choice is stored in each browser only.
+
+## v1.1.0: Assistant actions with confirmation, a choice of AI model, and a faster interface (tagged 2026-12-06 on `main` 60b61c5; Phases 9 and 10, R1.1; UI loops 4 and 5, PRs #33, #35 and #37)
 
 ### For users
 - **The assistant can do things for you.** Ask it to create a task, log a call, move or close a deal, create a lead, organization or contact, reassign a record, and more.
