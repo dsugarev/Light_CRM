@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AuditEntryPage } from '@/features/admin/AuditEntryPage'
 import { AuditLogPage } from '@/features/admin/AuditLogPage'
 import { SettingsPage } from '@/features/admin/SettingsPage'
+import { SystemStatusPage } from '@/features/admin/SystemStatusPage'
 import { UserDetailPage } from '@/features/admin/UserDetailPage'
 import { UsersPage } from '@/features/admin/UsersPage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
@@ -111,6 +112,7 @@ export const routes: RouteObject[] = [
                         element: <DeliveryPage />,
                       },
                       { path: 'integrations/:clientId', element: <ClientPage /> },
+                      { path: 'system', element: <SystemStatusPage /> },
                     ],
                   },
                   {

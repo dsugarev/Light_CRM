@@ -53,7 +53,8 @@
     "show": "Show navigation",
     "menu": "Menu",
     "close": "Close navigation",
-    "accountMenu": "Account menu: {{name}}"
+    "accountMenu": "Account menu: {{name}}",
+    "system": "System status"
   },
   "roles": {
     "admin": "Admin",
