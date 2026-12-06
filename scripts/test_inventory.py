@@ -99,7 +99,8 @@ def playwright() -> Inventory:
 def table(title: str, files: Inventory, raw_names: bool) -> list[str]:
     total = sum(sum(t.values()) for t in files.values())
     lines = [f"### {title} — {total} test cases", ""]
-    for path, tests in files.items():
+    # Sorted by path: test runners list files in no stable order, which reshuffled the table.
+    for path, tests in sorted(files.items()):
         lines += [f"**`{path}`** ({sum(tests.values())})", ""]
         lines += ["| Test | Requirement | Cases |", "|---|---|---|"]
         for name, count in tests.items():
