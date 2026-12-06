@@ -102,7 +102,8 @@
       "email": "Email",
       "phone": "Phone",
       "owner": "Owner"
-    }
+    },
+    "archivedBadge": "Archived"
   },
   "contact": {
     "fields": {
@@ -125,7 +126,8 @@
       "archive": "Archive",
       "restore": "Restore",
       "confirmArchive": "Archive {{name}}?",
-      "ownerNote": "Owner: {{name}} (follows the organization)"
+      "ownerNote": "Owner: {{name}} (follows the organization)",
+      "archivedOn": "Archived on {{date}}"
     },
     "toasts": {
       "created": "Contact created.",
