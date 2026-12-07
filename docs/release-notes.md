@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased (branch `feat/smtp-configuration`): email setup completed; Gmail as a fallback
+## Unreleased (PR #49, branch `feat/smtp-configuration`): email setup completed; Gmail as a fallback
 
 ### For IT (operators)
 - **New settings:** `SMTP_SECURITY` (`starttls`, `ssl` or `none`) and `SMTP_TIMEOUT_SECONDS`, now passed to the containers. Leave `SMTP_SECURITY` empty for `ssl` on port 465 and `starttls` otherwise. Implicit TLS on port 465 is new. The relay's certificate is always checked, and sending never falls back to plain text.

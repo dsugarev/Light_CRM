@@ -2894,7 +2894,7 @@ Closes the open item of the documentation alignment: all manual screenshots were
 - Released as **v1.5.0** (tagged 2026-12-06 on `main` f8b8fd0, the merge of PR #47, with a GitHub release). PR #47 was merged while its checks ran; all four then passed (API contract, frontend, backend, end-to-end), as did CI on `main`.
 - **Documentation alignment for the branch:** release notes get an "Unreleased" section for the branch (Failing filter, banner and badges, not-delivered label, rollback plurals, Bulgarian gender agreement, the additive `failing` API value); acceptance check 37 covers the banner links and the suspension-only title; the operations guide's "Webhooks failing" row names both links; the Admin manual says how to resume a suspended subscription (Admin PDF rebuilt). The rest was checked and already current: API specification and OpenAPI snapshot, integration guide (clients cannot read the delivery log), user guides, the introduction deck and presenter notes, accessibility record, ASVS checklist.
 
-## Email setup completed; Gmail as a fallback relay (ADR 0034, 2026-12-07)
+## Email setup completed; Gmail as a fallback relay (ADR 0034, PR #49, 2026-12-07)
 
 Owner request: complete the SMTP setup so users receive emails, and say whether Gmail can be used. The answer: yes, with an App Password on port 587 or 465. The owner decided to document Gmail as a **fallback** until the company relay (requirements open question 4) is available. No API, database or frontend change.
 
