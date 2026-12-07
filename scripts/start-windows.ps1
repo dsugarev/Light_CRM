@@ -32,6 +32,21 @@ if (-not (Select-String -Path .env -Pattern '^APP_ENCRYPTION_KEY=' -Quiet)) {
     Write-Host 'Added APP_ENCRYPTION_KEY to .env.'
 }
 
+# Version shown on System status, from git (same rules as scripts/app-version.sh).
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    if (-not $env:APP_VERSION) {
+        $tag = git describe --tags --match 'v[0-9]*' --abbrev=0 2>$null
+        if ($LASTEXITCODE -eq 0 -and $tag) { $env:APP_VERSION = $tag -replace '^v', '' }
+    }
+    if (-not $env:APP_BUILD) {
+        $sha = git rev-parse --short=7 HEAD 2>$null
+        if ($LASTEXITCODE -eq 0 -and $sha) {
+            if (git status --porcelain --untracked-files=no 2>$null) { $sha = "$sha-dirty" }
+            $env:APP_BUILD = $sha
+        }
+    }
+}
+Write-Host "Building version $(if ($env:APP_VERSION) { $env:APP_VERSION } else { 'unknown' })."
 docker compose up --build --detach
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
