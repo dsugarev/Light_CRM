@@ -46,7 +46,7 @@ The screens hide what a role can't do, and the server checks every action again.
 
 ## Keeping the manuals current (for maintainers)
 
-The manuals describe **version 1.5 (December 2026)**: Release 1 with the updates in the [release notes](../release-notes.md). Update them in the same change as any user-facing change. Changes that need an update include a new button, a changed label, a new role permission or a new setting.
+The manuals describe **version 1.6 (December 2026)**: Release 1 with the updates in the [release notes](../release-notes.md). Update them in the same change as any user-facing change. Changes that need an update include a new button, a changed label, a new role permission or a new setting.
 
 **Files**
 
