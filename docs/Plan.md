@@ -2959,6 +2959,29 @@ After the fix, the test email arrived in the owner's work mailbox. The local sta
 
 **Tagged `v1.6.0`** on 2026-12-07 on `main` `ca2ab63` (PRs #49, #50 and #51), after CI passed on the merge commit. The manuals now say version 1.6, and their PDFs were rebuilt.
 
+## System status shows the release version (2026-12-07)
+
+Owner request after tagging v1.6.0: System status showed `0.1.0` / `dev`. The backend reads `APP_VERSION` and `APP_BUILD`, but nothing set them (raised on 2026-12-06), and the image build cannot see git because `.git` is not in the build context.
+
+| # | Task | Result |
+|---|---|---|
+| V.1 | `scripts/app-version.sh`: `APP_VERSION` is the nearest `v*` tag without the `v`, `APP_BUILD` the short commit (`-dirty` with uncommitted changes); values already set win; outside git nothing is set | Done |
+| V.2 | Backend image bakes them in: `ARG` and `ENV` in `backend/Dockerfile`, passed as build arguments by `docker-compose.yml` (`migrate` builds the image); empty arguments keep `0.1.0` / `dev` | Done |
+| V.3 | Used by `scripts/_start-unix.sh`, `scripts/staging.sh up` and `scripts/start-windows.ps1` (same rules in PowerShell) | Done |
+| V.4 | Operations guide: upgrade step 4, and "Which version is running?" in section 10 | Done |
+
+```dockerfile
+# backend/Dockerfile, runtime stage
+ARG APP_VERSION=""
+ARG APP_BUILD=""
+ENV APP_VERSION=${APP_VERSION:-0.1.0} APP_BUILD=${APP_BUILD:-dev}
+```
+
+- **Why the nearest tag, not `git describe`:** `main` usually has docs commits after a tag. `git describe` would give `1.6.0-2-gff27cdb`. The version stays `1.6.0`, and the build (the commit) says exactly what runs.
+- **Why at build time, not in `.env`:** the image then carries its own version, which cannot drift from the code in it.
+- The OpenAPI snapshot is unchanged: `export-openapi` runs without these variables, so `info.version` stays `0.1.0`.
+- Local stack rebuilt with `scripts/start-mac.sh`. `GET /api/v1/system/status` as the Admin returned `version 1.6.0`, `build aff15bc`.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.
