@@ -8,7 +8,7 @@ Speaker notes for [`light-crm-introduction.pptx`](light-crm-introduction.pptx), 
 
 ## Before the session
 
-- **The demo environment.** Use the local stack on the demo machine (`scripts/start-mac.sh`, https://localhost). It runs the current version (v1.5.0, December 2026), with the assistant switched on. It holds only the fictional sample data from the manuals: it was cleaned on 2026-11-22 and restored from a backup of that state on 2026-12-06, after test runs. The end-to-end tests add their own records, so check **Leads** and the board before the session and restore the backup if test data shows. The staging stack (https://localhost:8443) runs an older version, so don't demo there unless it has been rebuilt (`scripts/staging.sh up`). Never demo on the production system.
+- **The demo environment.** Use the local stack on the demo machine (`scripts/start-mac.sh`, https://localhost). It runs the current version (v1.6.0, December 2026), with the assistant switched on. It holds only the fictional sample data from the manuals: it was cleaned on 2026-11-22 and restored from a backup of that state on 2026-12-06, after test runs. The end-to-end tests add their own records, so check **Leads** and the board before the session and restore the backup if test data shows. The staging stack (https://localhost:8443) runs an older version, so don't demo there unless it has been rebuilt (`scripts/staging.sh up`). Never demo on the production system.
 - **Demo accounts.** The four manual users are ready, one per role, with sample data:
   - **Elena Petrova** (Sales Rep) owns *Sunrise Foods OOD* with its contact *Petar Nikolov*, three deals (one won), two leads and two tasks;
   - **Georgi Dimitrov** (Sales Manager);

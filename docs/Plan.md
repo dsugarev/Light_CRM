@@ -2957,6 +2957,8 @@ After the fix, the test email arrived in the owner's work mailbox. The local sta
 
 **Acceptance check 38 passed (owner, 2026-12-07):** the local stack was rebuilt from `main` with PR #50 and sends through Gmail. A new user received the set-password email, and **Forgot your password?** sent a reset email whose link worked. Still open: the IT/DPO agreement for Gmail (ADR 0034), and the company relay (open question 4).
 
+**Tagged `v1.6.0`** on 2026-12-07 on `main` `ca2ab63` (PRs #49, #50 and #51), after CI passed on the merge commit. The manuals now say version 1.6, and their PDFs were rebuilt.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

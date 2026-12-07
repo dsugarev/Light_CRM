@@ -63,7 +63,7 @@ OpenRouter credits are available since 2026-11-18: the key in `.env` is funded a
 | 25 | Pages respond quickly with real data volumes (lists and search under half a second) | NFR-01 | | |
 | 26 | The open items in `docs/security/asvs-l1.md` are decided | NFR-04 | | |
 
-## Since Release 1 (v1.1.0 to v1.5.0)
+## Since Release 1 (v1.1.0 to v1.6.0)
 
 Added after the Release 1 sign-off (see `docs/release-notes.md`). The automated tests cover them; this is the same business check.
 
