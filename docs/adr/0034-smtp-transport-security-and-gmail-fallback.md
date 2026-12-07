@@ -29,4 +29,5 @@ The owner asked for the email setup to be completed and whether Gmail can be use
 ## Consequences
 - With Gmail, the CRM's email goes through Google: password links (valid 72 hours for new accounts and 2 hours for resets), security notices, and the users' names and addresses. That is a data flow outside the company. It is listed in operations guide section 7 and needs the same agreement as any other external processor.
 - Google's sending limits are generous for about 20 users. Google can change its sign-in rules for App Passwords; if it does, `send-test-email` shows the error. OAuth 2.0 (XOAUTH2) is not supported. Adding it would need a new dependency and a new ADR.
+- **Found in the first live Gmail test (2026-12-07):** the messages had no `Date` or `Message-ID` header, because `smtplib` adds neither. Gmail relayed them, and the company's mail filter then held them without a bounce, while mail written in the Gmail web interface arrived. The mailer now sets both. The `Message-ID` uses the sender's domain.
 - No API, database or frontend change.

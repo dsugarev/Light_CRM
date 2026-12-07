@@ -10,6 +10,7 @@ import smtplib
 import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 from typing import Protocol
 
 from fastapi import Request
@@ -71,6 +72,10 @@ class SmtpMailer:
         message["From"] = s.smtp_from
         message["To"] = email.to
         message["Subject"] = email.subject
+        # RFC 5322 requires Date and expects Message-ID; smtplib adds neither, and mail
+        # filters hold or drop messages without them (seen with Gmail, ADR 0034).
+        message["Date"] = formatdate(usegmt=True)
+        message["Message-ID"] = make_msgid(domain=_sender_domain(s.smtp_from))
         message.set_content(email.body)
         assert s.smtp_host is not None  # noqa: S101 - guarded by create_mailer
         security = s.effective_smtp_security
@@ -91,6 +96,13 @@ class SmtpMailer:
             if s.smtp_username and s.smtp_password:
                 smtp.login(s.smtp_username, s.smtp_password.get_secret_value())
             smtp.send_message(message)
+
+
+def _sender_domain(sender: str) -> str | None:
+    """The domain of the From address, for the Message-ID; None falls back to the host name."""
+    _, address = parseaddr(sender)
+    domain = address.rpartition("@")[2].strip()
+    return domain or None
 
 
 def create_mailer(settings: Settings) -> Mailer:

@@ -2938,6 +2938,23 @@ with smtp:
 - **Not done:** OAuth 2.0 (XOAUTH2) for Gmail or Microsoft 365. It would need a dependency and an ADR (ADR 0034, consequences). No real Gmail account was used in testing: the relay conversation is tested against a fake `smtplib`.
 - **Open:** IT/DPO agreement before Gmail carries real users' links, and the company relay's details (open question 4).
 
+### Follow-up: emails without Date and Message-ID were held (PR #50, 2026-12-07)
+
+**Live test with Gmail** (local stack, the dedicated `crm.demo.notification` account):
+- `send-test-email` reported **Sent**, and the message was in the account's Sent folder, but it never reached the owner's work mailbox.
+- A message written by hand in the Gmail web interface did arrive.
+- Two earlier attempts had failed because the App Password was wrong (15 characters, then the account's normal password). The operations guide already covers both answers.
+
+**Cause:** `SmtpMailer` built messages with only From, To, Subject and MIME headers. `smtplib` adds neither `Date` (required by RFC 5322) nor `Message-ID`. The company's mail filter held such messages without a bounce. This defect dates from Phase 1 and affected every relay.
+
+```python
+# app/core/mailer.py, SmtpMailer._send_sync
+message["Date"] = formatdate(usegmt=True)
+message["Message-ID"] = make_msgid(domain=_sender_domain(s.smtp_from))
+```
+
+After the fix, the test email arrived in the owner's work mailbox. The local stack runs the fix only after this branch is merged and the stack rebuilt.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.
