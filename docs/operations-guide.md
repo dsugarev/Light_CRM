@@ -124,6 +124,8 @@ The command prints `Sent a test email …`, or the relay's answer. Common answer
 | `TimeoutError`, `ConnectionRefusedError` | The firewall blocks the port (section 3) or the host or port is wrong |
 | `The settings are not valid: …` | For example, a password with `SMTP_SECURITY=none`, or only one of username and password. The backend refuses to start with these settings, so use `docker compose run --rm backend python -m app.cli send-test-email --to …` to see the reason |
 
+If `send-test-email` says **Sent** but nothing arrives: look for a bounce in the sending account's inbox (with Gmail), then in the recipient's junk folder and the company's mail quarantine. Ask IT for a message trace and to allow the sender address.
+
 If sending fails later, the users' flows still work: the backend logs `email_send_failed` (without the message), and Admins can always copy a password link from **Users**.
 
 ### Integrations

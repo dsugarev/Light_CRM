@@ -1,8 +1,11 @@
 """SMTP mailer (A6, FR-AUTH-02): what goes over the wire to the relay, with a fake
 smtplib so no network is used."""
 
+import re
 import smtplib
 import ssl
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any, ClassVar, Self
 
 import pytest
@@ -109,6 +112,27 @@ async def test_A6_message_has_sender_recipient_subject_and_body() -> None:
     assert message["To"] == "user@example.test"
     assert message["Subject"] == "Subject"
     assert message.get_content() == "Body text\n"
+
+
+async def test_A6_message_has_date_and_message_id() -> None:
+    """RFC 5322: without them, company mail filters held the Gmail test email."""
+    await SmtpMailer(smtp_settings()).send(EMAIL)
+
+    [message] = FakeSmtp.instances[0].sent
+    sent_at = parsedate_to_datetime(message["Date"])
+    assert sent_at.tzinfo is not None
+    assert abs((datetime.now(UTC) - sent_at).total_seconds()) < 60
+    assert re.fullmatch(r"<[^<>@\s]+@example\.test>", message["Message-ID"])
+
+
+async def test_A6_each_message_gets_its_own_message_id() -> None:
+    mailer = SmtpMailer(smtp_settings(smtp_from="crm@example.test"))
+    await mailer.send(EMAIL)
+    await mailer.send(EMAIL)
+
+    first, second = (smtp.sent[0]["Message-ID"] for smtp in FakeSmtp.instances)
+    assert first != second
+    assert first.endswith("@example.test>")
 
 
 async def test_A6_cyrillic_subject_and_body_are_encoded() -> None:
