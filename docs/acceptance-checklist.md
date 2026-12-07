@@ -80,6 +80,7 @@ Added after the Release 1 sign-off (see `docs/release-notes.md`). The automated 
 | 35 | On **Users**, the **Locked** status lists an account after five wrong passwords; **Active** no longer lists it (v1.4) | C-09 | | |
 | 36 | A webhook delivery that keeps failing shows on **Integrations**, in the banner and on **System status** until 24 hours after it gives up (v1.4) | FR-INT-08 | | With check 18 |
 | 37 | With a failing delivery, the banner's **Open the delivery log** shows only failing deliveries (**Failing** filter); with a suspended subscription alone, the banner reads **Webhook subscriptions are suspended**, **Open Integrations** leads to the client's **suspended** badge, and no "0 failing" count shows anywhere (v1.5) | FR-INT-08 | | With checks 18 and 36 |
+| 38 | With the mail settings filled in (operations guide 2.1), `send-test-email` reports **Sent**; a new user receives the set-password email, and **Forgot your password?** sends a reset email that works (v1.6) | FR-AUTH-02, A6 | | Company relay, or Gmail as a fallback with IT/DPO agreement (ADR 0034) |
 
 ## Open questions (requirements section 8)
 
@@ -90,7 +91,7 @@ Answered by the owner on 2026-11-18; recorded in `docs/01-requirements.md` and A
 | 1 | LLM data flow: DPO or security sign-off and a data-processing agreement for sending CRM content to OpenRouter and Cerebras | ✅ Answered | Approved. Switch on with `AI_ENABLED=true` and the key | Checks 19–21; `AI_ENABLED` |
 | 2 | Sample copies of the current Excel trackers for the import templates | ✅ Answered | None shared; documented format with sample files (`docs/import-format.md`) | Check 16 |
 | 3 | Default pipeline stages and probabilities | ✅ Answered | Defaults stay; Admins change them under **Stages** | Checks 11–13 |
-| 4 | Internal SMTP relay for password and reminder emails | ✅ Answered | Optional setting; with it, security notices by email too | Checks 1–2; ASVS 2.2.3, 2.5.5 |
+| 4 | Internal SMTP relay for password and reminder emails | ✅ Answered | Optional setting; with it, security notices by email too. The company relay's details are still to come; Gmail is a documented fallback (ADR 0034) | Checks 1–2, 38; ASVS 2.2.3, 2.5.5 |
 | 5 | Where nightly backups are stored, and who owns restore | ✅ Answered | Copied to another machine; 10 days on the server | Check 24 |
 | 6 | Record visibility: everyone sees everything (A1), or restricted | ✅ Answered | A1 for now; restriction possible later (ADR 0028) | Check 5 |
 | 7 | Data flows for Conclusion, ERP and Billing (purpose, records, identifiers, webhooks, contacts) | ⏳ Partly | Every integration scope for now; addresses and detailed flows still to come | Checks 17–18 |

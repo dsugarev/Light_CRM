@@ -4,7 +4,7 @@ from enum import StrEnum
 from functools import lru_cache
 from typing import Self
 
-from pydantic import Field, PostgresDsn, SecretStr, model_validator
+from pydantic import Field, PostgresDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Placeholder marker used in .env.example and in local defaults. The application
@@ -16,6 +16,14 @@ class Environment(StrEnum):
     DEVELOPMENT = "development"
     TEST = "test"
     PRODUCTION = "production"
+
+
+class SmtpSecurity(StrEnum):
+    """How the connection to the mail relay is protected."""
+
+    STARTTLS = "starttls"  # plain connection upgraded with STARTTLS, usually port 587
+    SSL = "ssl"  # TLS from the first byte (implicit TLS), usually port 465
+    NONE = "none"  # no encryption: only for a relay that needs no sign-in
 
 
 class Settings(BaseSettings):
@@ -89,16 +97,33 @@ class Settings(BaseSettings):
 
     # Optional SMTP (A6): every flow works without it.
     smtp_host: str | None = None
-    smtp_port: int = 587
+    smtp_port: int = Field(default=587, ge=1, le=65535)
     smtp_username: str | None = None
-    smtp_password: str | None = None
+    smtp_password: SecretStr | None = None
     smtp_from: str = "crm@localhost"
+    # Unset: implicit TLS on port 465, otherwise STARTTLS (or none if SMTP_STARTTLS=false,
+    # the older switch, kept so existing .env files mean what they meant).
+    smtp_security: SmtpSecurity | None = None
     smtp_starttls: bool = True
     smtp_timeout_seconds: float = Field(default=10.0, gt=0)
 
     @property
     def smtp_enabled(self) -> bool:
         return bool(self.smtp_host)
+
+    @field_validator("smtp_security", mode="before")
+    @classmethod
+    def _empty_smtp_security_means_default(cls, value: object) -> object:
+        # docker-compose passes SMTP_SECURITY= when .env leaves it empty.
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def effective_smtp_security(self) -> SmtpSecurity:
+        if self.smtp_security is not None:
+            return self.smtp_security
+        if self.smtp_port == 465:
+            return SmtpSecurity.SSL
+        return SmtpSecurity.STARTTLS if self.smtp_starttls else SmtpSecurity.NONE
 
     @property
     def trusted_origins(self) -> frozenset[str]:
@@ -136,13 +161,26 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _smtp_credentials_only_over_tls(self) -> Self:
+        if not self.smtp_enabled:
+            return self
+        has_username = bool(self.smtp_username)
+        has_password = bool(self.smtp_password and self.smtp_password.get_secret_value())
+        if has_username != has_password:
+            raise ValueError("Set both SMTP_USERNAME and SMTP_PASSWORD, or neither")
+        if has_username and self.effective_smtp_security is SmtpSecurity.NONE:
+            # ASVS 9.1.1, 9.2.1: a relay password never crosses the network unencrypted.
+            raise ValueError("SMTP_USERNAME and SMTP_PASSWORD need SMTP_SECURITY=starttls or ssl")
+        return self
+
+    @model_validator(mode="after")
     def _refuse_default_secrets_in_production(self) -> Self:
         if not self.is_production:
             return self
         secrets = {
             "DATABASE_URL": str(self.database_url),
             "MIGRATION_DATABASE_URL": str(self.migration_database_url or ""),
-            "SMTP_PASSWORD": self.smtp_password or "",
+            "SMTP_PASSWORD": (self.smtp_password.get_secret_value() if self.smtp_password else ""),
             "APP_SECRET_KEY": self.app_secret_key,
             "APP_ENCRYPTION_KEY": self.app_encryption_key,
         }

@@ -86,6 +86,7 @@ uv run python -m app.cli create-admin --email admin@example.test --full-name "Ad
 uv run python -m app.cli create-integration-client [--system erp|billing|conclusion|all]
 uv run python -m app.cli seed-demo   # fictional NFR-01 volumes; refused in production
 uv run python -m app.cli reset-mfa --email user@example.test   # lost authenticator device
+uv run python -m app.cli send-test-email --to you@example.test   # check the SMTP_* settings
 uv run python scripts/assistant_eval.py   # live assistant evaluation (docs/assistant-eval.md)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy

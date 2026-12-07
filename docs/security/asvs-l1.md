@@ -33,7 +33,7 @@ Found and fixed during this review:
 | 2.1.12 | User can show the typed password | ✅ | Show/hide button on every password field (`PasswordInput`, UX-06) |
 | 2.2.1 | Anti-automation against credential stuffing | ✅ | 10 sign-ins per minute per IP; lockout after 5 failures (passwords and two-factor codes); tests |
 | 2.2.2 | No weak authenticators (SMS, email codes) | ✅ | TOTP only |
-| 2.2.3 | Notify after changes to credentials | ✅ | When SMTP is configured (optional, owner decision): an email after a password change or reset and after two-factor changes (`identity/emails.py`; `test_security_notices.py`). Audit entries always |
+| 2.2.3 | Notify after changes to credentials | ✅ | When SMTP is configured (optional, owner decision): an email after a password change or reset and after two-factor changes (`identity/emails.py`; `test_security_notices.py`). Audit entries always. Relay setup and check: operations guide 2.1, `cli send-test-email` (ADR 0034) |
 | 2.3.1 | Initial passwords random, short-lived, one-time | ✅ | One-time set-password links (72 h); no initial passwords |
 | 2.5.1 | No recovery secret sent in clear text | ✅ | One-time links in the URL fragment |
 | 2.5.2 | No password hints or knowledge questions | ✅ | None |
@@ -133,7 +133,7 @@ Found and fixed during this review:
 
 | ID | Requirement (short) | Status | Evidence |
 |---|---|---|---|
-| 9.1.1 | TLS for all connections | ✅ | Caddy on 443, HTTP redirected; only the proxy publishes ports |
+| 9.1.1 | TLS for all connections | ✅ | Caddy on 443, HTTP redirected; only the proxy publishes ports. Outgoing email: STARTTLS or implicit TLS with certificate and host-name checks; settings with a relay password but no TLS are refused (ADR 0034; `test_mailer.py`, `test_config.py`) |
 | 9.1.2 | Strong cipher suites | ✅ | Caddy defaults (TLS 1.2+, modern suites) |
 | 9.1.3 | Old protocols disabled | ✅ | Same |
 

@@ -86,6 +86,7 @@ uv run python -m app.cli create-integration-client [--system erp|billing|conclus
                                                               # 19.9 profiles, inactive, no keys
 uv run python -m app.cli seed-demo                            # fictional NFR-01 volumes (not in production)
 uv run python -m app.cli reset-mfa --email …                  # turn off two-factor sign-in for a lost device
+uv run python -m app.cli send-test-email --to …              # check the SMTP_* settings (ops guide 2.1)
 PERF_EMAIL=… PERF_PASSWORD=… uv run python scripts/perf_check.py https://localhost  # NFR-01 p95 check
 OPENROUTER_API_KEY=… EVAL_DATABASE_URL=… EVAL_APP_DATABASE_URL=… uv run python scripts/assistant_eval.py
                                                               # live assistant evaluation (--fake: dry run)

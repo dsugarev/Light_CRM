@@ -359,6 +359,7 @@ The page checks again every 30 seconds; **Check now** checks at once. If the dat
 | "I can't sign in" | **Users** (the **Locked** status filter lists every blocked account): is the account **Locked** (→ **Unlock**) or **Deactivated** (→ **Activate**, if appropriate)? |
 | "I forgot my password" | **Create password reset link**, and hand it over securely. |
 | "My link doesn't work" | It is used or expired. Create a new reset link. |
+| "I didn't get the email with my link" | Ask them to check the spam or junk folder. Meanwhile, create a new link under **Users** and hand it over yourself. If no one gets emails, ask IT to check the mail settings (operations guide 2.1: `send-test-email`). |
 | "I can't change this record" | Check the record's owner and the person's role. Reps change only their own records; Viewers change nothing. |
 | "Someone changed my deal" | **Audit log**: filter by the record type and the date, and open the entry to see who changed what. |
 | "The data looks wrong after an import" | Open the import and check its preview. If needed, **Roll back import**. |
