@@ -2981,6 +2981,7 @@ ENV APP_VERSION=${APP_VERSION:-0.1.0} APP_BUILD=${APP_BUILD:-dev}
 - **Why at build time, not in `.env`:** the image then carries its own version, which cannot drift from the code in it.
 - The OpenAPI snapshot is unchanged: `export-openapi` runs without these variables, so `info.version` stays `0.1.0`.
 - Local stack rebuilt with `scripts/start-mac.sh`. `GET /api/v1/system/status` as the Admin returned `version 1.6.0`, `build aff15bc`.
+- **Tagged `v1.6.1`** on 2026-12-07 on `main` `d823b3b` (PR #53), after CI passed on the merge commit.
 
 ## User manuals per role (2026-11-22)
 

@@ -157,7 +157,7 @@ Exit: an Admin switches the model in Settings; the next answer of any user comes
 
 ## After R1 — roadmap (do not build yet)
 
-**Delivered since Release 1 (to 2026-12-07):** R1.1 Phases 9 and 10, with UI loops 4 and 5 (`v1.1.0`); UI loop 6: dark mode, command palette, board filter and editing in place (`v1.2.0`); the Admin system status page (`v1.3.0`); the locked-users filter and failing deliveries counted from the failure (`v1.4.0`); webhook problems you can act on and Bulgarian gender agreement (`v1.5.0`); the email setup with Gmail as a fallback relay (`v1.6.0`). Details in `docs/release-notes.md` and `docs/Plan.md`. The rest of the R1.1 row below is still open.
+**Delivered since Release 1 (to 2026-12-07):** R1.1 Phases 9 and 10, with UI loops 4 and 5 (`v1.1.0`); UI loop 6: dark mode, command palette, board filter and editing in place (`v1.2.0`); the Admin system status page (`v1.3.0`); the locked-users filter and failing deliveries counted from the failure (`v1.4.0`); webhook problems you can act on and Bulgarian gender agreement (`v1.5.0`); the email setup with Gmail as a fallback relay (`v1.6.0`); System status shows the release version (`v1.6.1`). Details in `docs/release-notes.md` and `docs/Plan.md`. The rest of the R1.1 row below is still open.
 
 | Release | Adds | Attaches to |
 |---|---|---|

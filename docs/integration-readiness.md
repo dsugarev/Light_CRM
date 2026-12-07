@@ -4,7 +4,7 @@ Release 1 is ready for the three integrating teams to build and test against. Th
 
 **Status (2026-11-18):** the CRM side is ready. Owner answers (ADR 0028): for now each system gets every integration scope (administration, imports, exports, audit, GDPR and the assistant stay closed to integrations); API keys are used (OAuth 2.0 or mutual TLS can be added later); the teams' addresses and detailed flows are still to come.
 
-**Checked 2026-12-07 (v1.6.0):** nothing the integrations use has changed since `v1.0.0`. The endpoints and filters added since then are for Admins (v1.5.0 added the `failing` delivery filter; v1.6.0 changed no endpoint) or for a user's own assistant, which integration clients cannot call; the one change they can see is a new `session` field on `GET /me`, which is `null` for them. The integration guide and the Postman collection are current. Rebuild the staging stack (`scripts/staging.sh up`) so the teams test against v1.6.0.
+**Checked 2026-12-07 (v1.6.1):** nothing the integrations use has changed since `v1.0.0`. The endpoints and filters added since then are for Admins (v1.5.0 added the `failing` delivery filter; v1.6.0 and v1.6.1 changed no endpoint) or for a user's own assistant, which integration clients cannot call; the one change they can see is a new `session` field on `GET /me`, which is `null` for them. The integration guide and the Postman collection are current. Rebuild the staging stack (`scripts/staging.sh up`) so the teams test against v1.6.1.
 
 ## 1. Environment
 
