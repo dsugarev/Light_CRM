@@ -1590,6 +1590,7 @@ No frontend change, so no frontend gate or Playwright run. Not tested: a real re
 | 2026-12-07 | `send-test-email` through Gmail with the fix | Sent and **received** in the work mailbox |
 | 2026-12-07 | Backend gate with the fix (temporary PostgreSQL 18.7, CI role setup) | Passed: ruff, ruff format, mypy, import-linter 14/14, pytest 1430 passed, coverage 95.24% |
 | 2026-12-07 | Local stack rebuilt from `main` (PR #49) with the Gmail settings | Backend healthy; `SmtpMailer` active with `smtp.gmail.com:587 starttls`; no errors in the logs |
+| 2026-12-07 | Acceptance check 38 by the owner, local stack rebuilt from `main` with PR #50, Gmail relay | **Passed:** a new user received the set-password email, and **Forgot your password?** sent a reset email whose link worked |
 
 ## Appendix — test case inventory
 

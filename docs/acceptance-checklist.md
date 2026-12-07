@@ -80,7 +80,7 @@ Added after the Release 1 sign-off (see `docs/release-notes.md`). The automated 
 | 35 | On **Users**, the **Locked** status lists an account after five wrong passwords; **Active** no longer lists it (v1.4) | C-09 | | |
 | 36 | A webhook delivery that keeps failing shows on **Integrations**, in the banner and on **System status** until 24 hours after it gives up (v1.4) | FR-INT-08 | | With check 18 |
 | 37 | With a failing delivery, the banner's **Open the delivery log** shows only failing deliveries (**Failing** filter); with a suspended subscription alone, the banner reads **Webhook subscriptions are suspended**, **Open Integrations** leads to the client's **suspended** badge, and no "0 failing" count shows anywhere (v1.5) | FR-INT-08 | | With checks 18 and 36 |
-| 38 | With the mail settings filled in (operations guide 2.1), `send-test-email` reports **Sent**; a new user receives the set-password email, and **Forgot your password?** sends a reset email that works (v1.6) | FR-AUTH-02, A6 | | Company relay, or Gmail as a fallback with IT/DPO agreement (ADR 0034) |
+| 38 | With the mail settings filled in (operations guide 2.1), `send-test-email` reports **Sent**; a new user receives the set-password email, and **Forgot your password?** sends a reset email that works (v1.6) | FR-AUTH-02, A6 | ✅ Passed 2026-12-07 (owner, local stack) | Company relay, or Gmail as a fallback with IT/DPO agreement (ADR 0034). Run with Gmail (`smtp.gmail.com:587`, App Password) after PR #50; IT/DPO agreement still to be recorded |
 
 ## Open questions (requirements section 8)
 
