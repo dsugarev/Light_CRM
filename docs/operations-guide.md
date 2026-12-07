@@ -68,12 +68,63 @@ Only the variables below reach the containers (see `docker-compose.yml`); everyt
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | empty, 587 | Optional mail relay (STARTTLS). With it: invitation and password-reset links by email, and a security notice to the user after a password change or reset and after two-factor sign-in is turned on, off or reset. Without it, password links are shown to Admins and "forgot password" sends nothing |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | empty, 587 | Optional mail relay (section 2.1). With it: invitation and password-reset links by email, and a security notice to the user after a password change or reset and after two-factor sign-in is turned on, off or reset. Without it, password links are shown to Admins and "forgot password" sends nothing. Username and password go together |
+| `SMTP_SECURITY` | empty | `starttls` (port 587), `ssl` (implicit TLS, port 465) or `none` (only for a relay that needs no sign-in; refused with a username or password). Empty: `ssl` on port 465, otherwise `starttls`. The relay's certificate is always checked |
+| `SMTP_TIMEOUT_SECONDS` | 10 | Connection and reply timeout per message |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | 10 | Sign-in attempts per minute per IP |
 | `RATE_LIMIT_PASSWORD_PER_15_MINUTES` | 5 | Password-link requests per 15 minutes per IP |
 | `RATE_LIMIT_USER_PER_MINUTE` | 600 | API requests per minute per user |
 
 Session timeouts, the stale-opportunity threshold and "Require two-factor sign-in for Admins" are changed by an Admin under **Settings**, not here.
+
+### 2.1 Email (SMTP)
+
+**Use the company's mail relay.** Ask IT for the host, port, security and, if it needs sign-in, a service account. Use a sender address in the company domain, for example `crm@company.bg`. An internal relay that accepts the CRM server by IP address needs no username or password:
+
+```dotenv
+SMTP_HOST=relay.company.local
+SMTP_PORT=587
+SMTP_SECURITY=starttls
+SMTP_FROM=Light CRM <crm@company.bg>
+```
+
+**Gmail, as a fallback** until the company relay is available (ADR 0034). Before using it:
+- get IT and the DPO to agree. Password links, security notices and users' names and addresses then go through Google (section 7);
+- create a **dedicated** Google account for the CRM, never a person's mailbox;
+- turn on 2-Step Verification for it, then create an **App Password** (Google Account → Security → App passwords). The normal account password does not work. In Google Workspace, an administrator may have turned App Passwords off; ask them;
+- know the limits: Gmail allows a few hundred recipients a day (more with Workspace), which is plenty for about 20 users; see Google's current "Gmail sending limits" page.
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURITY=starttls
+SMTP_USERNAME=crm.notifications@gmail.com
+SMTP_PASSWORD=abcdefghijklmnop        # the 16-character App Password, without spaces
+SMTP_FROM=Light CRM <crm.notifications@gmail.com>
+```
+
+Port 465 with `SMTP_SECURITY=ssl` works as well. Gmail sends from the signed-in account: use the same address in `SMTP_FROM` unless it is set up as a verified "Send mail as" address.
+
+**Apply and check:**
+
+```bash
+docker compose up -d                      # recreates backend and worker with the new settings
+docker compose exec backend python -m app.cli send-test-email --to you@company.bg
+```
+
+The command prints `Sent a test email …`, or the relay's answer. Common answers:
+
+| Answer | Meaning |
+|---|---|
+| `SMTPAuthenticationError: (534, … Application-specific password required …)` | Gmail: use an App Password, not the account password |
+| `SMTPAuthenticationError: (535, … Username and Password not accepted …)` | Wrong username or App Password, or the App Password was revoked |
+| `SMTPNotSupportedError: STARTTLS extension not supported` | The relay has no STARTTLS on this port: use port 465 with `ssl`, or ask IT |
+| `SSLError: … WRONG_VERSION_NUMBER` | `SMTP_SECURITY` does not match the port: `ssl` goes with 465, `starttls` with 587 |
+| `SSLCertVerificationError` | The relay's certificate is not trusted or does not match `SMTP_HOST`; use the name on the certificate |
+| `TimeoutError`, `ConnectionRefusedError` | The firewall blocks the port (section 3) or the host or port is wrong |
+| `The settings are not valid: …` | For example, a password with `SMTP_SECURITY=none`, or only one of username and password. The backend refuses to start with these settings, so use `docker compose run --rm backend python -m app.cli send-test-email --to …` to see the reason |
+
+If sending fails later, the users' flows still work: the backend logs `email_send_failed` (without the message), and Admins can always copy a password link from **Users**.
 
 ### Integrations
 
@@ -103,7 +154,7 @@ Session timeouts, the stale-opportunity threshold and "Require two-factor sign-i
 | Inbound | Conclusion, ERP, Billing servers → CRM server | 443 | The integration API (API keys; optional IP allowlist per client) |
 | Outbound | CRM server (`worker`) → each host in `WEBHOOK_ALLOWED_HOSTS` | 443 | Webhooks |
 | Outbound | CRM server (`backend`) → `openrouter.ai` | 443 | The AI assistant, only when `AI_ENABLED=true` |
-| Outbound | CRM server → the SMTP relay | 587 | Optional emails |
+| Outbound | CRM server (`backend`) → the SMTP relay (`SMTP_HOST`, e.g. `smtp.gmail.com`) | `SMTP_PORT` (587 or 465) | Optional emails (section 2.1) |
 
 Nothing else is needed. The database is never published.
 
@@ -187,6 +238,7 @@ The audit log (**Audit log**, Admins) records every change, sign-in and export.
 | Imports | Rows parsed into the database for preview and rollback; files are not kept | Batches until discarded |
 | Integration data | Read and written by Conclusion, ERP and Billing through the API with their scopes; webhook events to their HTTPS endpoints | Webhook events and delivery history 30 days |
 | Assistant questions and the CRM data the assistant looks up | Sent to the model an Admin chose (outside the company) when `AI_ENABLED=true`: OpenRouter and NVIDIA (the free model) by default; OpenRouter and Cerebras, or Google, if chosen (section 8.1). Answers stored in the user's chat history | Chats until the user deletes them; token usage per request kept for the budget |
+| Emails (password links, security notices) | The SMTP relay in `SMTP_HOST` when configured: the company relay, or Google if Gmail is used as a fallback (section 2.1) | Not kept by the CRM; the relay's own retention applies |
 | Logs | Container logs (JSON): no passwords, tokens, keys or chat text; no query strings | As configured in Docker (rotate them) |
 | Backups | `CRM_BACKUP_DIR`, copied nightly to another machine | 10 days on the server; 30 days on the other machine |
 
@@ -236,4 +288,5 @@ Staging keys start with `crm_test_`, so they cannot be mistaken for production k
 | Webhooks failing | Admins see a banner and a badge. With failing deliveries, the banner's **Open the delivery log** opens **Integrations → Delivery log** filtered to **Failing**, and each delivery shows its attempts; with a suspended subscription, **Open Integrations** opens the client list, which marks it (resume it on the client's page once the receiver works) |
 | Disk | Backups and the database volume; `docker system df` |
 | The app shows old behaviour after an upgrade | Restart `proxy` (section 4, step 5) and reload the browser |
+| Users get no emails | `docker compose exec backend python -m app.cli send-test-email --to …` (section 2.1); `docker compose logs --since 1h backend \| grep email_` shows `email_sent`, `email_send_failed` or `email_not_sent_smtp_disabled` |
 | Sign-in page says "too many attempts" | Per-IP limit (`RATE_LIMIT_LOGIN_PER_MINUTE`); wait a minute |

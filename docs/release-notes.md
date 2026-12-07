@@ -1,5 +1,14 @@
 # Release notes
 
+## Unreleased (PR #49, branch `feat/smtp-configuration`): email setup completed; Gmail as a fallback
+
+### For IT (operators)
+- **New settings:** `SMTP_SECURITY` (`starttls`, `ssl` or `none`) and `SMTP_TIMEOUT_SECONDS`, now passed to the containers. Leave `SMTP_SECURITY` empty for `ssl` on port 465 and `starttls` otherwise. Implicit TLS on port 465 is new. The relay's certificate is always checked, and sending never falls back to plain text.
+- **New command:** `docker compose exec backend python -m app.cli send-test-email --to you@company.bg` sends one message and shows the relay's answer.
+- **Stricter settings:** the backend refuses to start when a relay username or password is set without TLS (`SMTP_SECURITY=none` or the older `SMTP_STARTTLS=false`), or when only one of username and password is set. Check `.env` before upgrading if you use either.
+- **Gmail** works as a fallback until the company relay is available: a dedicated account with an App Password, `smtp.gmail.com` on 587 or 465. Get IT and the DPO to agree first: password links and notices then go through Google. Steps and an error table are in operations guide section 2.1 (ADR 0034).
+- No API, database or screen change. Users see emails only when the relay is configured, as before.
+
 ## v1.5.0: Webhook problems you can act on; Bulgarian gender agreement (tagged 2026-12-06 on `main` f8b8fd0; PRs #46 and #47)
 
 ### For users

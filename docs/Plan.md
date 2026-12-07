@@ -2894,6 +2894,50 @@ Closes the open item of the documentation alignment: all manual screenshots were
 - Released as **v1.5.0** (tagged 2026-12-06 on `main` f8b8fd0, the merge of PR #47, with a GitHub release). PR #47 was merged while its checks ran; all four then passed (API contract, frontend, backend, end-to-end), as did CI on `main`.
 - **Documentation alignment for the branch:** release notes get an "Unreleased" section for the branch (Failing filter, banner and badges, not-delivered label, rollback plurals, Bulgarian gender agreement, the additive `failing` API value); acceptance check 37 covers the banner links and the suspension-only title; the operations guide's "Webhooks failing" row names both links; the Admin manual says how to resume a suspended subscription (Admin PDF rebuilt). The rest was checked and already current: API specification and OpenAPI snapshot, integration guide (clients cannot read the delivery log), user guides, the introduction deck and presenter notes, accessibility record, ASVS checklist.
 
+## Email setup completed; Gmail as a fallback relay (ADR 0034, PR #49, 2026-12-07)
+
+Owner request: complete the SMTP setup so users receive emails, and say whether Gmail can be used. The answer: yes, with an App Password on port 587 or 465. The owner decided to document Gmail as a **fallback** until the company relay (requirements open question 4) is available. No API, database or frontend change.
+
+| # | Task | Result |
+|---|---|---|
+| S.1 | Tests for the real sending path: STARTTLS, implicit TLS, no TLS, certificate checks, message headers, Cyrillic, failures | Done (`tests/unit/test_mailer.py`, fake `smtplib`; there were none) |
+| S.2 | `SMTP_SECURITY` and `SMTP_TIMEOUT_SECONDS` in `docker-compose.yml` and `.env.example` (`SMTP_STARTTLS` never reached the containers) | Done; an empty value means the default |
+| S.3 | Implicit TLS (port 465) | Done: `SMTP_SECURITY=ssl`, or port 465 when empty |
+| S.4 | No relay password without TLS; username and password go together; `SMTP_PASSWORD` is a `SecretStr` | Done (settings validator) |
+| S.5 | `python -m app.cli send-test-email --to …` | Done; prints the relay's answer, or why the settings are refused |
+| S.6 | Operations guide 2.1 (company relay, Gmail fallback, error table), sections 3, 7 and 10; ASVS 2.2.3 and 9.1.1; Admin manual troubleshooting row and PDF; README; CLAUDE.md; release notes; ADR 0034 | Done |
+
+```python
+# app/core/config.py
+@property
+def effective_smtp_security(self) -> SmtpSecurity:
+    if self.smtp_security is not None:
+        return self.smtp_security
+    if self.smtp_port == 465:
+        return SmtpSecurity.SSL
+    return SmtpSecurity.STARTTLS if self.smtp_starttls else SmtpSecurity.NONE
+
+# _smtp_credentials_only_over_tls
+if has_username and self.effective_smtp_security is SmtpSecurity.NONE:
+    raise ValueError("SMTP_USERNAME and SMTP_PASSWORD need SMTP_SECURITY=starttls or ssl")
+```
+
+```python
+# app/core/mailer.py, SmtpMailer._send_sync
+if security is SmtpSecurity.SSL:
+    smtp = smtplib.SMTP_SSL(host, port, timeout=..., context=ssl.create_default_context())
+else:
+    smtp = smtplib.SMTP(host, port, timeout=...)
+with smtp:
+    if security is SmtpSecurity.STARTTLS:
+        smtp.starttls(context=ssl.create_default_context())  # no plain-text fallback
+```
+
+- **Compatibility:** an `.env` with `SMTP_STARTTLS=false` still means no TLS. A configuration that sent a password without TLS now stops the backend from starting, with a clear reason. That is deliberate (ASVS), and it is in the release notes.
+- **Deviation found:** `app.cli` imported `app.main`, which builds the app on import. Invalid settings therefore crashed every CLI command with a pydantic traceback before it could explain anything. The CLI now imports `app.main` only when a command needs it (`_main()`), so `send-test-email` can print the reason. The traceback could also echo the start of the input values; the command prints only the messages.
+- **Not done:** OAuth 2.0 (XOAUTH2) for Gmail or Microsoft 365. It would need a dependency and an ADR (ADR 0034, consequences). No real Gmail account was used in testing: the relay conversation is tested against a fake `smtplib`.
+- **Open:** IT/DPO agreement before Gmail carries real users' links, and the company relay's details (open question 4).
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

@@ -14,7 +14,7 @@ from typing import Protocol
 
 from fastapi import Request
 
-from app.core.config import Settings
+from app.core.config import Settings, SmtpSecurity
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,9 @@ class DisabledMailer:
 
 
 class SmtpMailer:
+    """Sends through the relay in SMTP_*: STARTTLS, implicit TLS (port 465) or, for a
+    relay without sign-in, no encryption. TLS always checks the relay's certificate."""
+
     enabled = True
 
     def __init__(self, settings: Settings) -> None:
@@ -51,12 +54,16 @@ class SmtpMailer:
 
     async def send(self, email: Email) -> bool:
         try:
-            await asyncio.to_thread(self._send_sync, email)
+            await self.deliver(email)
         except OSError, smtplib.SMTPException:
             logger.warning("email_send_failed", exc_info=True)
             return False
         logger.info("email_sent")
         return True
+
+    async def deliver(self, email: Email) -> None:
+        """Send or raise OSError / smtplib.SMTPException (for `cli send-test-email`)."""
+        await asyncio.to_thread(self._send_sync, email)
 
     def _send_sync(self, email: Email) -> None:
         s = self._settings
@@ -66,11 +73,23 @@ class SmtpMailer:
         message["Subject"] = email.subject
         message.set_content(email.body)
         assert s.smtp_host is not None  # noqa: S101 - guarded by create_mailer
-        with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=s.smtp_timeout_seconds) as smtp:
-            if s.smtp_starttls:
+        security = s.effective_smtp_security
+        smtp: smtplib.SMTP
+        if security is SmtpSecurity.SSL:
+            smtp = smtplib.SMTP_SSL(
+                s.smtp_host,
+                s.smtp_port,
+                timeout=s.smtp_timeout_seconds,
+                context=ssl.create_default_context(),
+            )
+        else:
+            smtp = smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=s.smtp_timeout_seconds)
+        with smtp:
+            if security is SmtpSecurity.STARTTLS:
+                # Raises SMTPNotSupportedError rather than going on unencrypted.
                 smtp.starttls(context=ssl.create_default_context())
             if s.smtp_username and s.smtp_password:
-                smtp.login(s.smtp_username, s.smtp_password)
+                smtp.login(s.smtp_username, s.smtp_password.get_secret_value())
             smtp.send_message(message)
 
 

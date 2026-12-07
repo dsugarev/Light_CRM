@@ -1,32 +1,49 @@
 """Operator commands: `python -m app.cli <command>`.
 
-Commands: `export-openapi`, `create-admin`, `create-integration-client`, `seed-demo`
-(test and demo environments).
+Commands: `export-openapi`, `create-admin`, `create-integration-client`, `reset-mfa`,
+`send-test-email`, `seed-demo` (test and demo environments).
 """
 
 import argparse
 import asyncio
 import json
+import smtplib
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from types import ModuleType
+
+from pydantic import ValidationError
 
 from app import seed
 from app.core.clock import SystemClock
 from app.core.config import Environment, Settings, get_settings
 from app.core.db import create_engine, create_session_factory
 from app.core.errors import AppError
-from app.core.mailer import create_mailer
-from app.main import create_app, create_event_bus
+from app.core.events import EventBus
+from app.core.mailer import Email, SmtpMailer, create_mailer
 from app.modules.identity import service as identity_service
 from app.modules.integration import service as integration_service
 from app.modules.integration.schemas import IntegrationClientCreate
 
 
+def _main() -> ModuleType:
+    """app.main, imported on use: importing it builds the app from the environment, which
+    fails on invalid settings before send-test-email could say why."""
+    import app.main
+
+    return app.main
+
+
+def create_event_bus() -> EventBus:
+    bus: EventBus = _main().create_event_bus()
+    return bus
+
+
 def export_openapi(output: Path | None) -> None:
     """Write the OpenAPI document; the frontend generates its API types from it."""
     # Development settings so the document is always produced, whatever ENV says.
-    app = create_app(Settings(env=Environment.DEVELOPMENT))
+    app = _main().create_app(Settings(env=Environment.DEVELOPMENT))
     document = json.dumps(app.openapi(), indent=2, ensure_ascii=False, sort_keys=True) + "\n"
     if output is None:
         sys.stdout.write(document)
@@ -117,6 +134,37 @@ async def reset_mfa(email: str) -> int:
     return 0
 
 
+async def send_test_email(to: str) -> int:
+    """Check the SMTP_* settings by sending one message; prints why it failed."""
+    try:
+        settings = get_settings()
+    except ValidationError as error:  # e.g. a relay password without TLS
+        # Only the messages: the full error would repeat the input, secrets included.
+        reasons = "; ".join(str(e["msg"]) for e in error.errors())
+        print(f"The settings are not valid: {reasons}", file=sys.stderr)
+        return 1
+    if not settings.smtp_enabled:
+        print("SMTP is not configured: SMTP_HOST is empty.", file=sys.stderr)
+        return 1
+    relay = f"{settings.smtp_host}:{settings.smtp_port} ({settings.effective_smtp_security.value})"
+    email = Email(
+        to=to,
+        subject="Light CRM: test email",
+        body=(
+            "This is a test message from Light CRM.\n\n"
+            "If you can read it, the server can send password links and security notices.\n"
+        ),
+    )
+    try:
+        await SmtpMailer(settings).deliver(email)
+    except (OSError, smtplib.SMTPException) as error:
+        # Server replies and socket errors; neither contains the relay password.
+        print(f"Could not send through {relay}: {type(error).__name__}: {error}", file=sys.stderr)
+        return 1
+    print(f"Sent a test email to {to} through {relay} as {settings.smtp_from}.")
+    return 0
+
+
 async def seed_demo(counts: seed.Counts, seed_value: int) -> int:
     """NFR-01 volumes of fictional data; refused in production."""
     settings = get_settings()
@@ -169,6 +217,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     reset.add_argument("--email", required=True)
 
+    test_email = commands.add_parser(
+        "send-test-email", help="Send one message with the SMTP_* settings to check them"
+    )
+    test_email.add_argument("--to", required=True, help="Recipient address")
+
     demo = commands.add_parser("seed-demo", help="Insert fictional data (not in production)")
     defaults = seed.Counts()
     for kind in ("organizations", "contacts", "leads", "opportunities"):
@@ -188,6 +241,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise SystemExit(asyncio.run(create_integration_clients(systems)))
     elif args.command == "reset-mfa":
         raise SystemExit(asyncio.run(reset_mfa(args.email)))
+    elif args.command == "send-test-email":
+        raise SystemExit(asyncio.run(send_test_email(args.to)))
     elif args.command == "seed-demo":
         counts = seed.Counts(
             organizations=args.organizations,
