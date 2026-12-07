@@ -54,7 +54,12 @@ services:
       retries: 20
 
   migrate:
-    build: ./backend
+    build:
+      context: ./backend
+      # From git via scripts/app-version.sh (the start and staging scripts source it).
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        APP_BUILD: ${APP_BUILD:-}
     image: light-crm-backend:${CRM_VERSION:-local}
     command: ["alembic", "upgrade", "head"]
     environment: *backend-env

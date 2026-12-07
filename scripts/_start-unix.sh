@@ -26,6 +26,9 @@ if ! grep -q '^APP_ENCRYPTION_KEY=' .env; then
   echo "Added APP_ENCRYPTION_KEY to .env."
 fi
 
+# shellcheck source=app-version.sh
+source scripts/app-version.sh
+echo "Building version ${APP_VERSION:-unknown} (${APP_BUILD:-no git})."
 docker compose up --build --detach
 
 port=$(grep -E '^CRM_HTTPS_PORT=' .env | cut -d= -f2); port=${port:-443}

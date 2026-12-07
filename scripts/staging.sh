@@ -44,6 +44,8 @@ case "${1:-}" in
     ;;
   up)
     need_env
+    # shellcheck source=app-version.sh
+    source scripts/app-version.sh
     "${compose[@]}" up --build --detach --wait
     port=$(grep -E '^CRM_HTTPS_PORT=' "$env_file" | cut -d= -f2)
     echo "Staging is running on port ${port:-8443}."

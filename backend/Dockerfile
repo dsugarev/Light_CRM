@@ -20,6 +20,11 @@ RUN groupadd --system --gid 10001 crm && useradd --system --uid 10001 --gid crm 
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build --chown=root:root /srv/backend /srv/backend
 WORKDIR /srv/backend
+# Version shown on System status; set by scripts/app-version.sh through compose.
+# Empty build arguments keep the application's defaults.
+ARG APP_VERSION=""
+ARG APP_BUILD=""
+ENV APP_VERSION=${APP_VERSION:-0.1.0} APP_BUILD=${APP_BUILD:-dev}
 USER crm
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \

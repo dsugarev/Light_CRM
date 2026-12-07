@@ -165,7 +165,7 @@ Nothing else is needed. The database is never published.
 1. Read the release notes (`docs/release-notes.md`) and the PR descriptions for operator steps.
 2. Take a backup now: `docker compose exec backup bash /usr/local/bin/backup.sh --now`.
 3. Get the new version: `git fetch --tags && git checkout v1.x.y`.
-4. Start it: `scripts/start-linux.sh` (or `docker compose up --build -d --wait`). The `migrate` service applies new migrations before the backend starts; migrations are additive only (architecture 4.2).
+4. Start it: `scripts/start-linux.sh` (or `source scripts/app-version.sh && docker compose up --build -d --wait`). The start scripts take the version from git, so **System status** shows the release (`1.6.0`) and the commit as the build. Without them the image says `0.1.0` / `dev`. The `migrate` service applies new migrations before the backend starts; migrations are additive only (architecture 4.2).
 5. **Restart `proxy` and `backup`**: `docker compose restart proxy backup`. They read files mounted from the repository (`deploy/caddy/Caddyfile`, `deploy/backup/backup.sh`); after a checkout the running containers still see the old files.
 6. Check: `curl -k https://<site>/api/health/ready` returns `{"status":"ok"}`; sign in.
 
@@ -284,6 +284,7 @@ Staging keys start with `crm_test_`, so they cannot be mistaken for production k
 
 | Check | How |
 |---|---|
+| Which version is running? | Admins: **System status** shows the version (the nearest release tag) and the build (the commit, `-dirty` with local changes). It shows `0.1.0` / `dev` if the stack was built without `scripts/app-version.sh` (section 4) |
 | Is it up? | `GET /api/health/live` (process) and `/api/health/ready` (database reachable); the footer of the app shows the service status |
 | Is the worker running? | Admins: **Administration → System status** shows the database, the background worker (events waiting in the outbox; **Behind** after 2 minutes, **Stopped** after 10), webhook problems and the version. If the worker stays behind: `docker compose ps worker` and `docker compose logs --since 1h worker` |
 | Logs | `docker compose logs --since 1h backend worker proxy` (JSON lines with `request_id`; every API response carries it in the `X-Request-ID` header, and audit entries record it) |

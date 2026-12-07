@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased (PR #53, branch `fix/app-version`): System status shows the release version
+
+### For IT (operators)
+- **System status** (and `GET /api/v1/system/status`) shows the release, such as `1.6.0`, and the commit as the build, instead of `0.1.0` / `dev`. The start and staging scripts take both from git (`scripts/app-version.sh`), and the backend image keeps them.
+- If you build with `docker compose` directly, run `source scripts/app-version.sh` first (operations guide, section 4). Otherwise the version stays `0.1.0`.
+- No API, database or screen change.
+
 ## v1.6.0: Email setup completed; Gmail as a fallback (tagged 2026-12-07 on `main` ca2ab63; PRs #49, #50 and #51)
 
 ### For IT (operators)
