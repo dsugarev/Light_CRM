@@ -2959,7 +2959,7 @@ After the fix, the test email arrived in the owner's work mailbox. The local sta
 
 **Tagged `v1.6.0`** on 2026-12-07 on `main` `ca2ab63` (PRs #49, #50 and #51), after CI passed on the merge commit. The manuals now say version 1.6, and their PDFs were rebuilt.
 
-## System status shows the release version (2026-12-07)
+## System status shows the release version (PR #53, 2026-12-07)
 
 Owner request after tagging v1.6.0: System status showed `0.1.0` / `dev`. The backend reads `APP_VERSION` and `APP_BUILD`, but nothing set them (raised on 2026-12-06), and the image build cannot see git because `.git` is not in the build context.
 
