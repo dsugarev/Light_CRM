@@ -2938,7 +2938,7 @@ with smtp:
 - **Not done:** OAuth 2.0 (XOAUTH2) for Gmail or Microsoft 365. It would need a dependency and an ADR (ADR 0034, consequences). No real Gmail account was used in testing: the relay conversation is tested against a fake `smtplib`.
 - **Open:** IT/DPO agreement before Gmail carries real users' links, and the company relay's details (open question 4).
 
-### Follow-up: emails without Date and Message-ID were held (2026-12-07)
+### Follow-up: emails without Date and Message-ID were held (PR #50, 2026-12-07)
 
 **Live test with Gmail** (local stack, the dedicated `crm.demo.notification` account):
 - `send-test-email` reported **Sent**, and the message was in the account's Sent folder, but it never reached the owner's work mailbox.
