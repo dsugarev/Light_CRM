@@ -2983,6 +2983,21 @@ ENV APP_VERSION=${APP_VERSION:-0.1.0} APP_BUILD=${APP_BUILD:-dev}
 - Local stack rebuilt with `scripts/start-mac.sh`. `GET /api/v1/system/status` as the Admin returned `version 1.6.0`, `build aff15bc`.
 - **Tagged `v1.6.1`** on 2026-12-07 on `main` `d823b3b` (PR #53), after CI passed on the merge commit.
 
+## Documentation aligned with v1.6.1 (2026-12-08)
+
+Owner request: "update all documentation and manuals, if needed". Docs only. Every document listed in CLAUDE.md was checked for the v1.6.0 and v1.6.1 changes: email (`SMTP_SECURITY`, `send-test-email`, the stricter settings, Gmail as a fallback, `Date`/`Message-ID`) and the version on System status.
+- **Updated:**
+  - **requirements:** the status of the answer to open question 4;
+  - **architecture:** an "Outgoing email" row in the security table; the SMTP port in the network note; how the version reaches the image (section 9);
+  - **API spec:** where `version` and `build` in `/system/status` and `/system/info` come from;
+  - **README:** the email setup and the start scripts' version;
+  - **Admin manual:** the System status version, with an example (PDF rebuilt);
+  - **operations guide:** the install section points to 2.1;
+  - **CLAUDE.md:** the version note next to the start scripts;
+  - **acceptance checklist:** check 39 (System status shows the release).
+- **Already current:** the operations guide (sections 2.1, 3, 4, 7 and 10), ASVS, ADR 0034, the release notes, the integration guide and Postman collection (no integration-visible change), the user guides (en, bg) and the other three manuals ("Forgot your password?" already says it needs email set up), the accessibility record (no screen change), the presenter notes and the deck (nothing they say changed).
+- **No screenshots retaken:** no screen changed, and the manuals have no System status image.
+
 ## User manuals per role (2026-11-22)
 
 New-user manuals in `docs/manual/`: an index (`README.md`) with a role comparison, and one manual each for the Sales Rep, Sales Manager, Admin and Viewer roles.

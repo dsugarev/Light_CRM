@@ -300,7 +300,7 @@ Conclusion, ERP and Billing consume the CRM through the same REST API as the web
 1. Approved: the assistant may send CRM content to OpenRouter and Cerebras. A deployment switches it on with `AI_ENABLED=true` and the key.
 2. No samples: a documented import format with fictional sample files is the reference (`docs/import-format.md`).
 3. The default stages stay; Admins change them in the application.
-4. Yes, as an optional setting; with it, users also get security notices by email.
+4. Yes, as an optional setting; with it, users also get security notices by email. *(Status 2026-12-07, ADR 0034: the setup is complete and checked with `send-test-email`; the internal relay's details are still to come. Until then, a dedicated Gmail account is a documented fallback, subject to IT/DPO agreement.)*
 5. Copied to another machine; keep backups on the server for 10 days.
 6. Keep A1 (everyone sees everything), with the option to restrict visibility later.
 7. For now the three systems may use every integration scope (closed endpoints stay closed); their addresses are not known yet.

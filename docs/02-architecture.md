@@ -222,6 +222,7 @@ The full endpoint catalog, access levels, error codes, payload examples and stre
 | Integration authentication | Bearer API keys `crm_<env>_<key_id>_<secret>`; lookup by `key_id`, constant-time comparison of the SHA-256 hash of the secret; expiry, revocation, optional IP allowlist per client; cookie and bearer on the same request rejected. CSRF checks apply only to cookie-authenticated requests. |
 | Integration authorization | Scopes checked by the same policy function as roles; endpoints absent from the scope table are denied to integrations by default; integration principals cannot reach admin, import, export, audit, GDPR or assistant routes. |
 | Webhooks | HMAC-SHA256 signatures with timestamp; HTTPS only; host allowlist (`WEBHOOK_ALLOWED_HOSTS`) checked at subscription time and again at delivery after DNS resolution, to prevent SSRF; no redirects; 10-second timeout; response bodies truncated before storage. |
+| Outgoing email | Optional SMTP relay (A6): STARTTLS or implicit TLS with certificate and host-name checks, never a fallback to plain text; settings with a relay password but no TLS are refused (ADR 0034). Messages carry `Date` and `Message-ID`; bodies are never logged. |
 | SSO readiness | `AuthProvider` interface with a `LocalPasswordProvider` implementation; an `OidcProvider` can be added and users matched on `external_subject`. |
 
 ## 8. AI assistant design
@@ -284,11 +285,12 @@ The model never receives database access, never writes SQL, and has no tool that
 ## 9. Deployment and operations
 
 - Compose services: `proxy` (Caddy, serves the built SPA and proxies `/api`), `backend` (Uvicorn workers), `worker` (same image, `python -m app.worker`, delivers webhooks and runs housekeeping), `db` (PostgreSQL with a named volume), `backup` (scheduled `pg_dump` to a mounted backup path, 30-day retention).
-- Network: the proxy is reachable from user workstations and from the Conclusion, ERP and Billing servers; the worker needs outbound HTTPS to the webhook hosts in `WEBHOOK_ALLOWED_HOSTS`. Both are documented for the network team in the operations guide.
+- Network: the proxy is reachable from user workstations and from the Conclusion, ERP and Billing servers; the worker needs outbound HTTPS to the webhook hosts in `WEBHOOK_ALLOWED_HOSTS`; with email configured, the backend needs the SMTP relay's port (587 or 465). All are documented for the network team in the operations guide.
 - Migrations run as a one-shot `migrate` service before `backend` starts.
 - Health endpoints: `/api/health/live` and `/api/health/ready` (checks the database); Compose healthchecks use them.
 - System status for Admins (C-05, v1.3.0): `GET /api/v1/system/status` reuses the readiness check and judges the worker from the outbox. The worker marks every event dispatched, so the age of the oldest waiting event shows whether it runs; no heartbeat table is needed.
 - Configuration is by environment variables only (twelve-factor); `.env.example` documents each one.
+- Version (v1.6.1): the backend image carries `APP_VERSION` (the nearest `v*` tag) and `APP_BUILD` (the commit) as build arguments, computed from git by `scripts/app-version.sh`, which the start and staging scripts source. `/system/info` and `/system/status` report them; without the script they stay `0.1.0` / `dev`.
 - First run: a CLI command `python -m app.cli create-admin` creates the initial Admin; there is no default account.
 - `deploy/` contains a documented restore script and an upgrade procedure (pull images → backup → migrate → restart).
 - CI (pipeline definition included in the repo): lint, type check, unit and API tests, frontend tests, contract-drift check, i18n key check, dependency audit, image build, then Playwright against the composed stack.

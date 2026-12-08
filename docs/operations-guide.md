@@ -30,7 +30,7 @@ Create the first Admin; the command prints a one-time link to set the password (
 docker compose exec backend python -m app.cli create-admin --email admin@company.bg --full-name "First Admin"
 ```
 
-The Admin then creates the other users under **Users**; each gets a one-time link (by email if SMTP is configured, otherwise the Admin passes it on).
+The Admin then creates the other users under **Users**; each gets a one-time link (by email if SMTP is configured, section 2.1; otherwise the Admin passes it on).
 
 Keep `.env` readable by root only (`chmod 600 .env`). Never commit it.
 
