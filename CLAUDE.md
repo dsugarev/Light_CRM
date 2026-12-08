@@ -65,6 +65,8 @@ Established in Phase 0; keep this section current.
 # Production-like stack (Caddy on https://localhost; only ports 80/443 published).
 # First run creates .env from .env.example with generated passwords.
 scripts/start-mac.sh        scripts/stop-mac.sh
+# The start and staging scripts source scripts/app-version.sh (APP_VERSION/APP_BUILD from git,
+# shown on System status); building with plain `docker compose up --build` gives 0.1.0 / dev.
 scripts/start-linux.sh      scripts/stop-linux.sh
 scripts/start-windows.ps1   scripts/stop-windows.ps1
 scripts/restore.sh backups/<file>.dump   # replace the stack's data with a backup (asks to type RESTORE)

@@ -51,7 +51,9 @@ There is no default account. Create the first Admin, then open the printed one-t
 docker compose exec backend python -m app.cli create-admin --email you@company.bg --full-name "Your Name"
 ```
 
-Without SMTP (`SMTP_HOST` empty) nothing is emailed: Admins create users in the UI and hand over the one-time link shown there.
+Without SMTP (`SMTP_HOST` empty) nothing is emailed: Admins create users in the UI and hand over the one-time link shown there. To send password links and security notices by email, set the `SMTP_*` settings and check them with `send-test-email` (operations guide, section 2.1: the company relay, or Gmail as a fallback).
+
+The start scripts take the version from git, so **System status** shows the release (for example `1.6.1`) and the commit. If you build with `docker compose` yourself, run `source scripts/app-version.sh` first.
 
 Integration clients for Conclusion, ERP and Billing (read-only profiles, API spec 19.9) can be created with the command below; they start inactive and without keys. An Admin activates a client and issues its API key under **Integrations** once the owner has confirmed the data flow.
 

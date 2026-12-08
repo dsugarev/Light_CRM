@@ -350,7 +350,7 @@ Before calling IT, open **System status** under **Administration**. It shows:
 - **Database:** **Working**, or **Not available** when the CRM can't reach its database or the database isn't up to date.
 - **Background worker:** it sends webhooks to the connected applications and does housekeeping. **Working**, **Behind** (an event has waited more than 2 minutes) or **Stopped** (more than 10 minutes). It also shows how many events are waiting and when it last sent one.
 - **Webhooks:** failing deliveries (retrying now, or failed in the last 24 hours) and suspended subscriptions. With failing deliveries, **Open the delivery log** shows only those (the **Failing** filter); with suspended subscriptions, **Open Integrations** opens the client list, which marks them.
-- **Version:** the version and build to quote to IT.
+- **Version:** the version (for example **1.6.1**) and build (a code such as **a535335**) to quote to IT.
 
 The page checks again every 30 seconds; **Check now** checks at once. If the database is not available, or the worker stays **Behind** or **Stopped**, pass the page's details to IT.
 

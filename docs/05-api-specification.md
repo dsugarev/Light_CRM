@@ -264,6 +264,7 @@ Health responses contain status only, never version numbers, hostnames or config
 }
 ```
 
+- **`version`, `build`:** the release (the nearest `v*` tag, such as `1.6.1`) and the commit the backend image was built from, with `-dirty` for uncommitted changes. They are set at image build time (operations guide, section 4); an image built without them reports `0.1.0` / `dev`. `/system/info` returns the same values.
 - **`database.status`:** `ok` when the database answers and the migrations are at head (the readiness check); `unavailable` otherwise.
 - **`worker`:** derived from the outbox (section 19.6). The worker marks every event dispatched, even one no subscription wants, so an event left waiting means the worker is not running.
   - `pending_events`: events not yet dispatched; `oldest_pending_at`: when the oldest of them happened.
