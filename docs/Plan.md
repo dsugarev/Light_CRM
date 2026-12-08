@@ -410,7 +410,7 @@ Docker was not installed, so the stack was checked locally with equivalent piece
 1. Owner review and merge of PR #1 (https://github.com/dsugarev/Light_CRM/pull/1).
 2. Bulgarian UI texts accepted for now by the owner (2026-11-17); revisit if needed.
 
-Repository history: the GitHub repository starts from a clean root (the specifications commit). The Prelegal history is kept only locally, on branches `prelegal-archive` and `phase-0-foundation-prelegal-based`.
+Repository history: the GitHub repository starts from a clean root (the specifications commit). The Prelegal history was kept only locally, on branches `prelegal-archive` and `phase-0-foundation-prelegal-based`. Both were deleted on 2026-12-08 at the owner's request: neither held anything Light CRM needs (the Phase 0 work is in `main` with identical files). Prelegal's original repository is public on GitHub.
 
 Carried to later phases (spec observations, not blocking):
 - **Phase 2:** `contact` has no `owner_id`, but the API filters contacts by owner (ownership follows the organization); `organization` lacks `notes` and spells out no address columns.
