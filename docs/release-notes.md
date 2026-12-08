@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased (PR #53, branch `fix/app-version`): System status shows the release version
+## v1.6.1: System status shows the release version (tagged 2026-12-07 on `main` d823b3b; PR #53)
 
 ### For IT (operators)
 - **System status** (and `GET /api/v1/system/status`) shows the release, such as `1.6.0`, and the commit as the build, instead of `0.1.0` / `dev`. The start and staging scripts take both from git (`scripts/app-version.sh`), and the backend image keeps them.
