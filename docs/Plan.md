@@ -2997,6 +2997,7 @@ Owner request: "update all documentation and manuals, if needed". Docs only. Eve
   - **acceptance checklist:** check 39 (System status shows the release).
 - **Already current:** the operations guide (sections 2.1, 3, 4, 7 and 10), ASVS, ADR 0034, the release notes, the integration guide and Postman collection (no integration-visible change), the user guides (en, bg) and the other three manuals ("Forgot your password?" already says it needs email set up), the accessibility record (no screen change), the presenter notes and the deck (nothing they say changed).
 - **No screenshots retaken:** no screen changed, and the manuals have no System status image.
+- **Acceptance check 39 passed** (owner, 2026-12-08): System status on the local stack shows 1.6.1.
 
 ## User manuals per role (2026-11-22)
 

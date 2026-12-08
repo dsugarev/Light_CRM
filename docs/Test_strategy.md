@@ -1614,6 +1614,7 @@ No frontend change, so no frontend gate or Playwright run. Not tested: a real re
 | 2026-12-07 | OpenAPI snapshot | Unchanged |
 | 2026-12-07 | Backend gate (temporary PostgreSQL 18.7, CI role setup) | Passed: ruff, ruff format, mypy, import-linter 14/14, pytest 1437 passed, coverage 95.24% |
 | 2026-12-07 | CI on `main` after the merge (`d823b3b`, tagged v1.6.1) | Passed: API contract, backend (pytest, pip-audit), frontend, Playwright journeys on the composed stack |
+| 2026-12-08 | Acceptance check 39 by the owner, local stack | **Passed:** System status shows 1.6.1 |
 
 ## Appendix — test case inventory
 
